@@ -310,6 +310,41 @@ window.CATALOG = /*CATALOG-START*/
       "control panel",
       "shutdown"
     ]
+  },
+  {
+    "id": "dgs-gas-film",
+    "title": "Dry Gas Seal",
+    "subtitle": "Lift-off, film thickness and failure modes",
+    "category": "dgs",
+    "summary": "Half section of a compressor dry gas seal: run the shaft up and watch the T-grooves lift the stationary face on a gas film, then compare normal running with vibration, face damage and hang-up.",
+    "description": [
+      "A non-contacting mechanical seal for centrifugal compressors. T-grooves in the rotating face pump gas radially inward as the shaft turns; the pressurised film lifts the spring-loaded stationary face off the rotor and holds a running clearance of a few microns.",
+      "Run the shaft up or coast it down and follow the film thickness, vent leakage, face temperature and vibration spectrum. Detail views show the face interface (film gap exaggerated) and the T-groove pattern on the rotating face."
+    ],
+    "keyPoints": [
+      "The film only forms with speed: at standstill the faces are in contact.",
+      "Excessive vibration: if the rotor shuttles axially faster than the springs can follow, the film modulates and the faces touch on each closing stroke.",
+      "Worn T-grooves lose pumping capacity: the film cannot carry the closing force and vent leakage climbs.",
+      "A seized dynamic sealing element can hang the stationary face open, sending gas straight to the vent."
+    ],
+    "chapters": [
+      "Normal operation",
+      "Excessive vibration",
+      "Face damage",
+      "Hang-up - faces open"
+    ],
+    "howTo": "Use Run-up and Coast down or the speed slider, pick a condition on the right, and hover over any numbered part for details. Scroll down for the face detail and T-groove views.",
+    "width": 1600,
+    "height": 1000,
+    "tags": [
+      "dry gas seal",
+      "DGS",
+      "compressor",
+      "gas film",
+      "T-groove",
+      "vibration",
+      "hang-up"
+    ]
   }
 ]
 /*CATALOG-END*/;

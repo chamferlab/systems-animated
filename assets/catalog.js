@@ -35,6 +35,45 @@ window.CATEGORIES = [
 window.CATALOG = /*CATALOG-START*/
 [
   {
+    "id": "plan-11",
+    "title": "Plan 11",
+    "subtitle": "Flush from pump discharge through an orifice",
+    "category": "api682",
+    "summary": "A small flow from the pump discharge passes through an orifice and flushes the seal faces. Covers basic function, orifice size and a plugged orifice.",
+    "description": [
+      "Plan 11 takes a small flow from the pump discharge, through a flow control orifice, into the seal chamber. It cools the seal faces and returns to the pump through the throat bushing.",
+      "The orifice and the throat bushing work in series. Together they set the flush flow and the seal chamber pressure, which must stay well above the vapour pressure of the liquid at the seal faces.",
+      "This animation is built in SVG and JavaScript. Flow, pressure and temperature follow a simple model with illustrative values, and the orifice bore can be changed with a slider."
+    ],
+    "keyPoints": [
+      "The flush needs no external supply: discharge pressure drives it.",
+      "Use an orifice bore of at least 3 mm (1/8 in) to avoid plugging.",
+      "Too much flow can erode the seal faces and wastes pump power.",
+      "A plugged orifice stops the flush: the faces heat up and the liquid film can flash.",
+      "For liquids with solids, consider Plan 31 or Plan 32 instead."
+    ],
+    "chapters": [
+      "Overview",
+      "Basic Function",
+      "Orifice Size",
+      "Plugged Orifice"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through, the menu on the right to switch chapters, the (i) icons for component details and the slider to change the orifice bore.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "flush",
+      "orifice",
+      "pump discharge",
+      "recirculation",
+      "throat bushing",
+      "single seal",
+      "vapour pressure",
+      "plugging"
+    ],
+    "added": "2026-12-22"
+  },
+  {
     "id": "plan-23",
     "title": "Plan 23",
     "subtitle": "Cooled closed loop with pumping ring",

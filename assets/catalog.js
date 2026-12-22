@@ -74,6 +74,48 @@ window.CATALOG = /*CATALOG-START*/
     "added": "2026-12-22"
   },
   {
+    "id": "plan-21",
+    "title": "Plan 21",
+    "subtitle": "Cooled flush from pump discharge",
+    "category": "api682",
+    "summary": "A small flow from the pump discharge passes through an orifice and a seal cooler to the seal faces. Covers basic function, loss of cooling and the choice between Plan 21 and 23.",
+    "description": [
+      "Plan 21 takes a small flow from the pump discharge, through a flow control orifice and a seal cooler, into the seal chamber. It is a Plan 11 with a cooler added, for liquids that are too hot for the seal or too close to their boiling point.",
+      "The flush returns to the pump through the throat bushing, so the cooler has to cool a continuous stream from full pumping temperature. Its heat load is much higher than in a Plan 23 closed loop.",
+      "This animation is built in SVG and JavaScript. Temperatures follow a simple model with illustrative values, and the cooler fouling can be changed with a slider."
+    ],
+    "keyPoints": [
+      "Discharge pressure drives the flush: no pumping ring is needed.",
+      "The cooler works on fresh hot liquid all the time, so the heat load is high and fouling matters.",
+      "A slow rise in flush temperature points to fouling, a fast rise to lost cooling water.",
+      "Without cooling, hot liquid is fed straight to the seal faces and the film can flash.",
+      "For hot water, Plan 23 is usually preferred."
+    ],
+    "chapters": [
+      "Overview",
+      "Basic Function",
+      "Loss of Cooling",
+      "Plan 21 or 23?"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through, the menu on the right to switch chapters, the (i) icons for component details and the slider to foul the cooler.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "flush",
+      "cooling",
+      "seal cooler",
+      "orifice",
+      "pump discharge",
+      "cooling water",
+      "fouling",
+      "throat bushing",
+      "hot service",
+      "Plan 11",
+      "Plan 23"
+    ],
+    "added": "2026-12-22"
+  },
+  {
     "id": "plan-23",
     "title": "Plan 23",
     "subtitle": "Cooled closed loop with pumping ring",

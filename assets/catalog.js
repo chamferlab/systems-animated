@@ -467,6 +467,54 @@ window.CATALOG = /*CATALOG-START*/
     "added": "2026-12-30"
   },
   {
+    "id": "dgs-film-stiffness",
+    "title": "Film Stiffness and Gap",
+    "subtitle": "Why the seal faces stay about 3 µm apart",
+    "category": "dgs",
+    "summary": "Push the rotating ring and watch the gas film bring the gap back to about 3 µm. With live force curves, film stiffness, vibration and friction.",
+    "description": [
+      "The faces of a dry gas seal run about 3 µm apart, and nothing adjusts that gap from outside. The gas film does it by itself: a smaller gap gives more opening force, a larger gap gives less.",
+      "Step through the force balance and the five positions of the self-correcting gap, then try it yourself: move the rotating ring, change pressure and speed, add shaft vibration or friction of the dynamic sealing element, and compare the T-groove with the APGS groove.",
+      "This animation is built in SVG and JavaScript. It uses a simplified gas film model fitted to the training charts, not design data."
+    ],
+    "keyPoints": [
+      "The gap is where opening and closing force are equal.",
+      "Smaller gap: more opening force. Larger gap: less.",
+      "Film stiffness is the change in force for each µm of gap.",
+      "The film is stiffer when the gap is smaller.",
+      "The stationary ring must be free to move: friction makes the gap swing.",
+      "Only clean, dry gas fits into 3 µm."
+    ],
+    "chapters": [
+      "Overview",
+      "Two Principles",
+      "Force Balance",
+      "Self-correcting",
+      "Stiffness",
+      "Try It",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through and the menu on the right to switch chapters. The sliders and buttons work in every chapter. Use Lower chart to switch between movement and stiffness.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "dry gas seal",
+      "DGS",
+      "gas film",
+      "film stiffness",
+      "seal gap",
+      "opening force",
+      "closing force",
+      "hydrostatic",
+      "hydrodynamic",
+      "T-groove",
+      "APGS",
+      "vibration",
+      "dynamic sealing element"
+    ],
+    "added": "2026-12-30"
+  },
+  {
     "id": "dgs-joule-thomson",
     "title": "Joule-Thomson Effect",
     "subtitle": "Why seal gas needs superheat",

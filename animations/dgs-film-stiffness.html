@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dry gas seal: film stiffness and gap</title>
+<!-- Hand-built SVG + JavaScript. Wording and example values: CONTENT block of the <script>. -->
+<style>
+  :root {
+    --info-bg: #d3ebf8; --info-title: #0a86c8; --text: #1c2630; --muted: #8f9aa4;
+    --metal: #9aa1a8; --metal-dark: #6b737b; --metal-light: #d6dade; --accent: #0a86c8;
+  }
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  body { font-family: "Fira Sans", "Segoe UI", system-ui, -apple-system, Ubuntu, sans-serif; color: var(--text); }
+  #stage {
+    position: absolute; left: 50%; top: 50%; width: 1980px; height: 1080px;
+    transform-origin: 0 0; user-select: none;
+  }
+  #art { position: absolute; inset: 0; width: 1980px; height: 1080px; }
+  .title { position: absolute; left: 40px; top: 26px; font-size: 40px; font-weight: 600; font-style: italic; color: var(--info-title); }
+  .title small { display: block; font-size: 20px; font-weight: 500; color: var(--text); font-style: italic; margin-top: -2px; }
+
+  /* seal chamber readout */
+  .card {
+    box-sizing: border-box; position: absolute; left: 1150px; top: 130px; width: 390px; padding: 12px 14px 12px;
+    background: #f4f7f9; border: 1px solid #dfe5ea; border-radius: 10px; font-size: 14px;
+  }
+  .card .lbl { color: #5b6875; font-size: 13px; }
+  .card .big { font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .bar { position: relative; height: 10px; border-radius: 5px; margin: 10px 0 4px;
+    background: linear-gradient(90deg, #2f7fd8 15%, #d6e2ec 30%, #f1a03c 50%, #e2412b 80%); }
+  .bar .tsat { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #1c2630; }
+  .bar .dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+    background: #fff; border: 3px solid #1c2630; transition: left .1s linear; }
+  .scale { margin-top: 8px; display: flex; justify-content: space-between; font-size: 11px; color: #5b6875; }
+  .margin { margin-top: 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .margin.bad { color: #d0321d; }
+  .note { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* chapter menu */
+  .menu { position: absolute; left: 1580px; top: 130px; border-left: 3px solid #c9cfd4; padding-left: 16px; }
+  .menu button {
+    display: block; background: none; border: 0; padding: 7px 0; font: inherit; font-size: 21px; font-weight: 600;
+    color: var(--muted); cursor: pointer; text-align: left;
+  }
+  .menu button:hover { color: #4f5a64; }
+  .menu button.on { color: var(--text); }
+
+  /* caption / info box */
+  .caption {
+    box-sizing: border-box; position: absolute; left: 1560px; top: 420px; width: 380px; min-height: 280px; padding: 16px 18px 18px;
+    background: var(--info-bg); border-radius: 12px; font-size: 16px; line-height: 1.45;
+  }
+  .caption h3 { margin: 0 0 8px; color: var(--info-title); font-size: 19px; }
+  .caption p { margin: 0 0 8px; }
+  .caption .close { position: absolute; right: 10px; top: 8px; border: 0; background: none; font-size: 22px; cursor: pointer; color: #4f5a64; }
+  .caption .stepno { font-size: 12px; color: #4f6f86; margin-bottom: 2px; }
+  .nav { position: absolute; left: 1560px; top: 980px; width: 380px; display: flex; justify-content: space-between; align-items: center; }
+  .nav button {
+    width: 60px; height: 60px; border-radius: 50%; border: 4px solid #1c2630; background: #fff; cursor: pointer;
+    display: grid; place-items: center; box-shadow: 0 2px 0 #9aa1a8;
+  }
+  .nav button:disabled { opacity: .25; cursor: default; }
+  .tri { width: 0; height: 0; border-top: 12px solid transparent; border-bottom: 12px solid transparent; }
+  .tri.r { border-left: 19px solid #1c2630; margin-left: 5px; }
+  .tri.l { border-right: 19px solid #1c2630; margin-right: 5px; }
+  .nav .lbl { font-size: 15px; color: var(--muted); font-weight: 600; }
+
+  /* (i) buttons */
+  .info {
+    position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+    border: 2.5px solid var(--accent); background: #fff; color: var(--accent); font: italic 700 18px Georgia, serif;
+    cursor: pointer; display: grid; place-items: center; padding: 0; transition: transform .12s;
+  }
+  .info:hover { transform: scale(1.15); }
+  .info.on { background: var(--accent); color: #fff; }
+
+  .tag { position: absolute; font-size: 14px; color: #5b6875; font-weight: 600; pointer-events: none; }
+  .ro { fill: #5cff7a; font: 600 20px ui-monospace, "DejaVu Sans Mono", monospace; font-variant-numeric: tabular-nums; pointer-events: none; }
+  .ro.alarm { fill: #ff6b57; }
+  .gas-label { font-size: 14px; font-weight: 700; fill: #5b6875; }
+
+  @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: .85; } }
+  .hl { animation: pulse 1.4s ease-in-out infinite; pointer-events: none; }
+  .card .row { display: flex; justify-content: space-between; align-items: baseline; margin: 3px 0; }
+  .card .row b { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .card input[type=range] { width: 100%; margin: 4px 0 2px; accent-color: var(--accent); }
+  .slab { display: flex; justify-content: space-between; font-size: 13px; color: #5b6875; margin-top: 9px; }
+  .slab b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .mode { position: absolute; left: 690px; top: 36px; display: flex; border: 2px solid var(--accent); border-radius: 22px; overflow: hidden; }
+  .mode button { border: 0; background: #fff; color: var(--accent); font: inherit; font-size: 17px; font-weight: 600; padding: 9px 20px; cursor: pointer; }
+  .mode button.on { background: var(--accent); color: #fff; }
+  .sig { fill: none; stroke: #0a86c8; stroke-width: 2.5; stroke-dasharray: 9 6; }
+  .imp { fill: none; stroke: #5b6875; stroke-width: 3; }
+  .bub { fill: #fff; stroke: #1c2630; stroke-width: 2.5; }
+  .bt { font-size: 15px; font-weight: 700; text-anchor: middle; fill: #1c2630; }
+  .sm { font-size: 14px; font-weight: 600; fill: #5b6875; }
+  .menu { left: 1548px; top: 26px; } .menu button { font-size: 17px; line-height: 20px; padding: 2px 0; }
+  .caption { left: 1536px; top: 200px; width: 408px; min-height: 0; height: 216px; padding: 12px 16px; font-size: 15px; line-height: 1.42; }
+  .caption h3 { margin-bottom: 5px; font-size: 18px; } .caption p { margin-bottom: 6px; }
+  .nav { left: 1536px; width: 408px; top: 990px; }
+  .card { left: 1536px; top: 430px; width: 408px; padding: 12px 18px; font-size: 15px; }
+  .card input[type=range] { margin: 5px 0 4px; } .slab { font-size: 14.5px; margin-top: 10px; }
+  .btn { border: 2px solid var(--accent); background: #fff; color: var(--accent); border-radius: 17px; font: inherit; font-size: 14px; font-weight: 600; padding: 5px 13px; cursor: pointer; margin: 0 6px 6px 0; }
+  .btn.on { background: var(--accent); color: #fff; } .btn:disabled { opacity: .35; cursor: default; }
+  .grp { margin-top: 13px; } .grp > span { display: block; color: #5b6875; font-size: 14.5px; margin-bottom: 6px; }
+  .hd { font-size: 17px; font-weight: 700; fill: #1c2630; } .sm { font-size: 14.5px; } .tk { font-size: 13px; fill: #5b6875; }
+  .grid { stroke: #dde3e8; stroke-width: 1; } .panel { fill: #f8fafb; stroke: #dfe5ea; }
+  .pt path { stroke: #1c2630; stroke-width: 1.8; vector-effect: non-scaling-stroke; }
+  .tl { font-size: 14px; font-weight: 600; fill: #9fb4c4; } .ro { font-size: 20px; }
+</style>
+<script src="../assets/anim-bridge.js"></script>
+</head>
+<body>
+<div id="stage">
+<svg id="art" viewBox="0 0 1980 1080" xmlns="http://www.w3.org/2000/svg" aria-label="Seal faces with gas film, force curves and gap trend">
+  <defs><linearGradient id="gFilm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc21a"/><stop offset=".7" stop-color="#ffd75e"/><stop offset="1" stop-color="#dfe39a"/></linearGradient>
+    <pattern id="pSpin" width="14" height="30" patternUnits="userSpaceOnUse"><path d="M0 30 L14 0" stroke="#fff" stroke-opacity=".35" stroke-width="3"/></pattern>
+    <marker id="aR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#8a1c0e"/></marker>
+    <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#0b6b5d"/></marker>
+    <marker id="aK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#1c2630"/></marker>
+    <clipPath id="cS"><rect x="60" y="128" width="730" height="522"/></clipPath><clipPath id="cF"><rect x="1010" y="150" width="480" height="380"/></clipPath><clipPath id="cT"><rect x="1010" y="640" width="480" height="360"/></clipPath></defs>
+  <!-- seal parts: same shapes as the Dry Gas Seal animation -->
+  <g clip-path="url(#cS)">
+  <rect x="60" y="128" width="730" height="522" fill="#ffe28a"/><rect x="280.7" y="442.1" width="509.3" height="184.5" fill="#e6e9b0"/>
+  <g class="pt"><g transform="translate(330 128) scale(8.2) translate(-64.01 -25.2)"><path d="m 114.97302,25.719183 -19.904068,7.17e-4 -2.678,2.15252 h -26.20123 -0.188268 v 5.352381 h 3.447483 v 2.109814 H 86.253373 V 33.16418 h 21.336987 v 10.564573 h 7.74837 v 16.034404 h -7.74837 v 3.9169 H 79.858391 v 9.99218 h 37.676879 3.09236 l 0.91033,-3.10514 0.0309,-0.0241 4.77693,-0.0189 1.11286,3.69546 0.53388,-2.13254 h 1.77483 l 0.58631,2.16835 0.53388,-2.21519 h 1.93601 l 0.62422,2.32334 0.46155,-2.27858 h 1.96317 l 0.69674,2.17938 0.42512,-2.25997 h 1.93609 l 0.75091,2.17904 0.30777,-2.25102 h 0.67865 l 1.23028,-4.01884 v -5.74018 h -4.81303 v 4.01782 h -5.60943 v -4.01786 -8.138949 l -4.55984,0.01686 h -0.007 l -0.57621,-0.0069 v -0.01 h -0.82947 l -0.69015,-2.55376 H 118.9204 V 27.980145 Z" fill="#aeb4ba"/><path d="m 66.001577,27.872362 v 5.352644 h 3.447335 v 2.109432 h 16.804659 v -2.17041 h 2.738851 l -0.05341,-5.291608 -22.74933,-5.8e-5 z" fill="#c3c9ce"/></g></g>
+  <rect id="film" y="223.9" height="290.1" fill="url(#gFilm)"/>
+  <g id="rotor"><g class="pt"><g transform="translate(330 128) scale(8.2) translate(-64.01 -25.2)"><path d="m 51.224257,31.97171 1.84617,0.490355 v 3.922846 H 41.150324 v 37.107956 l -0.0064,2.01274 h 8.449844 v 4.39926 h 5.710573 v -4.39926 h 9.081941 v 5.62768 4.00963 H 177.36447 l 1.03237,0.59108 h 20.16575 l 2.60285,1.06055 v 12.48694 h -17.23436 v -4.36949 h -6.19227 v 4.36949 h -23.49289 l -1.13843,-0.65128 H 78.525328 v -5.01378 H 71.43857 v 5.01378 h -7.376076 l -6.611779,-1.75679 H 20.602748 l -2.607889,-1.4926 V 53.416822 L 24.319442,31.97171 Z M 41.088089,55.34848 h -5.039771 v 7.332517 h 5.039771 z M 31.22559,92.388637 h -7.327446 v 4.48478 h 7.327446 z" fill="#8b949c"/><path d="m 40.313567,56.573234 c 0,0 0.01067,4.589051 -1.712864,4.593415 -1.70986,0.0064 -1.596095,-4.574925 -1.596095,-4.574925 l -0.836757,-0.019 c 0,0 0.526683,5.951403 2.396296,5.978763 1.81583,0.0266 2.496526,-5.999173 2.496526,-5.999173 z" fill="#fbf8ec"/><path d="M 46.211952,41.500048 H 36.166701 v 5.594097 h 10.045251 z" fill="#dfe4e8"/><path d="m 64.010037,36.384911 v 0.545457 l -0.01725,38.216659 H 45.054786 l -3.904535,-1.65416 V 47.981124 h 5.865462 v -7.36739 h -5.865462 v -4.228823 z" fill="#f0a02c"/><path d="m 50.658281,75.934917 a 2.4471784,2.2300451 0 0 0 0.02587,3.15251 2.4471784,2.2300451 0 0 0 3.459295,-0.0208 2.4471784,2.2300451 0 0 0 -0.02042,-3.15253 2.4471784,2.2300451 0 0 0 -3.45944,0.0167" fill="#2a2f34"/><path d="m 26.88273,93.148997 a 2.4471784,2.2300451 0 0 0 0.02587,3.15251 2.4471784,2.2300451 0 0 0 3.459295,-0.0208 2.4471784,2.2300451 0 0 0 -0.02042,-3.15253 2.4471784,2.2300451 0 0 0 -3.45944,0.0167" fill="#2a2f34"/><path d="m 73.51606,94.588307 a 2.7977426,2.4721307 0 0 0 0.02958,3.49474 2.7977426,2.4721307 0 0 0 3.954847,-0.0231 2.7977426,2.4721307 0 0 0 -0.02334,-3.49476 2.7977426,2.4721307 0 0 0 -3.955013,0.0185" fill="#2a2f34"/><path d="m 180.9141,95.617897 a 2.7767286,2.2488438 0 0 0 0.0294,3.17909 2.7767286,2.2488438 0 0 0 3.92514,-0.021 2.7767286,2.2488438 0 0 0 -0.0231,-3.17911 2.7767286,2.2488438 0 0 0 -3.92531,0.0168" fill="#2a2f34"/></g></g>
+    <rect id="shaftSpin" x="333.2" y="620.8" width="520" height="40" fill="url(#pSpin)"/>
+    <rect id="groove" x="318" y="223.9" width="12" fill="#b87412" stroke="#7a4a05" stroke-dasharray="5 4"/>
+    <path id="ghost" fill="none" stroke="#8a1c0e" stroke-width="2" stroke-dasharray="7 5"/><path id="prof" fill="#d0321d" fill-opacity=".28" stroke="#8a1c0e" stroke-width="2.5"/><g id="parr" stroke="#8a1c0e" stroke-width="2.5"></g>
+  </g>
+  <g class="pt" id="spring"><g transform="translate(330 128) scale(8.2) translate(-64.01 -25.2)"><path transform="translate(-2.508 -26.812)" d="M104.78351 73.542773h2.06366l-1.32466 9.96465h-2.06366z" fill="#dfe4e8"/><path transform="translate(1.034 -26.812)" d="M104.78351 73.542773h2.06366l-1.32466 9.96465h-2.06366z" fill="#dfe4e8"/><path transform="translate(4.398 -26.812)" d="M104.78351 73.542773h2.06366l-1.32466 9.96465h-2.06366z" fill="#dfe4e8"/><path transform="translate(8.176 -26.812)" d="M104.78351 73.542773h2.06366l-1.32466 9.96465h-2.06366z" fill="#dfe4e8"/></g></g>
+  <g id="stator" class="pt"><g transform="translate(330 128) scale(8.2) translate(-64.01 -25.2)"><path d="m 94.292842,33.515836 v 4.756952 h -5.520021 v 2.948522 0.23834 h 0.879884 v -0.23834 h 2.336817 v 0.60936 h 2.30332 2.99829 v 10.246126 h -5.30161 v 1.828081 h 6.59226 v 3.405545 h -2.55152 v 1.130266 h 2.55152 1.21619 l 0.474068,1.250668 h 0.45421 V 58.440688 53.904877 52.076796 41.83067 h -0.0199 v -8.314834 z" fill="#858e96"/><path d="m 90.222328,41.22131 v 0.393135 h -1.350224 v 16.393793 h -0.873668 v 3.695484 0.496335 0.34891 h 0.873668 v -0.37348 l 4.130088,0.73221 h 1.60835 v -0.18182 -4.589869 -0.837869 h -1.11195 l -0.80065,0.837869 h -0.70842 V 41.22131 Z" fill="#6f7880"/><path d="m 94.596532,62.949857 v 0.38945 h -1.5484 l -4.098131,-0.77889 H 88.09033 v -0.37877 l 0.859671,-0.0267 4.063931,0.79489 h 1.55329 z" fill="#2a2f34"/><path d="m 94.292842,33.515836 h 6.413548 v 2.378476 h -6.413548 z" fill="#9aa3ab"/><path d="M 83.287643,28.13107 V 44.451643 H 87.99515 V 63.300417 H 73.373129 v 8.96609 H 66.169088 V 36.89784 h 6.847416 v -8.787746 z" fill="#3f8fd6"/><path d="M 98.135012,57.290664 V 54.10636 h -5.83772 l -0.30777,1.926369 0.2482,1.719968 h 0.49641 l 0.43683,-0.452107 h 1.77713 v 5.166087 l 3.66347,1.15975 h 2.094828 v -1.53323 h -0.61554 l -0.471588,0.46685 h -0.89849 l -2.05511,-0.6929 c 0,0 -0.50634,-0.271538 -0.69497,-1.215068 v -3.361314 z" fill="#fbf8ec"/><path d="m 100.12234,59.607882 a 1.6998954,1.6747011 0 0 1 -0.0183,2.367375 1.6998954,1.6747011 0 0 1 -2.402988,-0.0161 1.6998954,1.6747011 0 0 1 0.0145,-2.367397 1.6998954,1.6747011 0 0 1 2.403018,0.01235" fill="#d0694a"/><path d="m 99.666502,60.049885 a 1.0603375,1.044546 0 0 1 -0.0114,1.476583 1.0603375,1.044546 0 0 1 -1.4989,-0.01006 1.0603375,1.044546 0 0 1 0.009,-1.476597 1.0603375,1.044546 0 0 1 1.49891,0.0077" fill="#fbf8ec"/></g></g>
+  <path id="contact" d="M330 223.9 V514.0" stroke="#d0321d" stroke-width="7" opacity="0"/>
+  </g><rect x="60" y="128" width="730" height="522" fill="none" stroke="#1c2630" stroke-width="2"/>
+  <text class="sm" x="72" y="152">seal gas pressure</text><text class="sm" x="560" y="590">to primary vent</text>
+  <!-- gap dimension -->
+  <g stroke="#1c2630" stroke-width="2"><path id="dimL"/><path id="dimR"/><path id="dimA" marker-end="url(#aK)"/><path id="dimB" marker-end="url(#aK)"/></g><text id="dimT" class="hd" y="119" text-anchor="middle"></text>
+  <!-- closing arrows -->
+  <g id="carr" stroke="#0b6b5d" stroke-width="3.5"></g>
+  <text class="sm" x="852" y="196" text-anchor="middle" style="fill:#0b6b5d">pressure</text><text class="sm" x="852" y="214" text-anchor="middle" style="fill:#0b6b5d">+ spring</text>
+  <rect x="40" y="672" width="140" height="66" rx="6" fill="#1c2630"/><text class="tl" x="51" y="693">gap</text><text id="tG" class="ro" x="169" y="726" text-anchor="end">-</text><rect x="188" y="672" width="140" height="66" rx="6" fill="#1c2630"/><text class="tl" x="199" y="693">opening force</text><text id="tO" class="ro" x="317" y="726" text-anchor="end">-</text><rect x="336" y="672" width="140" height="66" rx="6" fill="#1c2630"/><text class="tl" x="347" y="693">closing force</text><text id="tC" class="ro" x="465" y="726" text-anchor="end">-</text><rect x="484" y="672" width="140" height="66" rx="6" fill="#1c2630"/><text class="tl" x="495" y="693">net force</text><text id="tN" class="ro" x="613" y="726" text-anchor="end">-</text><rect x="632" y="672" width="140" height="66" rx="6" fill="#1c2630"/><text class="tl" x="643" y="693">film stiffness</text><text id="tK" class="ro" x="761" y="726" text-anchor="end">-</text><rect x="780" y="672" width="140" height="66" rx="6" fill="#1c2630"/><text class="tl" x="791" y="693">leakage, about</text><text id="tL" class="ro" x="909" y="726" text-anchor="end">-</text>
+  <!-- status and hair -->
+  <rect class="panel" x="40" y="756" width="452" height="294" rx="10"/><text class="hd" x="58" y="784">Drawn to the same scale</text>
+  <circle cx="160" cy="916" r="105" fill="#7a5a3c" stroke="#4e3823" stroke-width="2"/><path d="M95 870 Q150 835 205 868 M80 925 Q150 890 235 922" stroke="#93714f" stroke-width="4" fill="none"/>
+  <text class="sm" x="160" y="1042" text-anchor="middle">human hair, 70 µm</text>
+  <rect x="318" y="811" width="40" height="210" fill="#f0a02c" stroke="#1c2630" stroke-width="1.5"/><rect id="hS" y="811" width="40" height="210" fill="#3f8fd6" stroke="#1c2630" stroke-width="1.5"/><text id="hT" class="sm" x="360" y="1042" text-anchor="middle"></text>
+  <rect class="panel" x="508" y="756" width="412" height="294" rx="10"/><text id="sT" x="528" y="792" font-size="21" font-weight="700"></text>
+  <g id="sB" font-size="16" fill="#1c2630"></g>
+  <g id="bars"><text class="sm" x="528" y="925">opening</text><rect id="bO" x="606" y="908" height="24" fill="#d0321d" opacity=".75"/><text class="sm" x="528" y="961">closing</text><rect id="bC" x="606" y="944" height="24" fill="#0b6b5d" opacity=".8"/>
+    <text id="bT" class="hd" x="528" y="1010"></text></g>
+  <!-- charts -->
+  <rect class="panel" x="940" y="110" width="570" height="475" rx="10"/><text class="hd" x="960" y="138">Force and gap</text><g id="cf"></g>
+  <rect class="panel" x="940" y="600" width="570" height="450" rx="10"/><g id="ct"></g>
+  <g id="chevrons"></g><g id="highlights"></g>
+</svg>
+
+<div class="title">Film Stiffness and Gap<small>Why the seal faces stay about 3 µm apart</small></div>
+<div class="card" id="card">
+  <div class="slab"><label for="s_p">Seal gas pressure</label><b id="t_p">-</b></div><input type="range" id="s_p" min="0" max="100" step="0.2"><div class="slab"><label for="s_n">Shaft speed</label><b id="t_n">-</b></div><input type="range" id="s_n" min="0" max="14000" step="50"><div class="slab"><label for="s_v">Axial vibration of the shaft</label><b id="t_v">-</b></div><input type="range" id="s_v" min="0" max="2" step="0.1"><div class="slab"><label for="s_f">Friction of the dynamic sealing element</label><b id="t_f">-</b></div><input type="range" id="s_f" min="0" max="4" step="0.1">
+  <div class="grp"><span>Move the rotating ring by 2 µm</span><button class="btn" id="bL">◀ away</button><button class="btn" id="bR">towards ▶</button></div>
+  <div class="grp"><span>Groove pattern</span><button class="btn" id="gT">T-groove</button><button class="btn" id="gA">APGS (one direction)</button></div>
+  <div class="grp"><span>Lower chart</span><button class="btn" id="cT1">Movement</button><button class="btn" id="cT2">Stiffness</button></div>
+  <div class="note" style="font-size:12.5px;margin-top:8px">Simplified model for a 114 mm shaft, fitted to the training charts. Movement is slowed down and enlarged.</div>
+</div>
+
+<div class="menu" id="menu"></div>
+<div class="caption" id="caption"></div>
+<div class="nav">
+  <button id="prev" aria-label="Back"><i class="tri l"></i></button>
+  <span class="lbl" id="navLbl"></span>
+  <button id="next" aria-label="Next"><i class="tri r"></i></button>
+</div>
+</div>
+
+<script>
+/* =========================================================================
+   CONTENT - edit wording and example values here
+   Source: Compressor Seal & Systems Training, slides 56-73
+   ========================================================================= */
+var MODEL = {
+  ri: .0635, ro: .0835, rShaft: .0735,             // seal face radii and mean radius, m
+  mu: 2.0e-5, pAtm: 1.013e5,                      // gas viscosity Pa s, vent side pressure Pa abs
+  balance: .8213, spring: 30,                     // balance ratio, spring force N (faces start to separate at about 0.2 bar)
+  // groove patterns, fitted to slide 73: inner groove radius m, depth m, share of the circumference, pumping factor
+  T: { rg: .06851, d: 3.291e-6, a: .2501, c: .1189 },
+  A: { rg: .06563, d: 3.199e-6, a: .4008, c: .2579 }
+};
+// Leakage read from slide 72 (100 mm shaft), Nl/min at 0, 50, 100 and 150 m/s
+var LEAK = { p: [0, 10, 30, 50, 75, 100, 125, 200], v: [[0, 4, 11, 15.3, 19, 22.7, 25.5, 31], [0, 7, 18, 25.5, 30.5, 34.5, 37.5, 44], [0, 10, 25.5, 35.5, 43, 49.3, 54, 62], [0, 13, 32, 44.7, 53.5, 60.7, 66, 76]] };
+// Film stiffness read from slide 73: gap in micro-inch, stiffness in million lbf/in (55 bar, 12,000 rpm)
+var DECK = { T: [[25, 165], [50, 113], [75, 60], [100, 28], [125, 16], [150, 9]], A: [[25, 370], [50, 185], [75, 73], [100, 31], [125, 15], [150, 9]] };
+
+var COMPONENTS = {
+  rot: { x: 192, y: 470, title: "Rotating ring", text: ["Turns with the shaft. Shallow grooves in the outer part of its face pump gas towards the inside.", "It also follows every axial movement of the shaft."] },
+  dam: { x: 300, y: 560, title: "Sealing dam", text: ["The inner part of the face has no grooves. It holds the gas back, so pressure builds up in front of it and leakage stays small."] },
+  sta: { x: 461, y: 300, title: "Stationary ring", text: ["Does not turn, but can move axially. It follows the rotating ring at a distance of about 3 µm."] },
+  spr: { x: 700, y: 430, title: "Springs", text: ["Close the faces when there is no pressure. In operation their force is very small compared with the gas pressure."] },
+  dyn: { x: 596, y: 478, title: "Dynamic sealing element", text: ["Seals between the stationary ring assembly and the housing, and must slide with the ring. Dirt or wear increases its friction, and then the ring follows less well."] }
+};
+/* Each step:  title, text[], hl, set: slider values, xr: start position of the rotating ring, to: where it moves (µm),
+   hold: stationary ring kept in place, chart: 'k' = stiffness, slope: show the tangent,
+   still: dashed pressure profile = same gap without rotation */
+var RUN = { p: 55.2, n: 12000, v: 0, f: 0, g: 'T' };
+var CHAPTERS = [
+  { name: "Overview", steps: [
+    { title: "Faces that never touch", hl: ["film"],
+      text: ["At speed, a gas film of about 3 µm keeps the rotating ring and the stationary ring apart. No contact, almost no wear.",
+             "Nobody adjusts that gap. The film does it by itself, and this page shows how."] },
+    { title: "How thin is 3 µm?", hl: ["hair"],
+      text: ["A human hair is 40 to 100 µm thick. More than 20 of these gaps fit into a 70 µm hair.",
+             "That is why the seal gas must be clean and dry: a small particle or droplet is already bigger than the gap."] }
+  ]},
+  { name: "Two Principles", steps: [
+    { title: "No pressure, no speed", set: { p: 0, n: 0 }, hl: ["spr"],
+      text: ["The springs push the stationary ring against the rotating ring. The faces are closed."] },
+    { title: "Hydrostatic: pressure alone", set: { n: 0 }, hl: ["profile"],
+      text: ["Seal gas enters the grooves and pushes the faces apart, even when the shaft stands still. This starts at about 0.2 bar.",
+             "The film is thinner than at speed."] },
+    { title: "Hydrodynamic: rotation helps", still: true, hl: ["profile", "groove"],
+      text: ["The grooves pump gas inwards and the dam holds it back. The pressure in front of the dam becomes higher.",
+             "Dashed line: the same gap without rotation. The extra pressure opens the gap further."] }
+  ]},
+  { name: "Force Balance", steps: [
+    { title: "What closes, what opens", hl: ["close", "profile"],
+      text: ["Closing: gas pressure behind the stationary ring, plus the springs.",
+             "Opening: the gas pressure between the faces.",
+             "Both are about 42 kN, the weight of about 4 tonnes. The difference decides where the ring goes."] },
+    { title: "Two curves, one crossing", hl: ["chart"],
+      text: ["The closing force does not depend on the gap. The opening force does: a smaller gap gives more force.",
+             "They cross at one gap only. That is where the seal runs."] }
+  ]},
+  { name: "Self-correcting", steps: [
+    { title: "1. In balance", hl: ["chart"], text: ["Opening and closing force are equal. The stationary ring stays where it is."] },
+    { title: "2. The rotating ring moves away", to: -2.4, hold: true, hl: ["chart", "net"],
+      text: ["The shaft moves and the gap opens. The pressure between the faces drops, and the closing force is now larger.",
+             "The stationary ring is held in place here, so you can see the difference."] },
+    { title: "3. The stationary ring follows", xr: -2.4, to: -2.4, hl: ["trend"],
+      text: ["The closing force pushes it after the rotating ring until the forces are equal again.",
+             "Same gap, new position."] },
+    { title: "4. The rotating ring comes closer", to: 1.4, hold: true, hl: ["chart", "net"],
+      text: ["The gap gets smaller and the pressure between the faces rises steeply. Now the opening force is larger.",
+             "The smaller the gap, the harder the film pushes back."] },
+    { title: "5. Balance restored", xr: 1.4, to: 1.4, hl: ["trend"],
+      text: ["The film pushes the stationary ring back to the same gap. This goes on all the time, without any control system."] }
+  ]},
+  { name: "Stiffness", steps: [
+    { title: "The slope is the stiffness", slope: true, hl: ["chart"],
+      text: ["Film stiffness is the change in force for each µm of gap. In the chart it is the slope of the opening force.",
+             "At 3 µm, one µm of movement already changes the force by several kN."] },
+    { title: "Stiffer when it gets tight", slope: true, chart: 'k', to: 1.4, hold: true, hl: ["trend"],
+      text: ["At half the gap the film is several times stiffer. This protects the faces from contact.",
+             "At a large gap the film is soft and corrects slowly."] },
+    { title: "Groove patterns", chart: 'k', set: { g: 'A' }, hl: ["trend"],
+      text: ["The APGS groove gives a stiffer film at small gaps, but works in one direction of rotation only.",
+             "The T-groove works in both directions. At the normal gap the two are almost equal."] },
+    { title: "Vibration", set: { v: 1.5 }, hl: ["trend"],
+      text: ["The shaft moves back and forth and the stationary ring follows. The gap changes only a little."] },
+    { title: "Friction disturbs the balance", set: { v: 1.5, f: 3.5 }, hl: ["trend", "dyn"],
+      text: ["If the dynamic sealing element sticks, a small force difference no longer moves the ring. The gap swings much more.",
+             "In the worst case the faces touch, or stay open."] }
+  ]},
+  { name: "Try It", steps: [
+    { title: "Disturb the film", 
+      text: ["Move the rotating ring, add vibration or friction, and change pressure and speed. Can you make the faces touch?",
+             "Switch the lower chart to compare movement and stiffness."] }
+  ]},
+  { name: "Summary", steps: [
+    { title: "What to remember",
+      text: ["The gap is where opening and closing force are equal.", "Smaller gap: more opening force. Larger gap: less.",
+             "The film is stiffer when the gap is smaller.", "The stationary ring must be free to move.", "Only clean, dry gas fits into 3 µm."] }
+  ]}
+];
+
+/* =========================================================================
+   ENGINE
+   ========================================================================= */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = $('stage'), W = 1980, H = 1080;
+  function fit() {
+    var s = Math.min(innerWidth / W, innerHeight / H);
+    stage.style.transform = 'scale(' + s + ') translate(-50%, -50%)';
+  }
+  addEventListener('resize', fit); fit();
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  // ---- model: compressible flow through grooves and dam in series (p^2 linear in ln r), plus pumping by rotation ----
+  var paused = false, speed = 1, S = Object.assign({}, RUN), M = MODEL, step0 = {}, PX = 8, HMIN = .3;
+  var xr = 0, xrT = 0, xs = 3, time = 0, hist = [], hold = false, slope = false, still = false, chart = 'm', hEq = 3, touch = false;
+  function U() { return S.n * 2 * Math.PI / 60 * M.rShaft; }
+  function film(hu, p, u, g) {
+    var h = Math.max(.02, hu) * 1e-6, q = M[g], po = p * 1e5 + M.pAtm, pa = M.pAtm;
+    var kd = h * h * h / Math.log(q.rg / M.ri), kg = (q.a * Math.pow(h + q.d, 3) + (1 - q.a) * h * h * h) / Math.log(M.ro / q.rg);
+    var pump = 12 * M.mu * q.c * u * q.d * q.rg, A = kd + kg, B = kg * po * po + kd * pa * pa;
+    var pg = (pump + Math.sqrt(pump * pump + 4 * A * B)) / (2 * A), F = 0, N = 12;
+    [[M.ri, q.rg, pa, pg], [q.rg, M.ro, pg, po]].forEach(function (z) {
+      for (var i = 0; i < N; i++) { var r = z[0] + (z[1] - z[0]) * (i + .5) / N, w = Math.log(r / z[0]) / Math.log(z[1] / z[0]);
+        F += Math.sqrt(z[2] * z[2] + (z[3] * z[3] - z[2] * z[2]) * w) * 2 * Math.PI * r * (z[1] - z[0]) / N; }
+    });
+    return { F: (F - pa * Math.PI * (M.ro * M.ro - M.ri * M.ri)) / 1000, pg: pg, po: po, m: h * h * h * (pg * pg - pa * pa) };
+  }
+  function press(r, f, g) { var q = M[g], a = r < q.rg ? [M.ri, q.rg, M.pAtm, f.pg] : [q.rg, M.ro, f.pg, f.po], w = Math.log(r / a[0]) / Math.log(a[1] / a[0]); return Math.sqrt(a[2] * a[2] + (a[3] * a[3] - a[2] * a[2]) * w); }
+  function closing(p) { return (p * 1e5 * M.balance * Math.PI * (M.ro * M.ro - M.ri * M.ri) + M.spring) / 1000; }
+  function stiff(h, p, u, g) { return (film(h - .02, p, u, g).F - film(h + .02, p, u, g).F) / .04; }
+  function balance() {
+    var a = HMIN, b = 40, u = U(), c = closing(S.p); if (film(a, S.p, u, S.g).F <= c) return 0;
+    for (var i = 0; i < 26; i++) { var m = (a + b) / 2; if (film(m, S.p, u, S.g).F > c) a = m; else b = m; } return a;
+  }
+  function leakage(h) {        // training chart at the balanced gap, scaled with the film flow for other gaps
+    var P = LEAK.p, u = Math.min(149.9, U()) / 50, j = Math.floor(u), i = 0; while (i < P.length - 2 && S.p > P[i + 1]) i++;
+    var t = (S.p - P[i]) / (P[i + 1] - P[i]), at = function (k) { return LEAK.v[k][i] + (LEAK.v[k][i + 1] - LEAK.v[k][i]) * t; }, L = at(j) + (at(j + 1) - at(j)) * (u - j);
+    return hEq && h > HMIN ? L * film(h, S.p, U(), S.g).m / film(hEq, S.p, U(), S.g).m : 0;
+  }
+  function gap() { return xs - xr; }
+  function model(dt) {
+    var n = 24, d = dt / n, c = closing(S.p), u = U(), tau = S.v > 0 ? .09 : .45, h, f, v;
+    var ks = Math.max(3.2 * Math.min(1, c / 42), stiff(Math.max(gap(), .3), S.p, u, S.g) / 3);   // same pace at low and high pressure
+    for (var i = 0; i < n; i++) {
+      time += d; base += (xrT - base) * Math.min(1, d / .35);
+      xr = base + S.v * Math.sin(time * 2.6);
+      h = gap();
+      if (!hold) {
+        f = film(h, S.p, u, S.g).F - c;                      // kN, positive opens
+        f = Math.abs(f) <= S.f ? 0 : f - (f > 0 ? S.f : -S.f);
+        v = f / (ks * tau); v = Math.max(-14, Math.min(14, v)); xs += v * d;
+      }
+      if (xs - xr < (hEq ? HMIN : 0)) { xs = xr + (hEq ? HMIN : 0); }
+      if (xs - xr > 39) xs = xr + 39;
+    }
+    touch = gap() <= HMIN + .02;
+    if (!hist.length || time - hist[hist.length - 1][0] > .06) { hist.push([time, xr, xs]); while (hist.length > 1 && time - hist[1][0] > 16) hist.shift(); }
+  }
+  var base = 0;
+
+  // ---- charts ----
+  function line(g, x1, y1, x2, y2, c, w, dash) { return el('path', { d: 'M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2, stroke: c, 'stroke-width': w || 2, fill: 'none', 'stroke-dasharray': dash || 'none' }, g); }
+  function text(g, x, y, t, cls, a, fill) { var e = el('text', { x: x, y: y, 'class': cls, 'text-anchor': a || 'start' }, g); e.textContent = t; if (fill) e.style.fill = fill; return e; }
+  function nice(v) { var p = Math.pow(10, Math.floor(Math.log(v) / Math.LN10)), k = v / p; return (k <= 1 ? 1 : k <= 2 ? 2 : k <= 5 ? 5 : 10) * p; }
+  var FX = function (h) { return 1010 + h * 48; }, FY, fmax = 100, C = {}, key = '';
+  function poly(fn, a, b, n, X, Y) { var d = ''; for (var i = 0; i <= n; i++) { var h = a + (b - a) * i / n; d += (i ? 'L' : 'M') + X(h).toFixed(1) + ' ' + Y(fn(h)).toFixed(1); } return d; }
+  function drawForce() {
+    var g = $('cf'), c = closing(S.p), u = U(); g.innerHTML = '';
+    var top = Math.max(film(.8, S.p, u, S.g).F, c) * 1.12, lo = Math.min(film(10, S.p, u, S.g).F, c) * .9; if (c < .1) { top = Math.max(top, .3); lo = 0; }
+    var st = nice((top - lo) / 5); lo = Math.floor(lo / st) * st; top = Math.ceil(top / st) * st;
+    FY = function (F) { return 530 - (F - lo) / (top - lo) * 370; };
+    for (var F = lo; F <= top + st / 9; F += st) { line(g, 1010, FY(F), 1490, FY(F), '#dde3e8', 1); text(g, 1002, FY(F) + 5, +F.toFixed(2), 'tk', 'end'); }
+    for (var h = 0; h <= 10; h += 2) { line(g, FX(h), 530, FX(h), 536, '#8b949c', 1); text(g, FX(h), 552, h, 'tk', 'middle'); }
+    text(g, 1250, 573, 'gap between the faces, µm', 'tk', 'middle'); text(g, 1498, 146, 'force in kN', 'tk', 'end');
+    var q = el('g', { 'clip-path': 'url(#cF)' }, g);
+    line(q, 1010, FY(c), 1490, FY(c), '#0b6b5d', 4); el('path', { d: poly(function (x) { return film(x, S.p, u, S.g).F; }, .25, 10, 90, FX, FY), fill: 'none', stroke: '#d0321d', 'stroke-width': 4 }, q);
+    text(g, 1484, FY(c) - 9, 'closing force', 'sm', 'end', '#0b6b5d'); text(g, 1484, Math.min(524, FY(film(9, S.p, u, S.g).F) + 22), 'opening force', 'sm', 'end', '#b3240f');
+    if (hEq > 8) text(g, 1484, 172, 'balance at ' + hEq.toFixed(0) + ' µm', 'sm', 'end');
+    else if (hEq) { line(g, FX(hEq), 160, FX(hEq), 530, '#8b949c', 2, '6 5'); text(g, FX(hEq) + 7, 172, 'balance at ' + hEq.toFixed(1) + ' µm', 'sm'); }
+    C.tan = line(g, 0, 0, 0, 0, '#0a86c8', 3.5); C.tt = text(g, 0, 0, '', 'sm', 'start', '#0a86c8'); C.dl = line(g, 0, 0, 0, 0, '#1c2630', 5); C.dt = text(g, 0, 0, '', 'hd');
+    C.dot = el('circle', { r: 9, fill: '#fff', stroke: '#1c2630', 'stroke-width': 4 }, g);
+  }
+  var TY = function (x) { return 1000 - (x + 5) * 24; }, KX = function (h) { return 1010 + (h - .5) * 96; }, KY = function (k) { return 1000 - k * 8; };
+  function drawLower() {
+    var g = $('ct'), u = U(); g.innerHTML = ''; C.k = null; C.band = null;
+    if (chart === 'k') {
+      text(g, 960, 628, 'Film stiffness and gap', 'hd');
+      for (var k = 0; k <= 40; k += 10) { line(g, 1010, KY(k), 1490, KY(k), '#dde3e8', 1); text(g, 1002, KY(k) + 5, k, 'tk', 'end'); }
+      for (var h = 1; h <= 5; h++) { line(g, KX(h), 1000, KX(h), 1006, '#8b949c', 1); text(g, KX(h), 1021, h, 'tk', 'middle'); }
+      text(g, 1002, 650, 'kN/µm', 'tk', 'end'); text(g, 1250, 1040, 'gap, µm', 'tk', 'middle');
+      var q = el('g', { 'clip-path': 'url(#cT)' }, g);
+      [['T', '#0a86c8', 'T-groove'], ['A', '#d9730d', 'APGS']].forEach(function (z, i) {
+        el('path', { d: poly(function (x) { return stiff(x, S.p, u, z[0]); }, .5, 5.5, 60, KX, KY), fill: 'none', stroke: z[1], 'stroke-width': S.g === z[0] ? 5 : 3, opacity: S.g === z[0] ? 1 : .55 }, q);
+        line(g, 1300, 664 + i * 25, 1330, 664 + i * 25, z[1], 5); text(g, 1340, 669 + i * 25, z[2], 'sm');
+        if (Math.abs(S.p - 55.2) < 1 && Math.abs(S.n - 12000) < 200) DECK[z[0]].forEach(function (d) { el('circle', { cx: KX(d[0] * .0254), cy: KY(d[1] * .175127), r: 5, fill: '#fff', stroke: z[1], 'stroke-width': 2.5 }, q); });
+      });
+      if (Math.abs(S.p - 55.2) < 1 && Math.abs(S.n - 12000) < 200) { el('circle', { cx: 1315, cy: 714, r: 5, fill: '#fff', stroke: '#5b6875', 'stroke-width': 2.5 }, g); text(g, 1340, 719, 'training chart', 'sm'); }
+      C.k = el('circle', { r: 9, fill: '#fff', stroke: '#1c2630', 'stroke-width': 4 }, g);
+    } else {
+      text(g, 960, 628, 'Position of both faces over time', 'hd');
+      for (var x = -4; x <= 8; x += 2) { line(g, 1010, TY(x), 1490, TY(x), '#dde3e8', 1); text(g, 1002, TY(x) + 5, x, 'tk', 'end'); }
+      text(g, 1002, 655, 'µm', 'tk', 'end'); text(g, 1250, 1030, 'last 16 seconds, slowed down', 'tk', 'middle');
+      var c = el('g', { 'clip-path': 'url(#cT)' }, g);
+      C.band = el('path', { fill: '#ffd75e', opacity: .6 }, c); C.r = el('path', { fill: 'none', stroke: '#d98410', 'stroke-width': 4 }, c); C.s = el('path', { fill: 'none', stroke: '#2f7cc0', 'stroke-width': 4 }, c);
+      text(g, 1018, 665, 'stationary face', 'sm', 'start', '#2f7cc0'); text(g, 1018, 990, 'rotating face', 'sm', 'start', '#b56a05'); C.gt = text(g, 1484, 0, '', 'sm', 'end');
+    }
+  }
+
+  // ---- controls ----
+  var FMT = { p: function (v) { return v.toFixed(v < 10 ? 1 : 0) + ' barg'; }, n: function (v) { return v.toLocaleString('en-US') + ' rpm · ' + U().toFixed(0) + ' m/s'; }, v: function (v) { return '± ' + v.toFixed(1) + ' µm'; }, f: function (v) { return v.toFixed(1) + ' kN'; } };
+  function sync() {
+    ['p', 'n', 'v', 'f'].forEach(function (k) { $('s_' + k).value = S[k]; $('t_' + k).textContent = FMT[k](S[k]); });
+    $('gT').classList.toggle('on', S.g === 'T'); $('gA').classList.toggle('on', S.g === 'A'); $('cT1').classList.toggle('on', chart !== 'k'); $('cT2').classList.toggle('on', chart === 'k');
+    $('bL').disabled = xrT <= -3; $('bR').disabled = xrT >= 3;
+    hEq = balance(); drawForce(); drawLower(); $('groove').setAttribute('height', ((M.ro - M[S.g].rg) / (M.ro - M.ri) * 290.1).toFixed(1));
+  }
+  ['p', 'n', 'v', 'f'].forEach(function (k) { $('s_' + k).addEventListener('input', function () { S[k] = +this.value; hold = false; sync(); }); });
+  $('gT').onclick = function () { S.g = 'T'; sync(); }; $('gA').onclick = function () { S.g = 'A'; sync(); };
+  $('cT1').onclick = function () { chart = 'm'; sync(); }; $('cT2').onclick = function () { chart = 'k'; sync(); };
+  function move(d) { hold = false; xrT = Math.max(-3, Math.min(3, xrT + d)); sync(); }
+  $('bL').onclick = function () { move(-2); }; $('bR').onclick = function () { move(2); };
+  function enter(s) {
+    S = Object.assign({}, RUN, s.set || {}); hold = !!s.hold; slope = !!s.slope; still = !!s.still; chart = s.chart || 'm'; hist = []; time = 0;
+    hEq = balance(); xs = hEq; base = xr = s.xr || 0; xrT = s.to || 0; hist = [[-16, xr, xs], [0, xr, xs]]; sync();
+  }
+
+  // ---- (i) buttons and highlights ----
+  var activeInfo = null;
+  Object.keys(COMPONENTS).forEach(function (k) {
+    var c = COMPONENTS[k], b = document.createElement('button');
+    b.className = 'info'; b.textContent = 'i'; b.title = c.title;
+    b.style.left = c.x + 'px'; b.style.top = c.y + 'px';
+    b.onclick = function () { showInfo(activeInfo === k ? null : k); };
+    stage.appendChild(b); c.btn = b;
+  });
+  var HL = { film: [300, 213.9, 90, 310.1], hair: [40, 756, 452, 294], profile: [226, 215.9, 114, 306.1], groove: [306, 215.9, 36, 234], close: [800, 176, 110, 280], chart: [940, 110, 570, 475], trend: [940, 600, 570, 450], net: [484, 672, 140, 66],
+    rot: [134, 212, 204, 338], sta: [340, 145, 194, 378], spr: [628, 292, 130, 106], dyn: [548, 354, 94, 100], dam: [270, 441, 90, 82] };
+  function setHighlights(list) {
+    var g = $('highlights'); g.innerHTML = '';
+    (list || []).forEach(function (k) { var r = HL[k]; if (r) el('rect', { x: r[0], y: r[1], width: r[2], height: r[3], rx: 10, fill: 'none', stroke: '#0a86c8', 'stroke-width': 5, 'class': 'hl' }, g); });
+  }
+
+  // ---- chapters / steps ----
+  var ch = 0, st = 0, menu = $('menu');
+  CHAPTERS.forEach(function (c, i) {
+    var b = document.createElement('button'); b.textContent = c.name;
+    b.onclick = function () { go(i, 0); }; menu.appendChild(b);
+  });
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function paras(t) { return t.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join(''); }
+  function renderCaption() {
+    var cap = $('caption');
+    if (activeInfo) {
+      var c = COMPONENTS[activeInfo];
+      cap.innerHTML = '<button class="close" aria-label="Close">×</button><h3>' + esc(c.title) + '</h3>' + paras(c.text);
+      cap.querySelector('.close').onclick = function () { showInfo(null); };
+    } else {
+      var s = CHAPTERS[ch].steps[st], n = CHAPTERS[ch].steps.length;
+      cap.innerHTML = (n > 1 ? '<div class="stepno">' + esc(CHAPTERS[ch].name) + ' · ' + (st + 1) + ' / ' + n + '</div>' : '') +
+        '<h3>' + esc(s.title) + '</h3>' + paras(s.text);
+    }
+  }
+  function showInfo(k) {
+    activeInfo = k;
+    Object.keys(COMPONENTS).forEach(function (key) { COMPONENTS[key].btn.classList.toggle('on', key === k); });
+    renderCaption(); setHighlights(k ? [k] : CHAPTERS[ch].steps[st].hl);
+  }
+  function go(c, s) {
+    ch = c; st = s;
+    var steps = CHAPTERS[ch].steps;
+    for (var i = 0; i <= st; i++) if (steps[i].run) Object.assign(S, steps[i].run);
+    enter(steps[st]);
+    activeInfo = null;
+    Object.keys(COMPONENTS).forEach(function (k) { COMPONENTS[k].btn.classList.remove('on'); });
+    Array.prototype.forEach.call(menu.children, function (b, i) { b.classList.toggle('on', i === ch); });
+    renderCaption(); setHighlights(steps[st].hl);
+    var last = ch === CHAPTERS.length - 1 && st === steps.length - 1;
+    $('prev').disabled = ch === 0 && st === 0;
+    $('next').disabled = last;
+    $('navLbl').textContent = last ? '' : (st < steps.length - 1 ? 'Next' : 'Next: ' + CHAPTERS[ch + 1].name);
+  }
+  function step(dir) {
+    var n = CHAPTERS[ch].steps.length;
+    if (dir > 0) { if (st < n - 1) go(ch, st + 1); else if (ch < CHAPTERS.length - 1) go(ch + 1, 0); }
+    else { if (st > 0) go(ch, st - 1); else if (ch > 0) go(ch - 1, CHAPTERS[ch - 1].steps.length - 1); }
+  }
+  $('next').onclick = function () { step(1); };
+  $('prev').onclick = function () { step(-1); };
+  addEventListener('keydown', function (e) {
+    if (e.target.type === 'range') return;           // arrows move the slider there
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') step(1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') step(-1);
+  });
+
+  // ---- render ----
+  var YO = 223.9, FH = 290.1, arrows = [], carr = [];
+  for (var i = 0; i < 9; i++) arrows.push(el('path', { 'marker-end': 'url(#aR)' }, $('parr')));
+  for (i = 0; i < 8; i++) carr.push(el('path', { 'marker-end': 'url(#aG)' }, $('carr')));
+  function yr(r) { return YO + (M.ro - r) / (M.ro - M.ri) * FH; }
+  function profile(f) {       // pressure above the vent side, 100 px = 1.35 x seal gas pressure
+    var d = 'M330 ' + yr(M.ro).toFixed(1), full = Math.max(1e4, f.po - M.pAtm);
+    for (var i = 0; i <= 40; i++) { var r = M.ro - (M.ro - M.ri) * i / 40; d += ' L' + (330 - (press(r, f, S.g) - M.pAtm) / full * 92).toFixed(1) + ' ' + yr(r).toFixed(1); }
+    return d;
+  }
+  var spin = 0;
+  function render(dt) {
+    var h = gap(), u = U(), f = film(Math.max(h, .1), S.p, u, S.g), c = closing(S.p), net = f.F - c, k = stiff(Math.max(h, .1), S.p, u, S.g), dry = S.p < .05 && S.n < 1;
+    var closed = h < .05, a = 330 + xr * PX, b = Math.max(a, Math.min(a + h * PX, 398)), tol = Math.min(.35, .002 + c * .02);
+    if (closed) { f = { F: 0, pg: f.po, po: f.po }; net = -c; }
+    $('rotor').setAttribute('transform', 'translate(' + (xr * PX).toFixed(2) + ' 0)'); $('stator').setAttribute('transform', 'translate(' + (b - 347.7).toFixed(2) + ' 0)');
+    $('film').setAttribute('x', a.toFixed(1)); $('film').setAttribute('width', Math.max(0, b - a).toFixed(1));
+    var sc = 1 - (b - 347.7) / 117.3; $('spring').setAttribute('transform', 'translate(' + ((1 - sc) * 748.3).toFixed(2) + ' 0) scale(' + sc.toFixed(4) + ' 1)');
+    spin = (spin + S.n / 12000 * 90 * dt) % 14; $('shaftSpin').setAttribute('transform', 'translate(0 0)'); document.getElementById('pSpin').setAttribute('patternTransform', 'translate(' + spin.toFixed(1) + ' 0)');
+    // pressure profile in the gap, dashed line = profile in balance
+    var show = !dry && !closed && S.p > .05; $('prof').setAttribute('d', show ? profile(f) + ' L330 ' + yr(M.ri).toFixed(1) + ' Z' : '');
+    $('ghost').setAttribute('d', show && still ? profile(film(h, S.p, 0, S.g)) : show && hEq && Math.abs(h - hEq) > .25 ? profile(film(hEq, S.p, u, S.g)) : '');
+    arrows.forEach(function (p, i) { var r = M.ro - (M.ro - M.ri) * (i + .5) / 9, L = show ? (press(r, f, S.g) - M.pAtm) / Math.max(1e4, f.po - M.pAtm) * 92 : 0; p.setAttribute('d', L > 10 ? 'M' + (330 - L).toFixed(1) + ' ' + yr(r).toFixed(1) + ' H328' : ''); });
+    var cl = S.p > .05 ? 78 : 26; carr.forEach(function (p, i) { var y = 236 + i * 28; p.setAttribute('d', 'M' + (814 + cl) + ' ' + y + ' H814'); });
+    $('contact').setAttribute('transform', 'translate(' + (xr * PX).toFixed(2) + ' 0)'); $('contact').setAttribute('opacity', (touch || closed) && S.n > 0 ? 1 : 0);
+    // dimension
+    $('dimL').setAttribute('d', 'M' + a.toFixed(1) + ' 128 V223.9'); $('dimR').setAttribute('d', 'M' + b.toFixed(1) + ' 128 V223.9');
+    $('dimA').setAttribute('d', 'M' + (a - 40).toFixed(1) + ' 140 H' + a.toFixed(1)); $('dimB').setAttribute('d', 'M' + (b + 40).toFixed(1) + ' 140 H' + b.toFixed(1));
+    $('dimT').setAttribute('x', ((a + b) / 2).toFixed(1)); $('dimT').textContent = h.toFixed(1) + ' µm';
+    // readouts
+    $('tG').textContent = h.toFixed(2) + ' µm'; $('tO').textContent = f.F.toFixed(c < 1 ? 2 : 1) + ' kN'; $('tC').textContent = c.toFixed(c < 1 ? 2 : 1) + ' kN';
+    $('tN').textContent = (Math.abs(net) < (c < 1 ? .005 : .05) ? '0.0' : (net > 0 ? '+' : '−') + Math.abs(net).toFixed(c < 1 ? 2 : 1)) + ' kN'; $('tN').classList.toggle('alarm', Math.abs(net) > .5);
+    $('tK').textContent = closed ? '-' : (k >= 10 ? k.toFixed(0) : k.toFixed(1)) + ' kN/µm'; $('tL').textContent = leakage(h).toFixed(0) + ' Nl/min'; $('tG').classList.toggle('alarm', h < 1 && S.n > 0);
+    $('hS').setAttribute('x', (358 + Math.min(h, 24) * 3).toFixed(1)); $('hT').textContent = 'seal gap, ' + h.toFixed(1) + ' µm';
+    // status
+    var t, m, col = '#1c2630', free = Math.abs(net) - S.f;
+    if (closed) { t = S.n > 0 ? 'Faces in contact' : 'Faces closed'; m = S.n > 0 ? ['Rotation without a gas film.', 'The faces wear and heat up.'] : ['Only the spring force acts.', 'Leakage is practically zero.']; col = S.n > 0 ? '#d0321d' : col; }
+    else if (touch && S.n > 0) { t = 'Faces touch'; m = ['The film is pushed out of the gap.', 'Risk of wear and face damage.']; col = '#d0321d'; }
+    else if (Math.abs(net) <= tol) { t = 'In balance'; m = ['Opening and closing force are equal.', 'The gap stays as it is.']; col = '#2c8a4b'; }
+    else if (S.f > 0 && free <= .02) { t = 'Stuck'; m = ['Friction is larger than the net force.', 'The stationary ring does not move.']; col = '#c76a00'; }
+    else if (net < 0) { t = 'Gap too large'; m = ['The closing force wins and pushes', 'the stationary ring closer.']; col = '#0b6b5d'; }
+    else { t = 'Gap too small'; m = ['The opening force wins and pushes', 'the stationary ring away.']; col = '#b3240f'; }
+    if (hold) m = [m[0], m[1] + ' (Held here.)'];
+    if ($('sT').textContent !== t || $('sB').dataset.m !== m.join()) { $('sT').textContent = t; $('sT').setAttribute('fill', col); $('sB').dataset.m = m.join(); $('sB').innerHTML = ''; m.forEach(function (x, i) { var e = el('text', { x: 528, y: 824 + i * 23 }, $('sB')); e.textContent = x; }); }
+    var w = 296 / Math.max(f.F, c, .01) * .96; $('bO').setAttribute('width', (f.F * w).toFixed(1)); $('bC').setAttribute('width', (c * w).toFixed(1));
+    $('bT').textContent = Math.abs(net) < (c < 1 ? .005 : .05) ? 'No net force' : 'Net ' + Math.abs(net).toFixed(c < 1 ? 2 : 1) + ' kN ' + (net > 0 ? 'opening ▶' : '◀ closing');
+    // charts
+    var hx = Math.min(10, Math.max(h, 0)), px = FX(hx), py = Math.max(152, Math.min(528, FY(f.F))), cy = FY(c);
+    C.dot.setAttribute('cx', px); C.dot.setAttribute('cy', py); var big = Math.abs(net) > tol && !closed;
+    C.dl.setAttribute('d', big ? 'M' + px + ' ' + py + ' V' + cy : 'M0 0'); C.dt.textContent = big ? (net > 0 ? '+' : '−') + Math.abs(net).toFixed(c < 1 ? 2 : 1) + ' kN' : ''; C.dt.setAttribute('x', slope ? px - 14 : px + 16); C.dt.setAttribute('text-anchor', slope ? 'end' : 'start'); C.dt.setAttribute('y', (py + cy) / 2 + 6);
+    if (slope && !closed) { var e = Math.min(1.1, h * .5), F1 = f.F + k * e, F2 = f.F - k * e; C.tan.setAttribute('d', 'M' + FX(h - e) + ' ' + FY(F1) + ' L' + FX(h + e) + ' ' + FY(F2)); C.tt.textContent = 'slope ' + k.toFixed(1) + ' kN/µm'; C.tt.setAttribute('x', px + 24); C.tt.setAttribute('y', py - 18); }
+    else { C.tan.setAttribute('d', 'M0 0'); C.tt.textContent = ''; }
+    if (C.k) { C.k.setAttribute('cx', KX(Math.max(.5, Math.min(5.5, h)))); C.k.setAttribute('cy', KY(Math.min(44, k))); C.k.setAttribute('opacity', closed ? 0 : 1); }
+    if (C.band && hist.length) {
+      var X = function (z) { return (1490 - (time - z[0]) * 30).toFixed(1); }, r1 = hist.map(function (z) { return X(z) + ' ' + TY(z[1]).toFixed(1); }), s2 = hist.map(function (z) { return X(z) + ' ' + TY(z[2]).toFixed(1); });
+      C.r.setAttribute('d', 'M' + r1.join(' L')); C.s.setAttribute('d', 'M' + s2.join(' L')); C.band.setAttribute('d', 'M' + r1.join(' L') + ' L' + s2.slice().reverse().join(' L') + ' Z');
+      C.gt.setAttribute('y', Math.max(690, TY((xr + xs) / 2) + 5)); C.gt.textContent = h > 1 ? 'gap' : '';
+    }
+  }
+
+  // ---- loop ----
+  var last = performance.now();
+  function frame(t) {
+    var dt = Math.max(0, Math.min(0.05, (t - last) / 1000)); last = t;
+    if (!paused) { dt *= speed; model(dt); render(dt); }
+    requestAnimationFrame(frame);
+  }
+  // optional deep link: ?ch=2&st=1  (chapter / step, 0-based); warm=5 skips ahead 5 s
+  var q = new URLSearchParams(location.search);
+  var qc = Math.min(CHAPTERS.length - 1, Math.max(0, +q.get('ch') || 0));
+  go(qc, Math.min(CHAPTERS[qc].steps.length - 1, Math.max(0, +q.get('st') || 0)));
+  for (var w = +q.get('warm') || 0; w > 0; w -= 0.05) { model(0.05); render(0.05); }
+  render(0);
+  requestAnimationFrame(frame);
+
+  // ---- player bridge API (see assets/anim-bridge.js) ----
+  window.AnimAPI = {
+    width: W, height: H,
+    pause: function () { paused = true; },
+    play: function () { paused = false; last = performance.now(); },
+    setSpeed: function (s) { speed = s; },
+    goTo: function (c, s) { go(c, s || 0); }
+  };
+})();
+</script>
+</body>
+</html>

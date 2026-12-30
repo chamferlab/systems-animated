@@ -367,6 +367,50 @@ window.CATALOG = /*CATALOG-START*/
     "added": "2026-12-30"
   },
   {
+    "id": "ampliflow-piston-booster",
+    "title": "Ampliflow™ Piston Booster",
+    "subtitle": "Air-driven seal gas booster",
+    "category": "dgs",
+    "summary": "See inside the air-driven piston booster that keeps seal gas flowing when the compressor has no pressure difference. Follow the strokes, valve and check valves, then change the operating conditions.",
+    "description": [
+      "When the compressor starts, recycles or stands still under pressure, it cannot push seal gas to its own dry gas seals. The piston booster takes over, using plant air or nitrogen as its drive.",
+      "The section view shows the 5/2 solenoid valve, both pistons and the four check valves working together, in slow motion. The sliders show what limits the flow.",
+      "This animation is built in SVG and JavaScript. Performance comes from a simplified force balance based on the bore and rod sizes, not from design data."
+    ],
+    "keyPoints": [
+      "The booster starts when seal gas pressure is less than 5 bar above sealing pressure.",
+      "It is double acting: every stroke sends gas to the seals.",
+      "The air piston has about 1.3 times the area of the gas piston.",
+      "Cycle rate sets the flow, drive air pressure sets the available pressure rise.",
+      "High sealing pressure pushes on the rod and leaves less force for pumping."
+    ],
+    "chapters": [
+      "Overview",
+      "When It Runs",
+      "Working Principle",
+      "Performance",
+      "Monitoring",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through and the menu on the right to switch chapters. Click the (i) buttons for details, and use the sliders to change the conditions.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "dry gas seal",
+      "DGS",
+      "Ampliflow",
+      "piston booster",
+      "seal gas booster",
+      "reciprocating",
+      "5/2 valve",
+      "solenoid",
+      "check valve",
+      "drive air",
+      "standstill"
+    ],
+    "added": "2026-12-30"
+  },
+  {
     "id": "ampliflow-tboost",
     "title": "Ampliflow™ T-Boost",
     "subtitle": "Seal gas supply during recycle and standstill",

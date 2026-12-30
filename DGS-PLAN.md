@@ -7,7 +7,8 @@ The existing "Dry Gas Seal Auxiliary System" (Adobe Animate export) stays as the
 | # | Topic | Slides | Status |
 |---|---|---|---|
 | 1 | Seal gas control: flow vs differential pressure (`dgs-seal-gas-control`) | 197–208 | first version, to review |
-| 2 | Ampliflow and T-Boost (`ampliflow-tboost`) | 274–299 | Codex version in place, to review and extend |
+| 2a | Ampliflow piston booster (`ampliflow-piston-booster`) | 276–287 | first version, to review |
+| 2b | Ampliflow T-Boost (`ampliflow-tboost`) | 292–299 | done with Codex |
 | 3 | Joule-Thomson effect | 193, 258–262, 345 | next |
 | 4.1 | Gaspac L: normal operation | 241–242, 319, 326 | |
 | 4.2 | Gaspac L: primary seal failure, high primary vent pressure | 320–321, 404–407 | |
@@ -15,7 +16,7 @@ The existing "Dry Gas Seal Auxiliary System" (Adobe Animate export) stays as the
 
 ## Ideas per topic
 
-- **2 Ampliflow:** close the small gaps at the pipe joints; add the piston booster (slides 281–287) and G-Boost (288–291) if wanted.
+- **2 Ampliflow:** G-Boost (288–291) is left out for now. T-Boost has small gaps at the pipe joints that could be closed.
 - **3 Joule-Thomson:** pressure-temperature chart with dew line; a gas moves through filter, control valve, orifice and seal faces and cools at each drop. Sliders for supply temperature and pressure; the heater keeps the gas 20 °C above dew point (slide 262).
 - **4 Gaspac L:** one drawing with the five gas streams (F1–F5, P1–P5) and vent instruments; a switch for normal, primary failure, primary aggravated, secondary failure, secondary aggravated. Then a checklist step from slides 405–407.
 
@@ -24,3 +25,4 @@ The existing "Dry Gas Seal Auxiliary System" (Adobe Animate export) stays as the
 - Slide 201 shows the reference pressure from the balance line; the API 692 extract on slide 199 says it shall not be taken there. The animation follows API 692.
 - Slides 322–323: a secondary seal failure shows as LOW primary vent flow. High secondary vent pressure is only seen when that vent is monitored (slides 327–328). Topic 4.3 should show both.
 - T-Boost rating: 320 barg on slides 295–296, 230 bar in their speaker notes.
+- Piston booster cycle rate: maximum 60 cycles per minute on slide 283, but slide 286 mentions timers for 40 to 90. The animation uses 60.

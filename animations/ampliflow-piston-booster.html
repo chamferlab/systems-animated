@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ampliflow Piston Booster</title>
+<!-- Hand-built SVG + JavaScript. Wording and example values: CONTENT block of the <script>. -->
+<style>
+  :root {
+    --info-bg: #d3ebf8; --info-title: #0a86c8; --text: #1c2630; --muted: #8f9aa4;
+    --metal: #9aa1a8; --metal-dark: #6b737b; --metal-light: #d6dade; --accent: #0a86c8;
+  }
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  body { font-family: "Fira Sans", "Segoe UI", system-ui, -apple-system, Ubuntu, sans-serif; color: var(--text); }
+  #stage {
+    position: absolute; left: 50%; top: 50%; width: 1980px; height: 1080px;
+    transform-origin: 0 0; user-select: none;
+  }
+  #art { position: absolute; inset: 0; width: 1980px; height: 1080px; }
+  .title { position: absolute; left: 40px; top: 26px; font-size: 40px; font-weight: 600; font-style: italic; color: var(--info-title); }
+  .title small { display: block; font-size: 20px; font-weight: 500; color: var(--text); font-style: italic; margin-top: -2px; }
+
+  /* seal chamber readout */
+  .card {
+    box-sizing: border-box; position: absolute; left: 1150px; top: 130px; width: 390px; padding: 12px 14px 12px;
+    background: #f4f7f9; border: 1px solid #dfe5ea; border-radius: 10px; font-size: 14px;
+  }
+  .card .lbl { color: #5b6875; font-size: 13px; }
+  .card .big { font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .bar { position: relative; height: 10px; border-radius: 5px; margin: 10px 0 4px;
+    background: linear-gradient(90deg, #2f7fd8 15%, #d6e2ec 30%, #f1a03c 50%, #e2412b 80%); }
+  .bar .tsat { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #1c2630; }
+  .bar .dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+    background: #fff; border: 3px solid #1c2630; transition: left .1s linear; }
+  .scale { margin-top: 8px; display: flex; justify-content: space-between; font-size: 11px; color: #5b6875; }
+  .margin { margin-top: 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .margin.bad { color: #d0321d; }
+  .note { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* chapter menu */
+  .menu { position: absolute; left: 1580px; top: 130px; border-left: 3px solid #c9cfd4; padding-left: 16px; }
+  .menu button {
+    display: block; background: none; border: 0; padding: 7px 0; font: inherit; font-size: 21px; font-weight: 600;
+    color: var(--muted); cursor: pointer; text-align: left;
+  }
+  .menu button:hover { color: #4f5a64; }
+  .menu button.on { color: var(--text); }
+
+  /* caption / info box */
+  .caption {
+    box-sizing: border-box; position: absolute; left: 1560px; top: 420px; width: 380px; min-height: 280px; padding: 16px 18px 18px;
+    background: var(--info-bg); border-radius: 12px; font-size: 16px; line-height: 1.45;
+  }
+  .caption h3 { margin: 0 0 8px; color: var(--info-title); font-size: 19px; }
+  .caption p { margin: 0 0 8px; }
+  .caption .close { position: absolute; right: 10px; top: 8px; border: 0; background: none; font-size: 22px; cursor: pointer; color: #4f5a64; }
+  .caption .stepno { font-size: 12px; color: #4f6f86; margin-bottom: 2px; }
+  .nav { position: absolute; left: 1560px; top: 980px; width: 380px; display: flex; justify-content: space-between; align-items: center; }
+  .nav button {
+    width: 60px; height: 60px; border-radius: 50%; border: 4px solid #1c2630; background: #fff; cursor: pointer;
+    display: grid; place-items: center; box-shadow: 0 2px 0 #9aa1a8;
+  }
+  .nav button:disabled { opacity: .25; cursor: default; }
+  .tri { width: 0; height: 0; border-top: 12px solid transparent; border-bottom: 12px solid transparent; }
+  .tri.r { border-left: 19px solid #1c2630; margin-left: 5px; }
+  .tri.l { border-right: 19px solid #1c2630; margin-right: 5px; }
+  .nav .lbl { font-size: 15px; color: var(--muted); font-weight: 600; }
+
+  /* (i) buttons */
+  .info {
+    position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+    border: 2.5px solid var(--accent); background: #fff; color: var(--accent); font: italic 700 18px Georgia, serif;
+    cursor: pointer; display: grid; place-items: center; padding: 0; transition: transform .12s;
+  }
+  .info:hover { transform: scale(1.15); }
+  .info.on { background: var(--accent); color: #fff; }
+
+  .tag { position: absolute; font-size: 14px; color: #5b6875; font-weight: 600; pointer-events: none; }
+  .ro { fill: #5cff7a; font: 600 20px ui-monospace, "DejaVu Sans Mono", monospace; font-variant-numeric: tabular-nums; pointer-events: none; }
+  .ro.alarm { fill: #ff6b57; }
+  .gas-label { font-size: 14px; font-weight: 700; fill: #5b6875; }
+
+  @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: .85; } }
+  .hl { animation: pulse 1.4s ease-in-out infinite; pointer-events: none; }
+  .card .row { display: flex; justify-content: space-between; align-items: baseline; margin: 3px 0; }
+  .card .row b { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .card input[type=range] { width: 100%; margin: 4px 0 2px; accent-color: var(--accent); }
+  .slab { display: flex; justify-content: space-between; font-size: 13px; color: #5b6875; margin-top: 9px; }
+  .slab b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .replay { border: 2px solid var(--accent); background: #fff; color: var(--accent); border-radius: 16px; font: inherit; font-size: 14px; font-weight: 600; padding: 4px 14px; cursor: pointer; }
+  .mode { position: absolute; left: 690px; top: 36px; display: flex; border: 2px solid var(--accent); border-radius: 22px; overflow: hidden; }
+  .mode button { border: 0; background: #fff; color: var(--accent); font: inherit; font-size: 17px; font-weight: 600; padding: 9px 20px; cursor: pointer; }
+  .mode button.on { background: var(--accent); color: #fff; }
+  .sig { fill: none; stroke: #0a86c8; stroke-width: 2.5; stroke-dasharray: 9 6; }
+  .imp { fill: none; stroke: #5b6875; stroke-width: 3; }
+  .bub { fill: #fff; stroke: #1c2630; stroke-width: 2.5; }
+  .bt { font-size: 15px; font-weight: 700; text-anchor: middle; fill: #1c2630; }
+  .sm { font-size: 14px; font-weight: 600; fill: #5b6875; }
+</style>
+<script src="../assets/anim-bridge.js"></script>
+</head>
+<body>
+<div id="stage">
+<svg id="art" viewBox="0 0 1980 1080" xmlns="http://www.w3.org/2000/svg" aria-label="Section through the piston booster">
+  <defs>
+    <pattern id="hat" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#c3cad0"/><path d="M0 0 V10" stroke="#8b949c" stroke-width="2"/></pattern>
+    <pattern id="hat2" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="10" height="10" fill="#d6dade"/><path d="M0 0 V10" stroke="#9aa1a8" stroke-width="2"/></pattern>
+    <linearGradient id="rod" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d868e"/><stop offset=".35" stop-color="#eef1f3"/><stop offset="1" stop-color="#6b737b"/></linearGradient>
+  </defs>
+  <!-- housing -->
+  <g stroke="#4f5a64" stroke-width="1.5">
+    <rect x="96" y="160" width="328" height="90" fill="url(#hat2)"/>
+    <rect x="90" y="250" width="350" height="68" fill="url(#hat)"/>
+    <rect x="90" y="318" width="50" height="296" fill="url(#hat2)"/><rect x="380" y="318" width="60" height="296" fill="url(#hat2)"/>
+    <rect x="140" y="318" width="240" height="12" fill="#8b949c"/><rect x="140" y="590" width="240" height="12" fill="#8b949c"/>
+    <rect x="440" y="346" width="200" height="228" fill="url(#hat)"/>
+    <rect x="640" y="322" width="240" height="24" fill="url(#hat)"/><rect x="640" y="574" width="240" height="24" fill="url(#hat)"/>
+    <rect x="880" y="318" width="60" height="296" fill="url(#hat2)"/>
+  </g>
+  <!-- distance piece bore -->
+  <rect x="440" y="420" width="180" height="80" fill="#fff" stroke="#4f5a64"/>
+  <!-- chambers -->
+  <rect id="cA" x="140" y="330" height="260"/><rect id="cB" y="330" height="260"/>
+  <rect id="cL" x="640" y="346" height="228"/><rect id="cR" y="346" height="228"/>
+  <!-- drive air passages -->
+  <g fill="none" stroke-width="14" stroke-linejoin="round">
+    <path id="aA" d="M218 220 V288 H115 V460 H141"/><path id="aB" d="M302 220 V288 H412 V350 H379"/>
+  </g>
+  <!-- 5/2 valve -->
+  <g fill="none" stroke-width="14"><path id="e5" d="M176 118 V190"/><path id="s1" d="M260 118 V190" stroke="#5aa5f0"/><path id="e3" d="M344 118 V190"/></g>
+  <rect x="96" y="188" width="328" height="34" fill="#eef3f7" stroke="#4f5a64" stroke-width="1.5"/>
+  <g id="spoolGas"></g>
+  <g id="spool"><rect x="100" y="199" width="272" height="12" fill="url(#rod)"/>
+    <g fill="#6b737b" stroke="#1c2630"><rect x="100" y="189" width="26" height="32"/><rect x="184" y="189" width="26" height="32"/><rect x="268" y="189" width="26" height="32"/><rect x="352" y="189" width="26" height="32"/></g></g>
+  <path id="spring" fill="none" stroke="#1c2630" stroke-width="2.5"/>
+  <rect id="sol" x="44" y="180" width="52" height="50" rx="5" stroke="#1c2630" stroke-width="2"/>
+  <rect x="40" y="112" width="92" height="34" rx="6" fill="#1c2630"/><text id="tmr" class="ro" x="86" y="134" text-anchor="middle" style="font-size:14px">TIMER</text>
+  <path id="sigT" class="sig" d="M70 146 V180"/>
+  <g class="sm" text-anchor="middle"><text x="176" y="112">5</text><text x="260" y="112">1</text><text x="344" y="112">3</text></g>
+  <!-- rod, seals, pistons, vents -->
+  <g stroke="#9aa1a8" stroke-width="5"><path d="M411 480 V650"/><path d="M540 500 V650"/></g>
+  <g id="pist">
+    <rect x="142" y="440" width="526" height="40" fill="url(#rod)" stroke="#4f5a64"/>
+    <rect x="142" y="331" width="26" height="258" rx="2" fill="#7d868e" stroke="#1c2630" stroke-width="1.5"/>
+    <rect x="642" y="347" width="26" height="226" rx="2" fill="#7d868e" stroke="#1c2630" stroke-width="1.5"/>
+    <g fill="#1c2630"><rect x="150" y="331" width="10" height="7"/><rect x="150" y="582" width="10" height="7"/><rect x="650" y="347" width="10" height="7"/><rect x="650" y="566" width="10" height="7"/></g>
+  </g>
+  <g fill="#2f7fd8" stroke="#1c2630"><rect x="386" y="424" width="15" height="16"/><rect x="386" y="480" width="15" height="16"/><rect x="421" y="424" width="15" height="16"/><rect x="421" y="480" width="15" height="16"/><rect x="622" y="420" width="17" height="20"/><rect x="622" y="480" width="17" height="20"/></g>
+  <!-- seal gas lines -->
+  <g fill="none" stroke-width="14" stroke-linejoin="round">
+    <path id="gR" d="M880 460 H1000 M1034 330 H1000 V590 H1034"/>
+    <path d="M970 440 V480" stroke="#fff" stroke-width="22"/>
+    <path id="gL" d="M655 347 V230 H1034 M970 230 V690 H1034"/>
+    <path id="gOut" d="M1066 330 H1095 M1066 230 H1095 M1095 337 V126"/>
+    <path id="gIn" d="M1066 590 H1095 M1066 690 H1095 M1095 583 V750"/>
+  </g>
+  <g id="valves"></g>
+  <g class="sm">
+    <text x="260" y="650" text-anchor="middle">DRIVE CYLINDER</text><text x="760" y="650" text-anchor="middle">BOOST CYLINDER</text>
+    <text x="411" y="668" text-anchor="middle">air vent</text><text x="540" y="668" text-anchor="middle">gas vent</text>
+    <text x="394" y="140">DRIVE AIR IN (1), EXHAUST (3, 5)</text>
+    <text x="1080" y="126" text-anchor="end">TO THE SEALS</text><text x="1080" y="752" text-anchor="end">SEAL GAS IN</text>
+  </g>
+  <g font-size="20" font-weight="700" fill="#1c2630" text-anchor="middle"><text id="lA" y="372">A</text><text id="lB" y="372">B</text></g>
+  <!-- system strip -->
+  <rect x="40" y="782" width="1070" height="272" rx="12" fill="#f7f9fa" stroke="#dfe5ea" stroke-width="2"/>
+  <text class="sm" x="60" y="810">IN THE SYSTEM</text>
+  <g fill="none" stroke="#ffcc37" stroke-width="12" stroke-linejoin="round">
+    <path d="M60 930 H210 V880 H470 V930 H700 V840 H1046 V905 M826 840 V905"/><path d="M210 924 V980 H470 V924"/>
+  </g>
+  <g stroke="#1c2630" stroke-width="2">
+    <rect id="bBox" x="270" y="852" width="140" height="56" rx="8"/>
+    <rect x="540" y="902" width="110" height="56" rx="8" fill="#e6ebef"/>
+    <path d="M325 966 V994 L352 980 Z" fill="#c3cad0"/><path d="M354 966 V994"/>
+    <path d="M850 905 H1022 V1015 H850 Z" fill="#8b949c"/><rect x="806" y="905" width="44" height="110" fill="#ffd75e"/><rect x="1022" y="905" width="44" height="110" fill="#ffd75e"/>
+    <rect x="780" y="948" width="312" height="24" fill="#b3b3b3"/>
+  </g>
+  <g font-weight="600" font-size="14" text-anchor="middle" fill="#1c2630">
+    <text id="bTxt" x="340" y="877">Booster</text><text id="bSt" x="340" y="896" font-size="13">-</text>
+    <text x="595" y="926">Gas panel</text><text x="595" y="944" font-size="12">filter, control</text>
+    <text x="936" y="932" fill="#fff">Compressor</text><text id="cSt" x="936" y="998" fill="#fff" font-size="13">-</text>
+    <text x="340" y="1020" fill="#5b6875">bypass check valve</text>
+    <text x="126" y="905" fill="#5b6875">from discharge</text>
+    <text x="828" y="1038" fill="#5b6875" font-size="13">seal</text><text x="1044" y="1038" fill="#5b6875" font-size="13">seal</text>
+    <text id="sMsg" x="620" y="815" font-size="16" font-weight="700">-</text>
+  </g>
+  <!-- performance chart -->
+  <g id="chart"></g>
+  <g id="anim"><g id="chevrons"></g><g id="highlights"></g></g>
+</svg>
+
+<div class="title">Ampliflow Piston Booster<small>Seal gas flow when the compressor cannot provide it</small></div>
+
+<div class="card" id="card">
+  <div class="row"><span class="lbl">Seal gas flow from the booster</span><b id="roQ">-</b></div>
+  <svg width="362" height="72" viewBox="0 0 370 74"><g id="bars"></g></svg>
+  <div class="slab"><label for="s_dp">Compressor differential</label><b id="t_dp">-</b></div>
+  <input type="range" id="s_dp" min="0" max="20" step="1">
+  <div class="slab"><label for="s_cpm">Cycle rate</label><b id="t_cpm">-</b></div>
+  <input type="range" id="s_cpm" min="0" max="60" step="5">
+  <div class="slab"><label for="s_air">Drive air pressure</label><b id="t_air">-</b></div>
+  <input type="range" id="s_air" min="1" max="10" step="0.5">
+  <div class="slab"><label for="s_ps">Sealing pressure</label><b id="t_ps">-</b></div>
+  <input type="range" id="s_ps" min="10" max="200" step="10">
+  <div class="slab"><label for="s_need">Pressure rise needed</label><b id="t_need">-</b></div>
+  <input type="range" id="s_need" min="0.5" max="8" step="0.5">
+</div>
+
+<div class="menu" id="menu"></div>
+<div class="caption" id="caption"></div>
+<div class="nav">
+  <button id="prev" aria-label="Back"><i class="tri l"></i></button>
+  <span class="lbl" id="navLbl"></span>
+  <button id="next" aria-label="Next"><i class="tri r"></i></button>
+</div>
+</div>
+
+<script>
+/* =========================================================================
+   CONTENT - edit wording and example values here
+   Source: Compressor Seal & Systems Training, slides 276-287, booster FS4035XX206HF
+   ========================================================================= */
+var MODEL = {
+  boreAir: 102, boreGas: 89, rod: 15.9,   // mm
+  litres: 1.26,        // seal gas displacement per cycle
+  startDP: 5,          // booster starts below this compressor differential, bar
+  fullSpeedMargin: 3.2,// spare pressure rise for full piston speed, bar (fitted to the chart on slide 283)
+  strokeTime: 0.47,    // s, one stroke at full piston speed (so 60 cycles/min just fits)
+  slowMotion: 0.25     // the animation runs at a quarter of real speed
+};
+
+var COMPONENTS = {
+  valve: { x: 446, y: 206, title: "5/2 solenoid valve",
+    text: ["Five ports, two positions. Port 1 is drive air, 3 and 5 are exhausts. The other two feed chambers A and B.",
+           "Solenoid on: air to B, A exhausts through 5. Solenoid off: the spring returns the spool, air goes to A and B exhausts through 3."] },
+  drive: { x: 260, y: 604, title: "Drive cylinder",
+    text: ["Plant air or nitrogen, up to 10 barg, pushes the large piston. Bore 102 mm, stroke 102 mm. Drive air never mixes with the seal gas."] },
+  boost: { x: 760, y: 610, title: "Boost cylinder",
+    text: ["The smaller piston moves the seal gas. Bore 89 mm, 1.26 litres per cycle, inlet pressure up to 206.9 barg.",
+           "It is double acting: one side pushes gas out while the other side fills."] },
+  checks: { x: 1050, y: 460, title: "Check valves",
+    text: ["Each side of the boost cylinder has one inlet and one outlet check valve. They open and close on pressure alone and keep the flow in one direction."] },
+  dist: { x: 590, y: 540, title: "Distance piece and vents",
+    text: ["The distance piece keeps the air side and the gas side apart. Small leakage past the rod seals leaves through the vents.",
+           "The gas vent can be monitored with a pressure transmitter, so a worn rod seal is noticed in time."] },
+  timer: { x: 150, y: 129, title: "Cycle timer",
+    text: ["A digital timer, small PLC or the customer's PLC switches the solenoid. A feedback sensor can confirm that the booster is really moving."] }
+};
+
+var BASE = { dp: 0, cpm: 40, air: 6, ps: 60, need: 1 };
+/* Each step:  title, text[], hl: parts to highlight, set: conditions, hold: 'R' or 'L' = one slow stroke */
+var CHAPTERS = [
+  { name: "Overview", steps: [
+    { title: "A pump driven by air",
+      text: ["Seal gas normally flows because compressor discharge pressure is higher than sealing pressure. When that difference is gone, this booster keeps the gas moving.",
+             "Plant air drives one piston, and that piston pushes the seal gas. Shown in slow motion, at a quarter of real speed."],
+      set: Object.assign({}, BASE) }
+  ]},
+  { name: "When It Runs", steps: [
+    { title: "Compressor running", hl: ["strip"],
+      text: ["Discharge pressure is well above sealing pressure. Seal gas flows through the bypass by itself and the booster stands by."],
+      set: Object.assign({}, BASE, { dp: 15 }) },
+    { title: "Below 5 bar it starts", hl: ["strip"],
+      text: ["During pressurisation, start-up, recycle or shutdown the difference becomes small.",
+             "The booster starts when seal gas pressure is less than 5 bar above sealing pressure. The bypass check valve closes."],
+      set: Object.assign({}, BASE, { dp: 3 }) },
+    { title: "Pressurised standstill", hl: ["strip"],
+      text: ["The compressor has stopped and there is no difference left, but the casing is still under pressure.",
+             "The booster keeps supplying the seals for as long as the casing stays pressurised."],
+      set: Object.assign({}, BASE) }
+  ]},
+  { name: "Working Principle", steps: [
+    { title: "Two pistons, one rod", hl: ["drive", "boost"],
+      text: ["The air piston has about 1.3 times the area of the gas piston. Air at 6 bar can therefore raise the gas pressure by up to about 7.9 bar, and less at high sealing pressure.",
+             "It only adds a few bar on top of the inlet pressure. It does not need to build up the full sealing pressure."],
+      set: Object.assign({}, BASE) },
+    { title: "Solenoid off: stroke to the right", hl: ["valve"], hold: 'R',
+      text: ["The spring holds the spool. Drive air fills chamber A and chamber B exhausts through port 3.",
+             "The gas piston pushes gas out on its right side, while fresh gas fills the left side."],
+      set: Object.assign({}, BASE) },
+    { title: "Solenoid on: stroke to the left", hl: ["valve"], hold: 'L',
+      text: ["The spool shifts. Drive air fills chamber B and chamber A exhausts through port 5.",
+             "Now the left side delivers and the right side fills. Every stroke sends gas to the seals."],
+      set: Object.assign({}, BASE) },
+    { title: "Four check valves", hl: ["checks"],
+      text: ["Two open and two close at every change of direction. The gas pushes them, there is no control signal.",
+             "The flow to the seals therefore always goes the same way."],
+      set: Object.assign({}, BASE) }
+  ]},
+  { name: "Performance", steps: [
+    { title: "Cycle rate sets the flow", hl: ["card"],
+      text: ["Each full cycle moves 1.26 litres of gas at inlet pressure. The recommended maximum is 60 cycles per minute, about 4.5 Am³/h.",
+             "Fewer cycles mean less wear and less air consumption."],
+      set: Object.assign({}, BASE, { cpm: 60 }) },
+    { title: "High sealing pressure slows it down", hl: ["card", "chart"],
+      text: ["Gas pressure also pushes on the end of the piston rod. The drive air must overcome that force first.",
+             "Here little force is left. The piston is too slow to finish its stroke before the timer switches, and the flow drops."],
+      set: Object.assign({}, BASE, { cpm: 60, air: 5, ps: 120 }) },
+    { title: "Too little drive air", hl: ["card"],
+      text: ["The pressure rise needed is more than the booster can give, so the piston stalls and the seals get no gas.",
+             "Raise the drive air pressure with the slider to get it moving again."],
+      set: Object.assign({}, BASE, { air: 3, ps: 100 }) },
+    { title: "Try it yourself", hl: ["card"],
+      text: ["Raise the pressure rise needed, as a clogged filter would do. How much drive air do you need to keep the flow?"],
+      set: Object.assign({}, BASE, { cpm: 60, need: 3 }) }
+  ]},
+  { name: "Monitoring", steps: [
+    { title: "Is it really pumping?", hl: ["timer"],
+      text: ["The timer only gives the command. A feedback sensor confirms that the booster is operating.",
+             "The timer can also run the booster in intervals, which saves air and wear."],
+      set: Object.assign({}, BASE) },
+    { title: "Watch the gas vent", hl: ["dist"],
+      text: ["Rising pressure in the gas vent points to a leaking rod seal on the gas side."],
+      set: Object.assign({}, BASE) }
+  ]},
+  { name: "Summary", steps: [
+    { title: "Simple and driven by air",
+      text: ["It starts when the seal gas source is less than 5 bar above sealing pressure.",
+             "Cycle rate sets the flow. Drive air pressure sets the pressure rise it can give.",
+             "Check that drive air is available and strong enough at the highest sealing pressure."],
+      set: Object.assign({}, BASE) }
+  ]}
+];
+
+/* =========================================================================
+   ENGINE
+   ========================================================================= */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = $('stage'), W = 1980, H = 1080;
+  function fit() {
+    var s = Math.min(innerWidth / W, innerHeight / H);
+    stage.style.transform = 'scale(' + s + ') translate(-50%, -50%)';
+  }
+  addEventListener('resize', fit); fit();
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  // ---- model: force balance on the piston (gauge pressures, friction left out) ----
+  var S = Object.assign({}, BASE), hold = null, paused = false, speed = 1;
+  var P = { x: .3, dir: 1, t: 0, v: 0, gl: 0, gr: 1, ab: 0, sp: 0, on: 0 };   // piston position, stroke direction, chamber colours, spool
+  var aAir = Math.PI / 4 * MODEL.boreAir * MODEL.boreAir, aGas = Math.PI / 4 * MODEL.boreGas * MODEL.boreGas, aRod = Math.PI / 4 * MODEL.rod * MODEL.rod;
+  function availR(air, ps) { return (air * aAir - ps * aRod) / aGas; }                       // to the right: rod force works against the air
+  function availL(air, ps) { return (air * (aAir - aRod) + ps * aRod) / (aGas - aRod); }      // to the left: rod force helps
+  function pace(avail, need) { return Math.max(0, Math.min(1, (avail - need) / MODEL.fullSpeedMargin)); }
+  function flowAt(s) {
+    if (!s.cpm) return 0;
+    var f = Math.min(pace(availR(s.air, s.ps), s.need), pace(availL(s.air, s.ps), s.need));
+    return MODEL.litres * s.cpm * 0.06 * Math.min(1, f * 30 / s.cpm / MODEL.strokeTime);
+  }
+  function active() { return !!hold || (S.dp < MODEL.startDP && S.cpm > 0); }
+  function startHold(h) { hold = h || null; if (h) { P.dir = h === 'R' ? 1 : -1; P.x = h === 'R' ? 0 : 1; P.t = -.8; } }
+  function approach(v, target, tau, dt) { return v + (target - v) * Math.min(1, dt / tau); }
+  function model(dt) {
+    if (!(dt > 0)) return;
+    P.v = 0;
+    if (active()) {
+      P.t += hold ? dt : dt * MODEL.slowMotion;
+      if (!hold && P.t >= 30 / S.cpm) { P.t = 0; P.dir = -P.dir; }
+      var f = pace(P.dir > 0 ? availR(S.air, S.ps) : availL(S.air, S.ps), S.need);
+      var v = hold ? (P.t < 0 ? 0 : .2) : f / MODEL.strokeTime * MODEL.slowMotion;
+      var nx = Math.max(0, Math.min(1, P.x + P.dir * v * dt));
+      P.v = Math.abs(nx - P.x) / dt;
+      P.x = nx;
+    }
+    P.gr = approach(P.gr, P.dir > 0 ? 1 : 0, .08, dt); P.gl = approach(P.gl, P.dir > 0 ? 0 : 1, .08, dt);
+    P.sp = approach(P.sp, P.dir > 0 ? 0 : 1, .06, dt);
+  }
+
+  // ---- flow chevrons, paths sampled once ----
+  var flows = [];
+  function addFlow(d, spacing, color, getSpeed, scale) {
+    var p = el('path', { d: d, fill: 'none' }, $('art')), len = p.getTotalLength(), pts = [];
+    for (var L = 0; L <= len + 2; L += 2) { var q = p.getPointAtLength(Math.min(L, len)); pts.push([q.x, q.y]); }
+    p.remove();
+    var g = el('g', {}, $('chevrons')), items = [];
+    for (var s = 0; s < len; s += spacing) items.push(el('path', { d: 'M-5 -6 L3 0 L-5 6', fill: 'none', stroke: color,
+      'stroke-width': 3.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g));
+    flows.push({ pts: pts, len: (pts.length - 1) * 2, items: items, spacing: spacing, off: 0, g: g, speed: getSpeed, scale: scale || 1 });
+  }
+  function drawFlows(dt) {
+    flows.forEach(function (f) {
+      var v = f.speed();
+      f.g.setAttribute('opacity', Math.min(1, v * 3).toFixed(2));
+      f.off = (f.off + v * 90 * dt) % f.spacing;
+      var n = f.pts.length - 1;
+      f.items.forEach(function (c, i) {
+        var k = Math.min(n - 1, Math.floor(((i * f.spacing + f.off) % f.len) / 2)), a = f.pts[k], b = f.pts[k + 1];
+        c.setAttribute('transform', 'translate(' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + ') rotate(' +
+          (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI).toFixed(0) + ') scale(' + f.scale + ')');
+      });
+    });
+  }
+  // ---- flows ----
+  var DARK = 'rgba(20,30,40,.6)';
+  function mv(d) { return function () { return P.dir === d ? P.v * 2.6 : 0; }; }
+  addFlow('M890 460 H955', 34, DARK, mv(1), .9); addFlow('M1000 455 V330 H1095 V130', 34, DARK, mv(1), .9);              // right side delivers
+  addFlow('M1095 748 V690 H970 V230 H655 V345', 34, DARK, mv(1), .9);           // left side fills
+  addFlow('M655 340 V230 H1095 V130', 34, DARK, mv(-1), .9);                    // left side delivers
+  addFlow('M1095 748 V590 H1000 V465', 34, DARK, mv(-1), .9); addFlow('M955 460 H888', 34, DARK, mv(-1), .9);              // right side fills
+  addFlow('M260 122 V205 H218 V288 H115 V460 H140', 30, DARK, mv(1), .8);
+  addFlow('M380 350 H412 V288 H302 V205 H344 V122', 30, DARK, mv(1), .8);
+  addFlow('M260 122 V205 H302 V288 H412 V350 H380', 30, DARK, mv(-1), .8);
+  addFlow('M140 460 H115 V288 H218 V205 H176 V122', 30, DARK, mv(-1), .8);
+  var qB = function () { return active() ? Math.min(1, (hold ? 3 : flowAt(S)) / 4) : 0; }, qY = function () { return active() || S.dp < MODEL.startDP ? 0 : .8; };
+  var qS = function () { return Math.max(qB(), qY()); };
+  addFlow('M60 930 H205', 34, DARK, qS, .8);
+  addFlow('M210 926 V880 H268', 30, DARK, qB, .8); addFlow('M412 880 H470 V926', 30, DARK, qB, .8);
+  addFlow('M210 934 V980 H318', 30, DARK, qY, .8); addFlow('M362 980 H470 V934', 30, DARK, qY, .8);
+  addFlow('M476 930 H538', 30, DARK, qS, .8); addFlow('M654 930 H700 V840 H1046 V903', 34, DARK, qS, .8); addFlow('M826 850 V903', 24, DARK, qS, .8);
+
+  // ---- check valves: open(p) tells which stroke opens it, flow to the right (outlet) or to the left (inlet) ----
+  var CV = [[230, -1, 1], [330, 1, 1], [590, -1, -1], [690, 1, -1]].map(function (c) {
+    var g = el('g', { transform: 'translate(1050 ' + c[0] + ') scale(' + c[2] + ' 1)' }, $('valves'));
+    var box = el('rect', { x: -24, y: -17, width: 48, height: 34, rx: 4, stroke: '#1c2630', 'stroke-width': 2 }, g);
+    el('path', { d: 'M-14 -16 L-4 -7 M-14 16 L-4 7', stroke: '#1c2630', 'stroke-width': 3 }, g);
+    var sp = el('path', { fill: 'none', stroke: '#5b6875', 'stroke-width': 2 }, g);
+    return { dir: c[1], out: c[2] > 0, box: box, sp: sp, ball: el('circle', { cy: 0, r: 8, fill: '#1c2630' }, g), o: 0 };
+  });
+
+  // ---- card and chart ----
+  el('text', { x: 0, y: 15, 'font-size': 13, fill: '#5b6875' }, $('bars')).textContent = 'Pressure rise the booster can give';
+  el('rect', { x: 0, y: 23, width: 290, height: 17, rx: 3, fill: '#e3e8ec' }, $('bars'));
+  var bar = el('rect', { x: 0, y: 23, height: 17, rx: 3 }, $('bars')), barT = el('text', { x: 300, y: 37, 'font-size': 14, 'font-weight': 700, fill: '#1c2630' }, $('bars'));
+  var need = el('path', { stroke: '#1c2630', 'stroke-width': 3 }, $('bars')), needT = el('text', { y: 61, 'font-size': 12, 'font-weight': 600, fill: '#1c2630', 'text-anchor': 'middle' }, $('bars'));
+  needT.textContent = 'needed';
+  var CX = function (p) { return 1196 + p / 200 * 330; }, CY = function (q) { return 970 - q / 5 * 210; };
+  (function () {
+    var g = $('chart'), i;
+    el('rect', { x: 1150, y: 690, width: 390, height: 330, rx: 10, fill: '#f4f7f9', stroke: '#dfe5ea' }, g);
+    el('text', { x: 1165, y: 716, 'font-size': 14, 'font-weight': 700, fill: '#1c2630' }, g).textContent = 'Flow at these settings';
+    el('text', { x: 1165, y: 736, 'font-size': 12, fill: '#5b6875' }, g).textContent = 'Am³/h, against sealing pressure in barg';
+    for (i = 0; i <= 5; i++) { el('path', { d: 'M1196 ' + CY(i) + ' H1526', stroke: '#d5dce1' }, g); el('text', { x: 1186, y: CY(i) + 4, 'font-size': 12, fill: '#5b6875', 'text-anchor': 'end' }, g).textContent = i; }
+    for (i = 0; i <= 200; i += 50) el('text', { x: CX(i), y: 990, 'font-size': 12, fill: '#5b6875', 'text-anchor': 'middle' }, g).textContent = i;
+    el('text', { x: 1165, y: 1010, 'font-size': 11, fill: '#8f9aa4' }, g).textContent = 'Simplified force balance, for training only.';
+    el('path', { id: 'curve', fill: 'none', stroke: '#0a86c8', 'stroke-width': 3.5, 'stroke-linejoin': 'round' }, g);
+    el('circle', { id: 'opDot', r: 8, fill: '#fff', stroke: '#1c2630', 'stroke-width': 3.5 }, g);
+  })();
+  var SL = { dp: function (v) { return v + ' bar'; }, cpm: function (v) { return v + ' /min'; }, air: function (v) { return v + ' barg'; }, ps: function (v) { return v + ' barg'; }, need: function (v) { return v + ' bar'; } };
+  function syncSliders() {
+    Object.keys(SL).forEach(function (k) { $('s_' + k).value = S[k]; $('t_' + k).textContent = SL[k](S[k]); });
+    var d = ''; for (var p = 0; p <= 200; p += 2) d += (p ? 'L' : 'M') + CX(p).toFixed(1) + ' ' + CY(flowAt(Object.assign({}, S, { ps: p }))).toFixed(1);
+    $('curve').setAttribute('d', d);
+  }
+  Object.keys(SL).forEach(function (k) { $('s_' + k).oninput = function () { S[k] = +this.value; hold = null; if (P.t < 0) P.t = 0; syncSliders(); }; });
+
+  // ---- (i) buttons and highlights ----
+  var activeInfo = null;
+  Object.keys(COMPONENTS).forEach(function (k) {
+    var c = COMPONENTS[k], b = document.createElement('button');
+    b.className = 'info'; b.textContent = 'i'; b.title = c.title;
+    b.style.left = c.x + 'px'; b.style.top = c.y + 'px';
+    b.onclick = function () { showInfo(activeInfo === k ? null : k); };
+    stage.appendChild(b); c.btn = b;
+  });
+  var HL = { valve: [36, 152, 396, 104], drive: [84, 312, 360, 308], boost: [634, 312, 312, 308], checks: [1016, 204, 66, 512], dist: [400, 414, 246, 264],
+    timer: [34, 104, 104, 48], strip: [40, 782, 1070, 272], card: [1142, 122, 406, 0], chart: [1144, 684, 402, 342] };
+  function setHighlights(list) {
+    var g = $('highlights'); g.innerHTML = '';
+    HL.card[3] = $('card').offsetHeight + 16;
+    (list || []).forEach(function (k) {
+      var r = HL[k]; el('rect', { x: r[0], y: r[1], width: r[2], height: r[3], rx: 10, fill: 'none', stroke: '#0a86c8', 'stroke-width': 5, 'class': 'hl' }, g);
+    });
+  }
+
+  // ---- chapters / steps ----
+  var ch = 0, st = 0, menu = $('menu');
+  CHAPTERS.forEach(function (c, i) {
+    var b = document.createElement('button'); b.textContent = c.name;
+    b.onclick = function () { go(i, 0); }; menu.appendChild(b);
+  });
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function paras(t) { return t.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join(''); }
+  function renderCaption() {
+    var cap = $('caption');
+    if (activeInfo) {
+      var c = COMPONENTS[activeInfo];
+      cap.innerHTML = '<button class="close" aria-label="Close">×</button><h3>' + esc(c.title) + '</h3>' + paras(c.text);
+      cap.querySelector('.close').onclick = function () { showInfo(null); };
+    } else {
+      var s = CHAPTERS[ch].steps[st], n = CHAPTERS[ch].steps.length;
+      cap.innerHTML = (n > 1 ? '<div class="stepno">' + esc(CHAPTERS[ch].name) + ' · ' + (st + 1) + ' / ' + n + '</div>' : '') +
+        '<h3>' + esc(s.title) + '</h3>' + paras(s.text) + (s.hold ? '<button class="replay">Replay stroke</button>' : '');
+      if (s.hold) cap.querySelector('.replay').onclick = function () { startHold(s.hold); };
+    }
+  }
+  function showInfo(k) {
+    activeInfo = k;
+    Object.keys(COMPONENTS).forEach(function (key) { COMPONENTS[key].btn.classList.toggle('on', key === k); });
+    renderCaption(); setHighlights(k ? [k] : CHAPTERS[ch].steps[st].hl);
+  }
+  function go(c, s) {
+    ch = c; st = s;
+    var steps = CHAPTERS[ch].steps;
+    for (var i = 0; i <= st; i++) if (steps[i].run) Object.assign(S, steps[i].run);
+    if (steps[st].set) Object.assign(S, steps[st].set);
+    syncSliders(); startHold(steps[st].hold);
+    activeInfo = null;
+    Object.keys(COMPONENTS).forEach(function (k) { COMPONENTS[k].btn.classList.remove('on'); });
+    Array.prototype.forEach.call(menu.children, function (b, i) { b.classList.toggle('on', i === ch); });
+    renderCaption(); setHighlights(steps[st].hl);
+    var last = ch === CHAPTERS.length - 1 && st === steps.length - 1;
+    $('prev').disabled = ch === 0 && st === 0;
+    $('next').disabled = last;
+    $('navLbl').textContent = last ? '' : (st < steps.length - 1 ? 'Next' : 'Next: ' + CHAPTERS[ch + 1].name);
+  }
+  function step(dir) {
+    var n = CHAPTERS[ch].steps.length;
+    if (dir > 0) { if (st < n - 1) go(ch, st + 1); else if (ch < CHAPTERS.length - 1) go(ch + 1, 0); }
+    else { if (st > 0) go(ch, st - 1); else if (ch > 0) go(ch - 1, CHAPTERS[ch - 1].steps.length - 1); }
+  }
+  $('next').onclick = function () { step(1); };
+  $('prev').onclick = function () { step(-1); };
+  addEventListener('keydown', function (e) {
+    if (e.target.type === 'range') return;           // arrows move the slider there
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') step(1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') step(-1);
+  });
+
+  // ---- render ----
+  function mix(a, b, t) { return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }).join(',') + ')'; }
+  var LOW = [255, 224, 130], HIGH = [245, 158, 38], AIR = '#8fc4fa', EXH = '#e6eff7';
+  function box(id, x0, x1, fill) { $(id).setAttribute('x', x0); $(id).setAttribute('width', Math.max(0, x1 - x0).toFixed(1)); $(id).setAttribute('fill', fill); }
+  function zig(x0, x1, h, n) { var d = 'M' + x0 + ' 0'; for (var i = 1; i < n; i++) d += ' L' + (x0 + (x1 - x0) * i / n).toFixed(1) + ' ' + (i % 2 ? -h : h); return d + ' L' + x1 + ' 0'; }
+  $('gOut').setAttribute('stroke', mix(LOW, HIGH, 1)); $('gIn').setAttribute('stroke', mix(LOW, HIGH, 0));
+  function render(dt) {
+    var dx = P.x * 210, on = P.dir < 0, act = active(), q = hold ? null : (act ? flowAt(S) : 0);
+    $('pist').setAttribute('transform', 'translate(' + dx.toFixed(2) + ' 0)');
+    var a = on ? EXH : AIR, b = on ? AIR : EXH, cl = mix(LOW, HIGH, P.gl), cr = mix(LOW, HIGH, P.gr);
+    box('cA', 140, 142 + dx, a); box('cB', 168 + dx, 380, b); box('cL', 640, 642 + dx, cl); box('cR', 668 + dx, 880, cr);
+    $('aA').setAttribute('stroke', a); $('aB').setAttribute('stroke', b); $('gL').setAttribute('stroke', cl); $('gR').setAttribute('stroke', cr);
+    $('e5').setAttribute('stroke', EXH); $('e3').setAttribute('stroke', EXH);
+    // letters sit in the wider part of each chamber
+    $('lA').setAttribute('x', (141 + dx / 2).toFixed(1)); $('lA').setAttribute('opacity', dx > 30 ? 1 : 0);
+    $('lB').setAttribute('x', (274 + dx / 2).toFixed(1)); $('lB').setAttribute('opacity', dx < 180 ? 1 : 0);
+    // spool: 0 = spring position, 1 = solenoid on
+    var sh = P.sp * 42;
+    $('spool').setAttribute('transform', 'translate(' + sh.toFixed(1) + ' 0)');
+    if (!$('spoolGas').firstChild) for (var i = 0; i < 3; i++) el('rect', { y: 189, width: 58, height: 32 }, $('spoolGas'));
+    [EXH, on ? EXH : AIR, on ? AIR : EXH].forEach(function (c, i) { var r = $('spoolGas').children[i]; r.setAttribute('x', (126 + i * 84 + sh).toFixed(1)); r.setAttribute('fill', i === 1 ? AIR : EXH); });
+    $('spring').setAttribute('d', zig(378 + sh, 424, 11, 9)); $('spring').setAttribute('transform', 'translate(0 205)');
+    $('sol').setAttribute('fill', on && act ? '#ffb02e' : '#c3cad0'); $('sigT').setAttribute('opacity', on && act ? 1 : .2);
+    $('tmr').textContent = act ? (on ? 'ON' : 'OFF') : 'STANDBY'; 
+    CV.forEach(function (c) {
+      c.o = approach(c.o, P.dir === c.dir && P.v > .001 ? 1 : 0, .07, dt);
+      var x = 1 + c.o * 8; c.ball.setAttribute('cx', x.toFixed(1)); c.sp.setAttribute('d', zig(x + 8, 24, 5, 5));
+      c.box.setAttribute('fill', c.o > .5 ? '#bfe8cc' : '#fff');
+    });
+    // card
+    var av = Math.max(0, availR(S.air, S.ps)), short = av <= S.need;
+    bar.setAttribute('width', Math.max(1, Math.min(1, av / 14) * 290).toFixed(1)); bar.setAttribute('fill', short ? '#e2412b' : '#2fa35c'); barT.textContent = av.toFixed(1) + ' bar';
+    var nx = S.need / 14 * 290; need.setAttribute('d', 'M' + nx + ' 19 V46'); needT.setAttribute('x', Math.max(22, nx));
+    $('roQ').textContent = q === null ? 'one stroke' : act ? q.toFixed(1) + ' Am³/h' : 'standby';
+    $('roQ').style.color = act && q === 0 ? '#d0321d' : '';
+    $('opDot').setAttribute('cx', CX(S.ps)); $('opDot').setAttribute('cy', CY(flowAt(S)));
+    // system strip
+    var stall = act && q === 0;
+    $('bBox').setAttribute('fill', stall ? '#f8b9b0' : act ? '#bfe8cc' : '#e6ebef');
+    $('bSt').textContent = stall ? 'stalled' : act ? 'running' : S.dp < MODEL.startDP ? 'off' : 'standby';
+    $('cSt').textContent = S.dp >= MODEL.startDP ? 'running' : S.dp > 0 ? 'recycle / start-up' : 'pressurised standstill';
+    var ok = act ? !stall : S.dp >= MODEL.startDP;
+    $('sMsg').textContent = 'Differential ' + S.dp + ' bar: ' + (ok ? (act ? 'the booster supplies the seals' : 'the compressor supplies the seals') : 'no seal gas flow');
+    $('sMsg').setAttribute('fill', ok ? '#2c8a4b' : '#d0321d');
+    drawFlows(dt);
+  }
+
+  // ---- loop ----
+  var last = performance.now();
+  function frame(t) {
+    var dt = Math.max(0, Math.min(0.05, (t - last) / 1000)); last = t;
+    if (!paused) { dt *= speed; model(dt); render(dt); }
+    requestAnimationFrame(frame);
+  }
+  // optional deep link: ?ch=2&st=1  (chapter / step, 0-based); warm=5 skips ahead 5 s
+  var q = new URLSearchParams(location.search);
+  var qc = Math.min(CHAPTERS.length - 1, Math.max(0, +q.get('ch') || 0));
+  go(qc, Math.min(CHAPTERS[qc].steps.length - 1, Math.max(0, +q.get('st') || 0)));
+  for (var w = +q.get('warm') || 0; w > 0; w -= 0.05) { model(0.05); render(0.05); }
+  render(0);
+  requestAnimationFrame(frame);
+
+  // ---- player bridge API (see assets/anim-bridge.js) ----
+  window.AnimAPI = {
+    width: W, height: H,
+    pause: function () { paused = true; },
+    play: function () { paused = false; last = performance.now(); },
+    setSpeed: function (s) { speed = s; },
+    goTo: function (c, s) { go(c, s || 0); }
+  };
+})();
+</script>
+</body>
+</html>

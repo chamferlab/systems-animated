@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joule-Thomson effect in seal gas</title>
+<!-- Hand-built SVG + JavaScript. Wording and example values: CONTENT block of the <script>. -->
+<style>
+  :root {
+    --info-bg: #d3ebf8; --info-title: #0a86c8; --text: #1c2630; --muted: #8f9aa4;
+    --metal: #9aa1a8; --metal-dark: #6b737b; --metal-light: #d6dade; --accent: #0a86c8;
+  }
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  body { font-family: "Fira Sans", "Segoe UI", system-ui, -apple-system, Ubuntu, sans-serif; color: var(--text); }
+  #stage {
+    position: absolute; left: 50%; top: 50%; width: 1980px; height: 1080px;
+    transform-origin: 0 0; user-select: none;
+  }
+  #art { position: absolute; inset: 0; width: 1980px; height: 1080px; }
+  .title { position: absolute; left: 40px; top: 26px; font-size: 40px; font-weight: 600; font-style: italic; color: var(--info-title); }
+  .title small { display: block; font-size: 20px; font-weight: 500; color: var(--text); font-style: italic; margin-top: -2px; }
+
+  /* seal chamber readout */
+  .card {
+    box-sizing: border-box; position: absolute; left: 1150px; top: 130px; width: 390px; padding: 12px 14px 12px;
+    background: #f4f7f9; border: 1px solid #dfe5ea; border-radius: 10px; font-size: 14px;
+  }
+  .card .lbl { color: #5b6875; font-size: 13px; }
+  .card .big { font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .bar { position: relative; height: 10px; border-radius: 5px; margin: 10px 0 4px;
+    background: linear-gradient(90deg, #2f7fd8 15%, #d6e2ec 30%, #f1a03c 50%, #e2412b 80%); }
+  .bar .tsat { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #1c2630; }
+  .bar .dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+    background: #fff; border: 3px solid #1c2630; transition: left .1s linear; }
+  .scale { margin-top: 8px; display: flex; justify-content: space-between; font-size: 11px; color: #5b6875; }
+  .margin { margin-top: 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .margin.bad { color: #d0321d; }
+  .note { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* chapter menu */
+  .menu { position: absolute; left: 1580px; top: 130px; border-left: 3px solid #c9cfd4; padding-left: 16px; }
+  .menu button {
+    display: block; background: none; border: 0; padding: 7px 0; font: inherit; font-size: 21px; font-weight: 600;
+    color: var(--muted); cursor: pointer; text-align: left;
+  }
+  .menu button:hover { color: #4f5a64; }
+  .menu button.on { color: var(--text); }
+
+  /* caption / info box */
+  .caption {
+    box-sizing: border-box; position: absolute; left: 1560px; top: 420px; width: 380px; min-height: 280px; padding: 16px 18px 18px;
+    background: var(--info-bg); border-radius: 12px; font-size: 16px; line-height: 1.45;
+  }
+  .caption h3 { margin: 0 0 8px; color: var(--info-title); font-size: 19px; }
+  .caption p { margin: 0 0 8px; }
+  .caption .close { position: absolute; right: 10px; top: 8px; border: 0; background: none; font-size: 22px; cursor: pointer; color: #4f5a64; }
+  .caption .stepno { font-size: 12px; color: #4f6f86; margin-bottom: 2px; }
+  .nav { position: absolute; left: 1560px; top: 980px; width: 380px; display: flex; justify-content: space-between; align-items: center; }
+  .nav button {
+    width: 60px; height: 60px; border-radius: 50%; border: 4px solid #1c2630; background: #fff; cursor: pointer;
+    display: grid; place-items: center; box-shadow: 0 2px 0 #9aa1a8;
+  }
+  .nav button:disabled { opacity: .25; cursor: default; }
+  .tri { width: 0; height: 0; border-top: 12px solid transparent; border-bottom: 12px solid transparent; }
+  .tri.r { border-left: 19px solid #1c2630; margin-left: 5px; }
+  .tri.l { border-right: 19px solid #1c2630; margin-right: 5px; }
+  .nav .lbl { font-size: 15px; color: var(--muted); font-weight: 600; }
+
+  /* (i) buttons */
+  .info {
+    position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+    border: 2.5px solid var(--accent); background: #fff; color: var(--accent); font: italic 700 18px Georgia, serif;
+    cursor: pointer; display: grid; place-items: center; padding: 0; transition: transform .12s;
+  }
+  .info:hover { transform: scale(1.15); }
+  .info.on { background: var(--accent); color: #fff; }
+
+  .tag { position: absolute; font-size: 14px; color: #5b6875; font-weight: 600; pointer-events: none; }
+  .ro { fill: #5cff7a; font: 600 20px ui-monospace, "DejaVu Sans Mono", monospace; font-variant-numeric: tabular-nums; pointer-events: none; }
+  .ro.alarm { fill: #ff6b57; }
+  .gas-label { font-size: 14px; font-weight: 700; fill: #5b6875; }
+
+  @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: .85; } }
+  .hl { animation: pulse 1.4s ease-in-out infinite; pointer-events: none; }
+  .card .row { display: flex; justify-content: space-between; align-items: baseline; margin: 3px 0; }
+  .card .row b { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .card input[type=range] { width: 100%; margin: 4px 0 2px; accent-color: var(--accent); }
+  .slab { display: flex; justify-content: space-between; font-size: 13px; color: #5b6875; margin-top: 9px; }
+  .slab b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .mode { position: absolute; left: 690px; top: 36px; display: flex; border: 2px solid var(--accent); border-radius: 22px; overflow: hidden; }
+  .mode button { border: 0; background: #fff; color: var(--accent); font: inherit; font-size: 17px; font-weight: 600; padding: 9px 20px; cursor: pointer; }
+  .mode button.on { background: var(--accent); color: #fff; }
+  .sig { fill: none; stroke: #0a86c8; stroke-width: 2.5; stroke-dasharray: 9 6; }
+  .imp { fill: none; stroke: #5b6875; stroke-width: 3; }
+  .bub { fill: #fff; stroke: #1c2630; stroke-width: 2.5; }
+  .bt { font-size: 15px; font-weight: 700; text-anchor: middle; fill: #1c2630; }
+  .sm { font-size: 14px; font-weight: 600; fill: #5b6875; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 5px 0 0; }
+  .chips button { border: 1.5px solid var(--accent); background: #fff; color: var(--accent); font: inherit; font-size: 12px; font-weight: 600; border-radius: 12px; padding: 2px 8px; cursor: pointer; }
+  .chips button.on { background: var(--accent); color: #fff; }
+  .ax { font-size: 13px; fill: #5b6875; }
+</style>
+<script src="../assets/anim-bridge.js"></script>
+</head>
+<body>
+<div id="stage">
+<svg id="art" viewBox="0 0 1980 1080" xmlns="http://www.w3.org/2000/svg" aria-label="Joule-Thomson effect in the seal gas line">
+  <defs>
+    <clipPath id="cChart"><rect x="130" y="520" width="960" height="480"/></clipPath>
+    <clipPath id="cZ"><rect x="1150" y="722" width="390" height="300" rx="10"/></clipPath>
+    <clipPath id="cSh"><rect x="800" y="420" width="300" height="34"/></clipPath>
+    <pattern id="pSpin" width="14" height="30" patternUnits="userSpaceOnUse"><path d="M0 30 L14 0" stroke="#fff" stroke-opacity=".35" stroke-width="3"/></pattern>
+  </defs>
+  <!-- seal housing -->
+  <rect x="800" y="246" width="300" height="174" fill="#8b949c" stroke="#4f5a64" stroke-width="1.5"/>
+  <path d="M800 262 H996 V300 H930 V420 H800 Z" fill="#ffd75e" stroke="#4f5a64"/>
+  <path id="vent" d="M942 396 H1020 V262 H1084 V420 H942 Z" fill="#fff0bf" stroke="#4f5a64"/>
+  <rect x="884" y="396" width="58" height="24" fill="#aeb6bd" stroke="#4f5a64"/>
+  <rect x="904" y="296" width="34" height="112" fill="#f0a02c" stroke="#4f5a64" stroke-width="1.5"/>
+  <rect x="946" y="300" width="34" height="96" fill="#3f8fd6" stroke="#4f5a64" stroke-width="1.5"/>
+  <path d="M980 300 H996 V262 H1020 V396 H980 Z" fill="#aeb6bd" stroke="#4f5a64"/>
+  <rect id="gapR" x="938" y="296" width="8" height="102" fill="#ffe08a"/>
+  <rect x="780" y="420" width="330" height="34" fill="#b3b3b3" stroke="#4f5a64" stroke-width="1.5"/>
+  <g clip-path="url(#cSh)"><rect id="shaftSpin" x="780" y="390" width="330" height="94" fill="url(#pSpin)"/></g>
+  <!-- line -->
+  <path d="M50 330 H815" fill="none" stroke="#ffcc37" stroke-width="16"/>
+  <path d="M1052 266 V206" fill="none" stroke="#fff0bf" stroke-width="16"/><path d="M1044 266 V206 M1060 266 V206" stroke="#c9b87a" stroke-width="1.5"/>
+  <g fill="#c3cad0" stroke="#4f5a64" stroke-width="2"><rect x="190" y="292" width="34" height="76" rx="14"/></g>
+  <rect id="heat" x="318" y="288" width="132" height="84" rx="16" stroke="#4f5a64" stroke-width="2"/>
+  <path id="coil" d="M330 330 q8 -52 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0" fill="none" stroke-width="5" stroke-linecap="round"/>
+  <path d="M556 310 L604 350 V310 L556 350 Z" fill="#c3cad0" stroke="#1c2630" stroke-width="2.5"/><path d="M580 330 V292" stroke="#1c2630" stroke-width="4"/><path d="M560 292 a20 16 0 0 1 40 0 z" fill="#52b9c9" stroke="#1c2630" stroke-width="2"/>
+  <g fill="#9aa1a8" stroke="#5f676e"><rect x="691" y="310" width="7" height="40" rx="2"/><rect x="702" y="310" width="7" height="40" rx="2"/></g><rect x="698" y="306" width="4" height="48" fill="#4f5a64"/>
+  <g class="sm" text-anchor="middle"><text x="207" y="392">filter</text><text id="hLbl" x="384" y="394">heater</text><text x="580" y="380">control valve</text><text x="700" y="380">orifice</text>
+    <text x="921" y="474">rotating and stationary face</text></g>
+  <g id="st1"><rect x="52" y="196" width="112" height="52" rx="5" fill="#1c2630"/><circle cx="52" cy="196" r="13" fill="#fff" stroke="#1c2630" stroke-width="2.5"/><text class="bt" x="52" y="201" style="font-size:14px">1</text>
+    <text id="rP1" class="ro" x="154" y="217" text-anchor="end" style="font-size:16px">-</text><text id="rT1" class="ro" x="154" y="239" text-anchor="end" style="font-size:16px">-</text><text class="sm" x="108" y="176" text-anchor="middle">supply</text></g><g id="st2"><rect x="452" y="196" width="112" height="52" rx="5" fill="#1c2630"/><circle cx="452" cy="196" r="13" fill="#fff" stroke="#1c2630" stroke-width="2.5"/><text class="bt" x="452" y="201" style="font-size:14px">2</text>
+    <text id="rP2" class="ro" x="554" y="217" text-anchor="end" style="font-size:16px">-</text><text id="rT2" class="ro" x="554" y="239" text-anchor="end" style="font-size:16px">-</text><text class="sm" x="508" y="176" text-anchor="middle">after heater</text></g><g id="st3"><rect x="756" y="176" width="112" height="52" rx="5" fill="#1c2630"/><circle cx="756" cy="176" r="13" fill="#fff" stroke="#1c2630" stroke-width="2.5"/><text class="bt" x="756" y="181" style="font-size:14px">3</text>
+    <text id="rP3" class="ro" x="858" y="197" text-anchor="end" style="font-size:16px">-</text><text id="rT3" class="ro" x="858" y="219" text-anchor="end" style="font-size:16px">-</text><text class="sm" x="812" y="156" text-anchor="middle">at the seal</text></g><g id="st4"><rect x="914" y="176" width="112" height="52" rx="5" fill="#1c2630"/><circle cx="914" cy="176" r="13" fill="#fff" stroke="#1c2630" stroke-width="2.5"/><text class="bt" x="914" y="181" style="font-size:14px">4</text>
+    <text id="rP4" class="ro" x="1016" y="197" text-anchor="end" style="font-size:16px">-</text><text id="rT4" class="ro" x="1016" y="219" text-anchor="end" style="font-size:16px">-</text><text class="sm" x="970" y="156" text-anchor="middle">primary vent</text></g>
+  <!-- pressure-temperature chart -->
+  <g id="chart"></g>
+  <!-- close-up of the seal gap -->
+  <g id="zoom">
+    <text x="1150" y="710" font-size="15" font-weight="700" fill="#5b6875">BETWEEN THE SEAL FACES (close-up)</text>
+    <g clip-path="url(#cZ)">
+      <rect x="1150" y="722" width="390" height="300" fill="#ffd75e"/><rect x="1150" y="985" width="390" height="40" fill="#fff0bf"/>
+      <rect x="1310" y="758" width="70" height="228" fill="#ffe9a8"/>
+      <rect x="1190" y="758" width="120" height="228" fill="#f0a02c" stroke="#4f5a64" stroke-width="1.5"/><rect x="1380" y="758" width="120" height="228" fill="#3f8fd6" stroke="#4f5a64" stroke-width="1.5"/>
+      <g id="zDots"></g>
+    </g>
+    <rect x="1150" y="722" width="390" height="300" rx="10" fill="none" stroke="#c9cfd4" stroke-width="2"/>
+    <g font-size="14" font-weight="700" text-anchor="middle" fill="#1c2630"><text x="1250" y="876">rotating</text><text x="1440" y="876" fill="#fff">stationary</text><text id="zIn" x="1250" y="745">-</text><text id="zOut" x="1250" y="1009">-</text></g>
+    <text id="zMsg" x="1345" y="1046" font-size="15" font-weight="700" text-anchor="middle">-</text>
+  </g>
+  <g id="anim"><g id="chevrons"></g><g id="drops"></g><g id="highlights"></g></g>
+  <circle id="pPipe" r="9" fill="#fff" stroke="#1c2630" stroke-width="3.5"/><circle id="pChart" r="9" fill="#fff" stroke="#1c2630" stroke-width="3.5"/>
+</svg>
+
+<div class="title">Joule-Thomson Effect<small>Why seal gas cools down, and why it needs superheat</small></div>
+<div class="mode"><button id="mOff">Heater off</button><button id="mOn">Heater on</button></div>
+<div class="card" id="card">
+  <div class="row"><span class="lbl">Smallest distance to the dew line</span><b id="roM">-</b></div>
+  <div class="row"><span class="lbl">Total temperature change by expansion</span><b id="roD">-</b></div>
+  <div class="slab"><label for="s_ps0">Supply pressure</label><b id="t_ps0">-</b></div>
+  <input type="range" id="s_ps0" min="20" max="200" step="5">
+  <div class="slab"><label for="s_t0">Supply temperature</label><b id="t_t0">-</b></div>
+  <input type="range" id="s_t0" min="0" max="140" step="1">
+  <div class="slab"><label for="s_ps">Sealing pressure</label><b id="t_ps">-</b></div>
+  <input type="range" id="s_ps" min="5" max="150" step="5">
+  <div class="slab"><label for="s_sup">Superheat kept by the heater</label><b id="t_sup">-</b></div>
+  <input type="range" id="s_sup" min="0" max="40" step="5">
+  <div class="slab"><label for="s_mu">Temperature drop per bar</label><b id="t_mu">-</b></div>
+  <input type="range" id="s_mu" min="-0.05" max="0.95" step="0.002">
+  <div class="chips" id="chips"></div>
+  <div class="note">Fixed coefficient per gas. The dew line stays that of the example gas.</div>
+</div>
+
+<div class="menu" id="menu"></div>
+<div class="caption" id="caption"></div>
+<div class="nav">
+  <button id="prev" aria-label="Back"><i class="tri l"></i></button>
+  <span class="lbl" id="navLbl"></span>
+  <button id="next" aria-label="Next"><i class="tri r"></i></button>
+</div>
+</div>
+
+<script>
+/* =========================================================================
+   CONTENT - edit wording and example values here
+   Source: Compressor Seal & Systems Training, slides 193, 258-262, 331, 344
+   ========================================================================= */
+// dew line of the example gas, traced from slide 261: [pressure barg, temperature C]
+var DEW = [[0, 25], [1, 26], [2, 27.1], [5, 29.6], [10, 32.8], [15, 35.1], [20, 37], [30, 39.8], [40, 41.7], [50, 43], [60, 43.7], [70, 43.9], [80, 43.6], [90, 42.8],
+  [100, 41.6], [110, 40], [120, 38], [130, 35.6], [140, 33], [150, 29.9], [160, 26.5], [170, 22.7], [180, 18.6], [190, 14.3], [200, 9.7]];
+// Joule-Thomson coefficients from slide 261, K/bar. "Example" is the slope of the arrow on that slide.
+var GASES = [["Example", 0.276], ["Air", 0.26], ["CO₂", 0.68], ["Methane", 0.41], ["Propane", 0.91], ["Hydrogen", -0.024]];
+var MODEL = {
+  vent: 1,        // primary vent pressure, barg
+  dpFilter: 1,    // filter loss, bar
+  dpOrifice: 1,   // orifice loss, bar
+  tMax: 140       // highest heater outlet temperature in this model, C
+};
+
+var COMPONENTS = {
+  filter: { x: 207, y: 272, title: "Filter",
+    text: ["Takes out particles and small amounts of liquid that are already there. It cannot stop liquid that forms further down the line."] },
+  heater: { x: 430, y: 276, title: "Seal gas heater",
+    text: ["Seal gas flows through tubes around an electric heating element. The outlet temperature is measured and controlled from the heater control panel."] },
+  valve: { x: 624, y: 306, title: "Control valve",
+    text: ["The first large pressure drop. No heat is added and no work is done, so the gas leaves colder than it came in."] },
+  faces: { x: 868, y: 346, title: "Seal faces",
+    text: ["Here the gas drops from sealing pressure to almost vent pressure, across a gap of a few thousandths of a millimetre. It is usually the largest drop on the way."] }
+};
+
+var BASE = { heat: 0, ps0: 100, t0: 51, ps: 60, sup: 20, mu: 0.276 };
+/* Each step:  title, text[], hl: parts to highlight, set: conditions */
+var CHAPTERS = [
+  { name: "Overview", steps: [
+    { title: "Expanding gas gets cold",
+      text: ["On its way to the primary vent, seal gas loses pressure in the filter, control valve, orifice and seal faces. With most gases the temperature falls with it.",
+             "Follow the white dot: it is the same bit of gas in the line and in the chart."],
+      set: Object.assign({}, BASE) }
+  ]},
+  { name: "The Effect", steps: [
+    { title: "Pressure drop, temperature drop", hl: ["valve", "faces"],
+      text: ["A gas that expands through a restriction without exchanging heat or work keeps its enthalpy. For most gases that means a lower temperature. This is the Joule-Thomson effect.",
+             "In this example 100 bar costs about 27 °C."],
+      set: Object.assign({}, BASE) },
+    { title: "Every gas is different", hl: ["card"],
+      text: ["The coefficient tells how many degrees the gas loses per bar. Pick a gas under the sliders and watch the slope of the path.",
+             "Hydrogen is the exception: it warms up slightly."],
+      set: Object.assign({}, BASE, { mu: 0.68 }) }
+  ]},
+  { name: "The Dew Line", steps: [
+    { title: "Gas, or gas and liquid", hl: ["chart"],
+      text: ["Left of the dew line, part of the gas condenses. Each gas mixture has its own line.",
+             "The line bulges to the right: this gas can condense at 70 barg while it is still dry at 150 barg and the same temperature."],
+      set: Object.assign({}, BASE, { t0: 90 }) },
+    { title: "Dry at the start, wet at the seal", hl: ["chart"],
+      text: ["The supply is 100 barg and 51 °C, about 9 °C above the dew line. It looks dry.",
+             "While it expands it crosses the line. Liquid starts to form in the control valve, downstream of the filter."],
+      set: Object.assign({}, BASE) }
+  ]},
+  { name: "At the Seal", steps: [
+    { title: "Liquid between the faces", hl: ["zoom"],
+      text: ["A liquid film is much thicker than a gas film, so the gap becomes large and unstable. At standstill, liquid can make the faces stick together.",
+             "While rotating, friction can flash the liquid back into vapour. That can chip the faces."],
+      set: Object.assign({}, BASE) },
+    { title: "Dry at the seal, wet in the gap", hl: ["zoom"],
+      text: ["Even gas that reaches the seal dry can pass its dew point inside the gap.",
+             "A leakage that is lower than expected, or that jumps up and down, can point to liquid."],
+      set: Object.assign({}, BASE, { t0: 57 }) }
+  ]},
+  { name: "The Heater", steps: [
+    { title: "Keep 20 °C distance", hl: ["heater", "chart"],
+      text: ["Seal gas should stay at least 20 °C (36 °F) above its dew point. The green band shows that margin.",
+             "The heater moves the starting point to the right, so the whole path stays out of the band."],
+      set: Object.assign({}, BASE, { heat: 1 }) },
+    { title: "Look at the whole path", hl: ["chart"],
+      text: ["20 °C at the heater outlet alone is not enough. The margin has to hold down to the vent.",
+             "In this example the heater needs almost 80 °C, about 38 °C above the dew point at supply pressure."],
+      set: Object.assign({}, BASE, { heat: 1 }) },
+    { title: "Higher pressure, more heat", hl: ["heater", "card"],
+      text: ["With a higher supply pressure the gas has further to fall, so it must start hotter.",
+             "At 180 barg the dew point at the supply is much lower, and still the heater has to work harder."],
+      set: Object.assign({}, BASE, { heat: 1, ps0: 180, ps: 120 }) }
+  ]},
+  { name: "Try It", steps: [
+    { title: "Can you keep it dry?", hl: ["card"],
+      text: ["Leave the heater off and find the lowest supply temperature that keeps the gas dry all the way.",
+             "Then switch the heater on and compare."],
+      set: Object.assign({}, BASE, { t0: 45 }) }
+  ]},
+  { name: "Summary", steps: [
+    { title: "Check the path, not the start",
+      text: ["Seal gas cools at every pressure drop, most of all at the control valve and the seal faces.",
+             "Compare the whole path with the dew line of the real gas composition.",
+             "Keep at least 20 °C superheat, and make sure the heater is on."],
+      set: Object.assign({}, BASE, { heat: 1 }) }
+  ]}
+];
+
+/* =========================================================================
+   ENGINE
+   ========================================================================= */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = $('stage'), W = 1980, H = 1080;
+  function fit() {
+    var s = Math.min(innerWidth / W, innerHeight / H);
+    stage.style.transform = 'scale(' + s + ') translate(-50%, -50%)';
+  }
+  addEventListener('resize', fit); fit();
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  // ---- model: constant-enthalpy expansion with a fixed coefficient, T falls by mu per bar ----
+  var S = Object.assign({}, BASE), paused = false, speed = 1, spin = 0, tH = BASE.t0, X = Object.assign({}, BASE);
+  function dew(p) {
+    p = Math.max(0, Math.min(200, p));
+    for (var i = 1; i < DEW.length; i++) if (p <= DEW[i][0]) { var a = DEW[i - 1], b = DEW[i]; return a[1] + (b[1] - a[1]) * (p - a[0]) / (b[0] - a[0]); }
+  }
+  function p1() { return X.ps0 - MODEL.dpFilter; }
+  function pSeal() { return Math.min(X.ps, X.ps0 - 4); }
+  function heaterOut() {                         // lowest outlet temperature that keeps the superheat down to the vent
+    var t = X.t0 - X.mu * MODEL.dpFilter; if (!S.heat) return t;
+    for (var p = MODEL.vent; p <= p1(); p += .5) t = Math.max(t, Math.min(MODEL.tMax, dew(p) + X.sup + X.mu * (p1() - p)));
+    return t;
+  }
+  function T(p) { return tH - X.mu * (p1() - p); }          // after the heater
+  function approach(v, target, tau, dt) { return v + (target - v) * Math.min(1, dt / tau); }
+  function model(dt) {
+    ['ps0', 't0', 'ps', 'sup', 'mu'].forEach(function (k) { X[k] = approach(X[k], S[k], .35, dt); });
+    tH = approach(tH, heaterOut(), .5, dt); u = (u + dt * .085) % 1;
+  }
+  // way through the line: x, y, pressure, temperature
+  var WAY = [], WL = 0, u = 0;
+  function buildWay() {
+    var tf = X.t0 - X.mu * MODEL.dpFilter, v = pSeal() + MODEL.dpOrifice, q = [[50, 330, X.ps0, X.t0], [194, 330, X.ps0, X.t0], [220, 330, p1(), tf], [330, 330, p1(), tf], [440, 330, p1(), tH],
+      [558, 330, p1(), tH], [602, 330, v, T(v)], [692, 330, v, T(v)], [708, 330, pSeal(), T(pSeal())], [850, 330, pSeal(), T(pSeal())], [880, 280, pSeal(), T(pSeal())], [942, 284, pSeal(), T(pSeal())],
+      [942, 404, MODEL.vent, T(MODEL.vent)], [1050, 406, MODEL.vent, T(MODEL.vent)], [1052, 210, MODEL.vent, T(MODEL.vent)]];
+    WL = 0; q.forEach(function (w, i) { if (i) { var len = Math.hypot(w[0] - q[i - 1][0], w[1] - q[i - 1][1]); if (i === 6 || i === 12) len = 200; else if (i === 4) len = 150; WL += len; } w.s = WL; });
+    WAY = q;
+  }
+  function at(f) {
+    var s = f * WL, i = 1; while (i < WAY.length - 1 && WAY[i].s < s) i++;
+    var a = WAY[i - 1], b = WAY[i], k = (s - a.s) / (b.s - a.s);
+    return [0, 1, 2, 3].map(function (n) { return a[n] + (b[n] - a[n]) * k; });
+  }
+
+  // ---- flow chevrons, paths sampled once ----
+  var flows = [];
+  function addFlow(d, spacing, color, getSpeed, scale) {
+    var p = el('path', { d: d, fill: 'none' }, $('art')), len = p.getTotalLength(), pts = [];
+    for (var L = 0; L <= len + 2; L += 2) { var q = p.getPointAtLength(Math.min(L, len)); pts.push([q.x, q.y]); }
+    p.remove();
+    var g = el('g', {}, $('chevrons')), items = [];
+    for (var s = 0; s < len; s += spacing) items.push(el('path', { d: 'M-5 -6 L3 0 L-5 6', fill: 'none', stroke: color,
+      'stroke-width': 3.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g));
+    flows.push({ pts: pts, len: (pts.length - 1) * 2, items: items, spacing: spacing, off: 0, g: g, speed: getSpeed, scale: scale || 1 });
+  }
+  function drawFlows(dt) {
+    flows.forEach(function (f) {
+      var v = f.speed();
+      f.g.setAttribute('opacity', Math.min(1, v * 3).toFixed(2));
+      f.off = (f.off + v * 90 * dt) % f.spacing;
+      var n = f.pts.length - 1;
+      f.items.forEach(function (c, i) {
+        var k = Math.min(n - 1, Math.floor(((i * f.spacing + f.off) % f.len) / 2)), a = f.pts[k], b = f.pts[k + 1];
+        c.setAttribute('transform', 'translate(' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + ') rotate(' +
+          (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI).toFixed(0) + ') scale(' + f.scale + ')');
+      });
+    });
+  }
+  var DARK = 'rgba(20,30,40,.6)', RUN = function () { return .45; };
+  addFlow('M54 330 H850', 46, DARK, RUN);
+  addFlow('M1052 392 V212', 34, DARK, function () { return .35; }, .8);
+
+  // ---- droplets: shown wherever the gas is left of its dew line ----
+  var drops = [], zg = [], i;
+  for (i = 0; i < 70; i++) drops.push({ f: i / 70, o: Math.random() * 10 - 5, el: el('path', { d: 'M0 -6 C3 -1 4 1 4 3 A4 4 0 0 1 -4 3 C-4 1 -3 -1 0 -6 Z', fill: '#1769c7', stroke: '#fff', 'stroke-width': .8 }, $('drops')) });
+  for (i = 0; i < 46; i++) zg.push({ f: Math.random(), x: 1318 + Math.random() * 54, r: Math.random(), c: el('circle', { fill: '#fff', stroke: '#b98a00', 'stroke-width': 1 }, $('zDots')),
+    d: el('path', { d: 'M0 -12 C6 -2 8 2 8 6 A8 8 0 0 1 -8 6 C-8 2 -6 -2 0 -12 Z', fill: '#1769c7', stroke: '#fff', 'stroke-width': 1 }, $('zDots')) });
+  function drawDrops(dt) {
+    drops.forEach(function (d) {
+      d.f = (d.f + dt * .085) % 1; var a = at(d.f), wet = a[3] < dew(a[2]);
+      d.el.setAttribute('opacity', wet ? 1 : 0);
+      if (wet) d.el.setAttribute('transform', 'translate(' + (a[0] + (a[1] > 335 ? d.o * .3 : 0)).toFixed(1) + ' ' + (a[1] + (a[1] > 325 && a[1] < 335 ? d.o : 0)).toFixed(1) + ')');
+    });
+    zg.forEach(function (g, n) {
+      g.f += dt * (.18 + .35 * g.f); if (g.f > 1) { g.f = 0; g.x = 1318 + Math.random() * 54; }
+      var y = 730 + g.f * 285, k = Math.max(0, Math.min(1, (y - 758) / 228)), p = pSeal() + (MODEL.vent - pSeal()) * k, wet = n % 2 === 0 && T(p) < dew(p);
+      g.c.setAttribute('opacity', wet ? 0 : 1); g.d.setAttribute('opacity', wet ? 1 : 0);
+      g.c.setAttribute('cx', g.x); g.c.setAttribute('cy', y.toFixed(1)); g.c.setAttribute('r', (2.5 + 3 * k).toFixed(1));
+      g.d.setAttribute('transform', 'translate(' + g.x + ' ' + y.toFixed(1) + ')');
+    });
+  }
+
+  // ---- chart ----
+  var CX = function (t) { return 130 + t / 140 * 960; }, CY = function (p) { return 1000 - p / 200 * 480; };
+  function pt(t, p) { return CX(t).toFixed(1) + ' ' + CY(p).toFixed(1); }
+  var line = function (off, rev) { var a = DEW.map(function (d) { return pt(d[1] + off, d[0]); }); return (rev ? a.reverse() : a).join(' L'); };
+  var band, bandL, PATHS = {}, DOTS = [];
+  (function () {
+    var g = $('chart'), k, c;
+    el('rect', { x: 130, y: 520, width: 960, height: 480, fill: '#fff', stroke: '#c9cfd4' }, g);
+    c = el('g', { 'clip-path': 'url(#cChart)' }, g);
+    band = el('path', { fill: '#a9ecd9' }, c);
+    el('path', { d: 'M' + pt(-5, 0) + ' L' + line(0) + ' L' + pt(-5, 200) + ' Z', fill: '#ffe3a0' }, c);
+    for (k = 0; k <= 200; k += 20) { el('path', { d: 'M130 ' + CY(k) + ' H1090', stroke: '#5b6875', 'stroke-opacity': .2 }, g); if (k % 40 === 0) el('text', { x: 120, y: CY(k) + 5, 'text-anchor': 'end', 'class': 'ax' }, g).textContent = k; }
+    for (k = 0; k <= 140; k += 20) { el('path', { d: 'M' + CX(k) + ' 520 V1000', stroke: '#5b6875', 'stroke-opacity': .2 }, g); el('text', { x: CX(k), y: 1020, 'text-anchor': 'middle', 'class': 'ax' }, g).textContent = k; }
+    bandL = el('path', { fill: 'none', stroke: '#2a9d8f', 'stroke-width': 2.5, 'stroke-dasharray': '8 5' }, c);
+    el('path', { d: 'M' + line(0), fill: 'none', stroke: '#0b4a75', 'stroke-width': 4 }, c);
+    [['wet', '#e2412b'], ['near', '#f08a1c'], ['dry', '#2fa35c'], ['heat', '#d0321d']].forEach(function (a) { PATHS[a[0]] = el('path', { fill: 'none', stroke: a[1], 'stroke-width': a[0] === 'heat' ? 4 : 6, 'stroke-linecap': 'round' }, c); });
+    PATHS.heat.setAttribute('stroke-dasharray', '3 9');
+    for (k = 1; k <= 4; k++) { var d = el('g', {}, c); el('circle', { r: 13, fill: '#fff', stroke: '#1c2630', 'stroke-width': 2.5 }, d); el('text', { y: 5, 'class': 'bt', style: 'font-size:14px' }, d).textContent = k; DOTS.push(d); }
+    el('text', { x: 610, y: 1046, 'text-anchor': 'middle', 'class': 'sm' }, g).textContent = 'Temperature, °C';
+    el('text', { transform: 'translate(76 760) rotate(-90)', 'text-anchor': 'middle', 'class': 'sm' }, g).textContent = 'Pressure, barg';
+    [[230, 800, 'Gas + liquid', '#8a5a00'], [960, 640, 'Gas', '#1c2630']].forEach(function (a) { el('text', { x: a[0], y: a[1], 'text-anchor': 'middle', 'font-size': 21, 'font-weight': 700, fill: a[3] }, g).textContent = a[2]; });
+    el('text', { x: 222, y: 577, 'font-size': 15, 'font-weight': 700, fill: '#0b4a75', transform: 'rotate(45 222 577)' }, g).textContent = 'dew line';
+    el('text', { id: 'bandT', y: 645, 'font-size': 15, 'font-weight': 700, fill: '#1b7468', 'text-anchor': 'middle' }, g);
+  })();
+  function drawChart() {
+    band.setAttribute('d', 'M' + line(0) + ' L' + line(X.sup, true) + ' Z'); bandL.setAttribute('d', 'M' + line(X.sup));
+    $('bandT').textContent = X.sup > 9 ? '+' + Math.round(X.sup) + ' °C' : ''; $('bandT').setAttribute('x', CX(30 + X.sup / 2));
+    var d = { wet: '', near: '', dry: '' }, lastK = null, n = 160, a = p1(), min = 1e9;
+    for (var i = 0; i <= n; i++) {
+      var p = a + (MODEL.vent - a) * i / n, t = T(p), m = t - dew(p), k = m < 0 ? 'wet' : m < X.sup - .6 ? 'near' : 'dry';
+      min = Math.min(min, m);
+      if (lastK && k !== lastK) d[lastK] += ' L' + pt(t, p);
+      d[k] += (k === lastK ? ' L' : ' M') + pt(t, p); lastK = k;
+    }
+    ['wet', 'near', 'dry'].forEach(function (k) { PATHS[k].setAttribute('d', d[k] || 'M0 0'); });
+    PATHS.heat.setAttribute('d', 'M' + pt(X.t0, X.ps0) + ' L' + pt(tH, a));
+    var ST = [[X.t0, X.ps0], [tH, a], [T(pSeal()), pSeal()], [T(MODEL.vent), MODEL.vent]], merged = Math.abs(tH - X.t0) < 3;
+    ST.forEach(function (s, i) {
+      DOTS[i].setAttribute('transform', 'translate(' + CX(s[0]).toFixed(1) + ' ' + Math.min(CY(s[1]), 985).toFixed(1) + ')');
+      $('rP' + (i + 1)).textContent = Math.round(s[1]) + ' barg'; $('rT' + (i + 1)).textContent = Math.round(s[0]) + ' °C';
+      $('rT' + (i + 1)).classList.toggle('alarm', s[0] < dew(s[1]));
+    });
+    DOTS[1].setAttribute('opacity', merged ? 0 : 1);
+    return min;
+  }
+
+  // ---- card ----
+  var SL = { ps0: function (v) { return v + ' barg'; }, t0: function (v) { return v + ' °C'; }, ps: function (v) { return v + ' barg'; }, sup: function (v) { return v + ' °C'; }, mu: function (v) { return v.toFixed(Math.abs(v) < .1 ? 3 : 2) + ' °C/bar'; } };
+  GASES.forEach(function (g) { var b = document.createElement('button'); b.textContent = g[0]; b.onclick = function () { S.mu = g[1]; sync(); }; $('chips').appendChild(b); g.btn = b; });
+  function sync() {
+    if (S.ps > S.ps0 - 5) S.ps = Math.max(5, S.ps0 - 5);
+    Object.keys(SL).forEach(function (k) { $('s_' + k).value = S[k]; $('t_' + k).textContent = SL[k](S[k]); });
+    GASES.forEach(function (g) { g.btn.classList.toggle('on', Math.abs(S.mu - g[1]) < .0015); });
+    $('mOff').classList.toggle('on', !S.heat); $('mOn').classList.toggle('on', !!S.heat); $('s_sup').disabled = !S.heat;
+  }
+  Object.keys(SL).forEach(function (k) { $('s_' + k).oninput = function () { S[k] = +this.value; sync(); }; });
+  $('mOff').onclick = function () { S.heat = 0; sync(); }; $('mOn').onclick = function () { S.heat = 1; sync(); };
+
+  // ---- (i) buttons and highlights ----
+  var activeInfo = null;
+  Object.keys(COMPONENTS).forEach(function (k) {
+    var c = COMPONENTS[k], b = document.createElement('button');
+    b.className = 'info'; b.textContent = 'i'; b.title = c.title;
+    b.style.left = c.x + 'px'; b.style.top = c.y + 'px';
+    b.onclick = function () { showInfo(activeInfo === k ? null : k); };
+    stage.appendChild(b); c.btn = b;
+  });
+  var HL = { filter: [180, 282, 54, 118], heater: [308, 278, 152, 124], valve: [534, 268, 92, 120], faces: [894, 286, 96, 132], chart: [122, 512, 976, 496], zoom: [1142, 690, 406, 366], card: [1142, 122, 406, 0] };
+  function setHighlights(list) {
+    var g = $('highlights'); g.innerHTML = ''; HL.card[3] = $('card').offsetHeight + 16;
+    (list || []).forEach(function (k) { var r = HL[k]; el('rect', { x: r[0], y: r[1], width: r[2], height: r[3], rx: 10, fill: 'none', stroke: '#0a86c8', 'stroke-width': 5, 'class': 'hl' }, g); });
+  }
+
+  // ---- chapters / steps ----
+  var ch = 0, st = 0, menu = $('menu');
+  CHAPTERS.forEach(function (c, i) {
+    var b = document.createElement('button'); b.textContent = c.name;
+    b.onclick = function () { go(i, 0); }; menu.appendChild(b);
+  });
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function paras(t) { return t.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join(''); }
+  function renderCaption() {
+    var cap = $('caption');
+    if (activeInfo) {
+      var c = COMPONENTS[activeInfo];
+      cap.innerHTML = '<button class="close" aria-label="Close">×</button><h3>' + esc(c.title) + '</h3>' + paras(c.text);
+      cap.querySelector('.close').onclick = function () { showInfo(null); };
+    } else {
+      var s = CHAPTERS[ch].steps[st], n = CHAPTERS[ch].steps.length;
+      cap.innerHTML = (n > 1 ? '<div class="stepno">' + esc(CHAPTERS[ch].name) + ' · ' + (st + 1) + ' / ' + n + '</div>' : '') +
+        '<h3>' + esc(s.title) + '</h3>' + paras(s.text);
+    }
+  }
+  function showInfo(k) {
+    activeInfo = k;
+    Object.keys(COMPONENTS).forEach(function (key) { COMPONENTS[key].btn.classList.toggle('on', key === k); });
+    renderCaption(); setHighlights(k ? [k] : CHAPTERS[ch].steps[st].hl);
+  }
+  function go(c, s) {
+    ch = c; st = s;
+    var steps = CHAPTERS[ch].steps;
+    for (var i = 0; i <= st; i++) if (steps[i].run) Object.assign(S, steps[i].run);
+    if (steps[st].set) Object.assign(S, steps[st].set);
+    sync();
+    activeInfo = null;
+    Object.keys(COMPONENTS).forEach(function (k) { COMPONENTS[k].btn.classList.remove('on'); });
+    Array.prototype.forEach.call(menu.children, function (b, i) { b.classList.toggle('on', i === ch); });
+    renderCaption(); setHighlights(steps[st].hl);
+    var last = ch === CHAPTERS.length - 1 && st === steps.length - 1;
+    $('prev').disabled = ch === 0 && st === 0;
+    $('next').disabled = last;
+    $('navLbl').textContent = last ? '' : (st < steps.length - 1 ? 'Next' : 'Next: ' + CHAPTERS[ch + 1].name);
+  }
+  function step(dir) {
+    var n = CHAPTERS[ch].steps.length;
+    if (dir > 0) { if (st < n - 1) go(ch, st + 1); else if (ch < CHAPTERS.length - 1) go(ch + 1, 0); }
+    else { if (st > 0) go(ch, st - 1); else if (ch > 0) go(ch - 1, CHAPTERS[ch - 1].steps.length - 1); }
+  }
+  $('next').onclick = function () { step(1); };
+  $('prev').onclick = function () { step(-1); };
+  addEventListener('keydown', function (e) {
+    if (e.target.type === 'range') return;           // arrows move the slider there
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') step(1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') step(-1);
+  });
+
+  // ---- render ----
+  function render(dt) {
+    buildWay();
+    var min = drawChart(), a = at(u), on = S.heat && tH > X.t0 + 1, tv = T(MODEL.vent);
+    spin = (spin + dt * 160) % 30; $('shaftSpin').setAttribute('transform', 'translate(0 ' + (-spin).toFixed(1) + ')');
+    $('pPipe').setAttribute('cx', a[0].toFixed(1)); $('pPipe').setAttribute('cy', a[1].toFixed(1));
+    $('pChart').setAttribute('cx', Math.max(130, Math.min(1090, CX(a[3]))).toFixed(1)); $('pChart').setAttribute('cy', CY(a[2]).toFixed(1));
+    $('heat').setAttribute('fill', on ? '#ffd9cf' : '#e6ebef'); $('coil').setAttribute('stroke', on ? '#e2412b' : '#9aa1a8'); $('hLbl').textContent = S.heat ? (on ? 'heater on' : 'heater idle') : 'heater off';
+    var col = min < 0 ? '#d0321d' : min < 19.4 ? '#c46a00' : '#2c8a4b';
+    $('roM').textContent = min < 0 ? Math.round(-min) + ' °C below' : Math.round(min) + ' °C'; $('roM').style.color = col;
+    var dT = tv - tH - X.mu * MODEL.dpFilter; $('roD').textContent = (dT > 0 ? '+' : '') + dT.toFixed(Math.abs(dT) < 9.5 ? 1 : 0) + ' °C';
+    $('zIn').textContent = Math.round(pSeal()) + ' barg, ' + Math.round(T(pSeal())) + ' °C'; $('zOut').textContent = MODEL.vent + ' barg, ' + Math.round(tv) + ' °C';
+    var gm = 1e9; for (var p = MODEL.vent; p <= pSeal(); p += .5) gm = Math.min(gm, T(p) - dew(p));
+    $('zMsg').textContent = gm < 0 ? 'Liquid forms between the faces' : gm < 19.4 ? 'Dry, but less than 20 °C superheat' : 'Dry gas, at least 20 °C superheat';
+    $('zMsg').setAttribute('fill', gm < 0 ? '#d0321d' : gm < 19.4 ? '#c46a00' : '#2c8a4b');
+    drawDrops(dt); drawFlows(dt);
+  }
+
+  // ---- loop ----
+  var last = performance.now();
+  function frame(t) {
+    var dt = Math.max(0, Math.min(0.05, (t - last) / 1000)); last = t;
+    if (!paused) { dt *= speed; model(dt); render(dt); }
+    requestAnimationFrame(frame);
+  }
+  // optional deep link: ?ch=2&st=1  (chapter / step, 0-based); warm=5 skips ahead 5 s
+  var q = new URLSearchParams(location.search);
+  var qc = Math.min(CHAPTERS.length - 1, Math.max(0, +q.get('ch') || 0));
+  go(qc, Math.min(CHAPTERS[qc].steps.length - 1, Math.max(0, +q.get('st') || 0)));
+  for (var w = +q.get('warm') || 0; w > 0; w -= 0.05) { model(0.05); render(0.05); }
+  render(0);
+  requestAnimationFrame(frame);
+
+  // ---- player bridge API (see assets/anim-bridge.js) ----
+  window.AnimAPI = {
+    width: W, height: H,
+    pause: function () { paused = true; },
+    play: function () { paused = false; last = performance.now(); },
+    setSpeed: function (s) { speed = s; },
+    goTo: function (c, s) { go(c, s || 0); }
+  };
+})();
+</script>
+</body>
+</html>

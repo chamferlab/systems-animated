@@ -367,6 +367,51 @@ window.CATALOG = /*CATALOG-START*/
     "added": "2026-12-30"
   },
   {
+    "id": "dgs-joule-thomson",
+    "title": "Joule-Thomson Effect",
+    "subtitle": "Why seal gas needs superheat",
+    "category": "dgs",
+    "summary": "Follow seal gas through the control valve and seal faces while it cools at every pressure drop. See when it crosses the dew line and how a heater keeps it dry.",
+    "description": [
+      "Most gases cool down when they expand. Seal gas that looks dry at the supply can therefore form liquid in the control valve or between the seal faces, where it can damage the seal.",
+      "The seal gas line and the pressure-temperature chart run together, so you can see each pressure drop in both. Change the pressures, temperature and gas, and switch the heater on or off.",
+      "This animation is built in SVG and JavaScript. It uses one example dew line and a fixed Joule-Thomson coefficient per gas, so it is not suitable for heater sizing."
+    ],
+    "keyPoints": [
+      "Most gases cool when their pressure drops without heat or work: the Joule-Thomson effect.",
+      "Hydrogen warms up slightly instead.",
+      "Liquid forms when the gas crosses its dew line, even if the supply was dry.",
+      "Keep seal gas at least 20 °C (36 °F) above its dew point along the whole path to the vent.",
+      "Higher supply pressure means more cooling, so the gas has to start hotter."
+    ],
+    "chapters": [
+      "Overview",
+      "The Effect",
+      "The Dew Line",
+      "At the Seal",
+      "The Heater",
+      "Try It",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through and the menu on the right to switch chapters. Switch the heater at the top, pick a gas, and use the sliders to change the conditions.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "dry gas seal",
+      "DGS",
+      "Joule-Thomson",
+      "dew point",
+      "dew line",
+      "superheat",
+      "heater",
+      "Drypac",
+      "condensation",
+      "seal gas",
+      "isenthalpic"
+    ],
+    "added": "2026-12-30"
+  },
+  {
     "id": "ampliflow-piston-booster",
     "title": "Ampliflow™ Piston Booster",
     "subtitle": "Air-driven seal gas booster",

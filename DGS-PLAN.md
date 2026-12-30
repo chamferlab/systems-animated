@@ -20,7 +20,7 @@ Suggested order, from a read-through of the whole deck (2026-12-30).
 |---|---|---|---|---|
 | 5 | Troubleshooting simulator (gas panel) | Hidden fault in supplies, vents or seal; read the alarms, check, find the cause | 386–407 | first version, to review |
 | 6 | Why the gap stays at 3 µm | Opening and closing force curves with a live gap | 56–73 | first version, to review |
-| 7 | Double seal (Gaspac D) and its failures | Barrier gas flow, P2–P1 trip, failure on either side | 94–96, 228–233, 311–317 | |
+| 7 | Double seal (Gaspac D) and its failures (`dgs-gaspac-d`) | Barrier gas flow, P2–P1 trip, failure on either side | 94–96, 228–233, 311–317 | first version, to review |
 | 8 | Pressurised standstill | Stop, valves close, anti-surge valve opens, settle out | 36–38, 270–272 | |
 | 9 | Separation seals | Labyrinth, contacting ring and CIRCPAC lift-off: gas use and wear | 108–132 | |
 | 10 | Contamination and hang-up | What gets in, where it collects, what the seal does | 329–363 | |

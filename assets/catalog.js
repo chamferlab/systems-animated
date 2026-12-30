@@ -414,6 +414,55 @@ window.CATALOG = /*CATALOG-START*/
     "added": "2026-12-30"
   },
   {
+    "id": "dgs-gaspac-d",
+    "title": "Gaspac D",
+    "subtitle": "Double seal: barrier gas, control and seal failures",
+    "category": "dgs",
+    "summary": "Follow the barrier gas through a double dry gas seal, compare the two ways to control it, and see what happens when the process side or the atmosphere side fails.",
+    "description": [
+      "A double seal has two seals back to back with barrier gas between them. The barrier gas pressure is higher than the process pressure, so only clean barrier gas leaks out.",
+      "Step through the gas flows and the pressure control, then damage either seal. Both failures start with the same high barrier gas flow. The vent flow shows which side it is, and the differential pressure decides about the trip.",
+      "This animation is built in SVG and JavaScript. It uses a simplified flow model with example values and alarm limits, not design data."
+    ],
+    "keyPoints": [
+      "Barrier gas has the highest pressure at the seal: P2 > P1.",
+      "The barrier gas flow is the leakage of both seals, so flow control cannot be used.",
+      "Fixed pressure for low process pressure, differential pressure control for higher pressure.",
+      "High barrier gas flow: one of the seals leaks. The vent flow shows the side.",
+      "Differential pressure low-low: trip.",
+      "Differential and flow both low: check the supply, not the seal."
+    ],
+    "chapters": [
+      "Overview",
+      "Normal Operation",
+      "Pressure Control",
+      "Process Side Fails",
+      "Atmosphere Side Fails",
+      "Is It the Seal?",
+      "Try It",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through and the menu on the right to switch chapters. The buttons at the top and the sliders work in every chapter. Click the (i) buttons for details of a part.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "dry gas seal",
+      "DGS",
+      "Gaspac D",
+      "double seal",
+      "barrier gas",
+      "buffer gas",
+      "differential pressure",
+      "pressure control",
+      "toxic gas",
+      "seal failure",
+      "trip",
+      "vent flow",
+      "separation gas"
+    ],
+    "added": "2026-12-30"
+  },
+  {
     "id": "dgs-panel-troubleshooting",
     "title": "Gas Panel Troubleshooting",
     "subtitle": "Read the vents and alarms, find the cause",

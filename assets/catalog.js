@@ -324,6 +324,27 @@ window.CATALOG = /*CATALOG-START*/
     ]
   },
   {
+    "id": "ampliflow-tboost",
+    "title": "Ampliflow™ T-Boost",
+    "subtitle": "Seal gas supply during recycle and standstill",
+    "category": "dgs",
+    "summary": "Follow seal gas through a compressor cycle, compare seal protection with and without boosting, and explore the two-stage T-Boost cutaway.",
+    "description": [
+      "Follow the yellow flow arrows from compressor discharge to both dry gas seals. Watch the pressure difference fall during recycle and see the control system start the booster.",
+      "The schematic and timing are illustrative. Booster training slides 9 and 12 use different pressure references for the 5 bar example. Verify the pressure taps and switching logic for the specific installation."
+    ],
+    "keyPoints": [
+      "Normal discharge pressure drives seal gas through the bypass.",
+      "The booster maintains flow during pressurized standstill.",
+      "A magnetic coupling transmits torque through a ceramic containment shell."
+    ],
+    "chapters": ["Overview", "Normal operation", "Recycle", "Standstill", "Restart", "Seal protection", "Inside T-Boost"],
+    "howTo": "Select Play all chapters for a guided tour, or choose a chapter on the right. Select a blue information icon for details. The last two chapters include comparison and cutaway controls.",
+    "width": 1600,
+    "height": 900,
+    "tags": ["dry gas seal", "DGS", "TBoost", "Ampliflow", "booster", "compressor", "seal gas", "recycle", "standstill"]
+  },
+  {
     "id": "dgs-aux-system",
     "title": "Dry Gas Seal Auxiliary System",
     "subtitle": "Tandem dry gas seal with separation seal",

@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ampliflow™ T-Boost | Seal gas supply</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:white;display:grid;place-items:center;height:100dvh;font-family:"Segoe UI",Arial,sans-serif;color:#243746}
+main{width:min(100vw,177.7778dvh);aspect-ratio:16/9;position:relative;container-type:inline-size}
+svg{width:100%;height:100%;display:block}
+text{fill:#344653;font-size:21px;font-weight:600;text-anchor:middle}
+.small{font-size:17px}
+.blue{fill:#0089c9}
+.hot,button{cursor:pointer}
+.hot:hover circle,.hot:focus circle{fill:#0089c9}
+.hot:hover text,.hot:focus text{fill:white}
+button{color:inherit;background:white;font:inherit;border:0}
+button:hover,button:focus-visible{color:#008bc9}
+nav{position:absolute;left:81%;right:1%;top:12%;display:grid;gap:.45cqw}
+nav button{text-align:left;font-size:1.55cqw;font-weight:650;color:#77828a;line-height:3.75cqw;padding:0 0 0 1.2cqw;border-left:.24cqw solid transparent}
+nav button[aria-current=true]{color:#007bb6;background:#e6f5fb;border-color:#00a0df}
+aside,dialog{background:#d5effa;border-radius:1cqw;font-size:1.4cqw;line-height:1.37;padding:1.1cqw 1.65cqw}
+aside{position:absolute;left:2.5%;bottom:3.3%;width:75%;min-height:8.5cqw}
+strong{color:#0076ab;display:block;font-size:1.6cqw;margin-bottom:.3cqw}
+footer{position:absolute;bottom:4%;left:81%;width:18%;text-align:center;font-size:1.2cqw}
+footer button,#options button{border:.11cqw solid #a6b8c2;border-radius:2cqw;height:2.65cqw;padding:0 .88cqw;margin:.15cqw;font-weight:600}
+#demo{display:block;margin:.6cqw auto;width:90%}
+#options{position:absolute;left:3%;top:12%;font-size:1.25cqw}
+button[aria-pressed=true]{color:white;background:#007cb6;border-color:#007cb6}
+dialog{border:0;width:38cqw;box-shadow:0 .5cqw 3cqw #1236;color:inherit}
+dialog::backdrop{background:#fff8}
+dialog button{float:right;border-radius:50%;width:2cqw;height:2cqw;line-height:1}
+</style></head>
+<body><main>
+<svg viewBox="0 0 1600 900" aria-label="Interactive seal gas system">
+<defs>
+<linearGradient id="steel"><stop stop-color="#74818b"/><stop offset=".18" stop-color="#bcc5cb"/><stop offset=".4" stop-color="#f8fafb"/><stop offset=".68" stop-color="#c5cdd1"/><stop offset="1" stop-color="#778690"/></linearGradient>
+<linearGradient id="shaft" x2="0" y2="1"><stop stop-color="#586672"/><stop offset=".38" stop-color="white"/><stop offset=".65" stop-color="#b2bdc3"/><stop offset="1" stop-color="#64717c"/></linearGradient>
+<linearGradient id="body"><stop stop-color="#9dabb3"/><stop offset=".32" stop-color="#e4eaed"/><stop offset="1" stop-color="#8998a4"/></linearGradient>
+<pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#d7dfe3"/><path d="M0 9L9 0" stroke="#adb9c2"/></pattern>
+</defs>
+<image x="40" y="24" width="150" height="55" style="filter:brightness(0) saturate(100%) invert(27%) sepia(96%) saturate(2562%) hue-rotate(342deg) brightness(93%)" href="data:image/png;base64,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"/>
+<text x="225" y="62" style="text-anchor:start;font-size:35px;font-weight:700">Ampliflow™ T-Boost</text>
+<path d="M1280 40V860" stroke="#acb6bd" stroke-width="3"/>
+<text x="1430" y="67" class="small" style="letter-spacing:3px">CHAPTERS</text>
+<g id="scene"></g></svg>
+<nav aria-label="Chapters"></nav><div id="options"></div>
+<aside aria-live="polite"><strong></strong><span></span></aside>
+<footer><button id="demo" aria-pressed="false">Play all chapters</button>
+<button id="prev" aria-label="Previous chapter">◀</button><button id="pause">Pause</button><button id="next" aria-label="Next chapter">▶</button></footer>
+<dialog><button aria-label="Close">×</button><strong></strong><span></span></dialog>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const chapters=['Overview','Normal operation','Recycle','Standstill','Restart','Seal protection','Inside T-Boost'];
+const exampleDP=5; // Training deck example only. Confirm pressure taps and control logic per installation.
+const info={
+ control:['DCS and junction box','The distributed control system (DCS) sends the run command through the junction box (JB). Blue dashes show the command path.'],
+ pressure:['Differential pressure','The dial illustrates the pressure available to drive seal gas flow. The deck uses '+exampleDP+' bar as an example. Confirm the pressure references and switching settings for each installation.'],
+ compressor:['Process compressor','During normal operation the compressor creates the pressure difference that drives gas through the conditioning panel. Opening the recycle valve reduces that difference.'],
+ boost:['T-Boost','This electrically driven rotary booster adds pressure to the gas. Open Inside T-Boost to explore its two impellers.'],
+ panel:['Gas conditioning panel','The panel conditions and regulates the gas before distributing it to the two dry gas seals. The piping is simplified for training.'],
+ seal:['Dry gas seals','Clean gas enters each seal on the process side of the sealing faces. Select Seal protection to compare flow with and without boosting.'],
+ coupling:['Magnetic coupling','The outer magnets drive the inner rotor through a stationary ceramic containment shell. The motor shaft does not pass through the shell.'],
+ bearing:['Bearings and sensors','Bearings support the shaft. Temperature sensors can monitor the bearing, gas inlet and hottest section of the booster.'],
+ stage:['Two impeller stages','The rotating blades accelerate gas outwards. Gas circulates back through the side channel and repeatedly receives energy from the impeller.']
+};
+let chapter=0,time=0,clock=0,paused=false,speed=1,auto=false,protectedSeal=true,detail=0;
+const metal='url(#steel)',shaft='url(#shaft)',body='url(#body)',gold='#ffcc37',ink='#536370',blue='#218cd1';
+const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const group=(x,y,s,a='')=>`<g transform="translate(${x} ${y})" ${a}>${s}</g>`;
+const box=(x,y,w,h,fill=metal,r=2,stroke=ink)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}"/>`;
+const path=(d,c,w,a='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${a}/>`;
+const disk=(x,y,r,c,s=ink,w=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${s}" stroke-width="${w}"/>`;
+const label=(x,y,t,c='',a='')=>`<text x="${x}" y="${y}" class="${c}" ${a}>${t}</text>`;
+const hot=(x,y,key)=>group(x,y,disk(0,0,17,'white',blue,2.5)+label(0,8,'i','blue','style="font:bold italic 26px Georgia"'),`class="hot" role="button" tabindex="0" data-info="${key}" aria-label="${info[key][0]}"`);
+function caption(title,copy){
+ if($('aside span').textContent===copy)return;
+ $('aside strong').textContent=title;
+ $('aside span').textContent=copy;
+}
+let flows=[];
+function pipe(d,key,color=gold,width=16){
+ const id='run'+flows.length;
+ flows.push({id,key,offset:0});
+ return path(d,'white',width+8)+path(d,'#d7dfe4',width)+
+ path(d,color,width,`id="${id}"`)+`<g id="${id}arrows"></g>`;
+}
+function setupFlow(){
+ for(const f of flows){
+  f.line=$('#'+f.id);
+  f.length=f.line.getTotalLength();
+  const g=$('#'+f.id+'arrows');
+  g.innerHTML=repeat(Math.max(1,Math.floor(f.length/105)),()=>path('M-7 -6L0 0L-7 6M2 -6L9 0L2 6',f.key==='signal'?'white':'#d8522e',4,'stroke-linecap="round"'));
+  f.arrows=[...g.children];
+ }
+}
+function animateFlow(values,dt){
+ for(const f of flows){
+  const v=values[f.key]??1;
+  f.line.style.opacity=v>0?.55+.45*v:0;
+  f.offset=(f.offset+dt*105*v)%f.length;
+  f.arrows.forEach((a,i)=>{
+   const l=(f.offset+i*f.length/f.arrows.length)%f.length;
+   a.style.opacity=v>0&&l>10&&l<f.length-10?1:0;
+   if(!v)return;
+   const p=f.line.getPointAtLength(l),q=f.line.getPointAtLength(l+1);
+   a.setAttribute('transform',`translate(${p.x} ${p.y}) rotate(${Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI})`);
+  });
+ }
+}
+function dial(x,y,id,name,scale=1){
+ return group(x,y,`<g transform="scale(${scale})">`+disk(0,0,61,metal)+disk(0,0,53,'#fffdf3')+
+ path('M-39 22A45 45 0 0 1 -12 -43','#f59479',7)+path('M-11 -44A45 45 0 0 1 39 22','#99c96a',7)+
+ repeat(25,i=>path('M0 -49V-'+(i%4?43:38),ink,1.5,`transform="rotate(${i*10-120})"`))+
+ label(0,31,name,'small')+path('M0 9V-38','#283a48',5,`id="${id}"`)+disk(0,0,7,ink)+'</g>');
+}
+function valve(x,y){
+ return group(x,y,'<path d="M-21 -15L21 15V-15L-21 15Z" fill="url(#shaft)" stroke="#425462" stroke-width="2"/>'+disk(0,0,5,ink));
+}
+function motor(){
+ return box(-47,-100,94,101,body,9)+box(-50,-109,100,26,metal,9)+
+ repeat(11,i=>box(-42+i*8,-81,4,73,metal,1,'#7f909c'))+box(-52,-6,104,11)+box(-77,-69,31,45,body,4)+
+ box(-34,5,68,16)+box(-61,21,122,12);
+}
+function system(){
+ return pipe('M365 465V298H485','source')+
+ pipe('M485 298V343H600','direct')+
+ pipe('M485 298V225H745','boost')+pipe('M865 265H1090V343H600','boost')+
+ pipe('M600 343V532H1155V680H80V560','supply')+
+ pipe('M1060 532V639H437V560','supply')+
+ pipe('M365 298H150V465','recycle','#86b7d5')+
+ pipe('M257 280V158H687V79H728','signal',blue,10)+
+ box(207,133,100,50,'#e1f3fc',6,blue)+label(257,165,'DCS')+box(465,138,68,40,'#e1f3fc',5,blue)+label(499,165,'JB')+hot(322,124,'control')+
+ valve(257,298)+box(234,257,46,22,shaft,7)+path('M257 279V296',ink,5)+path('M241 298H273','#135880',6,'id="recycleValve"')+
+ label(170,257,'Recycle','small')+
+ path('M150 365H197M318 365H365',ink,2,'stroke-dasharray="6 4"')+dial(257,365,'dp','Δp')+hot(320,331,'pressure')+
+ label(107,418,'Suction','small')+label(427,418,'Discharge','small')+
+ valve(537,343)+label(535,385,'Bypass','small')+
+ group(805,120,motor()+box(-59,33,118,144,body,6)+box(-64,175,128,12)+
+ box(-50,41,100,126,'#344e5f',4)+box(-8,34,16,128)+
+ box(-23,47,46,33,'#f08c3d',5)+repeat(2,i=>box(-42,98+i*40,84,16,shaft)+repeat(8,j=>box(-39+j*10,98+i*40,6,16,'#e7aa3b',1)))+
+ path('M-60 105H-46V145H-18M18 105H46V145H60',gold,7,'id="internal"')+
+ box(-65,91,9,28)+box(56,131,9,28)+box(-32,187,64,7))+
+ label(966,116,'T-Boost')+disk(916,151,9,'#aaa',ink,1).replace('<circle','<circle id="lamp"')+label(978,157,'','small','id="status"')+hot(1050,109,'boost')+
+ path('M150 469V450M365 495V450',ink,32)+box(122,444,56,10,shaft)+box(337,444,56,10,shaft)+
+ '<path d="M113 459H176L399 488V584L176 612H113Z" fill="url(#body)" stroke="#62717c" stroke-width="2"/>'+
+ '<path d="M142 478H176L372 503V567L176 592H142Z" fill="#e1f2fa" stroke="#63737d"/>'+
+ repeat(3,i=>group(182+65*i,534,`<g transform="scale(1 ${1-i*.15})"><path d="M-17 -12Q6 -16 7 -57H24V57H7Q6 16 -17 12Z" fill="url(#steel)" stroke="#4a6478"/>`+box(-4,-49,7,98,'#438bc1')+'</g>'))+
+ [80,437].map(x=>group(x,534,box(-39,-42,78,84,body)+repeat(4,i=>box(-31+i*17,-34,11,68,i%2?shaft:'#465b68'))+box(-13,15,26,29,gold))).join('')+
+ box(17,523,484,22,shaft)+path('M24 530H494','#768595',5,'stroke-dasharray="11 17" id="spin"')+
+ label(255,644,'Compressor')+hot(395,605,'compressor')+hot(53,468,'seal')+label(42,606,'DGS','small')+
+ label(872,406,'Gas conditioning panel')+hot(1024,401,'panel')+
+ path('M666 532V461H757V532M807 532V591H980V532M969 532V459H1081V532','#667d87',6)+
+ valve(714,461)+valve(893,591)+valve(1025,459)+
+ repeat(2,i=>group(688+i*49,532,box(-17,-44,34,88,metal,12)+box(-21,-37,42,10,shaft)+box(-14,43,28,8)+box(-11,-15,22,30,'#aedce8',3)))+
+ valve(872,532)+box(867,476,10,46)+box(839,463,66,23,'#52b9c9',11)+
+ box(950,494,8,33)+dial(954,477,'panelGauge','P',.55)+valve(1109,532)+
+ label(761,715,'Clean seal gas to both shaft ends','small')+
+ label(1190,54,'Seal gas','small')+path('M1085 48H1142',gold,12)+label(995,54,'Run signal','small')+path('M882 48H938',blue,8);
+}
+function sealView(){
+ const hatch='url(#hatch)';
+ return label(902,151,'Pressurized standstill')+label(149,307,'Process gas')+label(522,211,'Clean gas inlet')+label(968,236,'Seal faces')+
+ path('M966 249L758 352',ink,2)+
+ repeat(2,i=>`<g transform="translate(0 ${i?952:0}) scale(1 ${i?-1:1})">`+
+ box(269,268,202,134,hatch)+box(574,268,530,51,hatch)+box(972,319,132,88,body)+
+ repeat(6,j=>box(281+j*32,399,13,22,body))+
+ box(614,326,105,99,metal)+box(618,380,95,52,shaft)+box(719,340,36,81,'#354d60')+
+ box(759,340,39,73,'#748893')+box(798,331,48,74,metal)+
+ path('M846 366'+ 'l10 -28 15 56 15 -56 15 56 15 -56 15 56 15 -56 15 56 11 -28',ink,5)+
+ disk(823,325,9,'#45545a')+box(614,422,124,13,shaft)+'</g>')+
+ box(80,434,1110,84,shaft,3)+label(975,484,'Compressor shaft')+
+ (protectedSeal?pipe('M522 230V427H132','clean',gold,9)+pipe('M522 724V525H132','clean',gold,9):'')+
+ '<g id="particles">'+repeat(75,i=>disk(0,0,2+i%4,i%2?'#be503d':'#93372c','none'))+'</g>'+
+ hot(773,290,'seal')+label(951,721,protectedSeal?'Outward purge flow':'Process gas migration');
+}
+function inside(){
+ const hatch='url(#hatch)';
+ return group(392,274,
+ '<g transform="scale(1.38)">'+motor()+'</g>'+
+ box(-133,47,266,344,body,8)+box(-145,35,290,18)+box(-145,387,290,22)+
+ repeat(2,i=>group(i?114:-114,0,box(-8,26,16,390)+box(-13,24,26,13)+box(-13,407,26,14)))+
+ (detail===0?repeat(6,i=>box(-104,66+i*51,208,3,shaft))+
+ box(-72,186,144,46,'#506474',6)+label(0,216,'T-Boost','','style="fill:white"'):
+ box(-101,55,202,327,'#eef5f7')+box(-12,46,24,91)+
+ path('M-65 159V90H65V159',ink,17)+
+ path('M-46 87V165Q-46 186 0 186T46 165V87','#1498ce',6)+
+ box(-14,117,28,246)+
+ repeat(2,i=>group(i?1:-1,0,`<g transform="scale(${i?1:-1} 1)">`+
+ box(53,102,19,64,'#ef8c45')+box(21,102,18,64,'#42b585')+
+ box(14,195,70,29,hatch)+disk(25,210,10,metal)+disk(25,355,10,metal)+
+ repeat(2,j=>group(0,254+j*64,box(15,-13,70,26,shaft)+repeat(7,k=>box(18+k*10,-12,6,24,'#c9963e'))))+'</g>'))+
+ pipe('M-134 318H-91V339H-43','stage',gold,10)+pipe('M43 339H91V275H43','stage',gold,10)+pipe('M-43 275H-91V233H134','stage',gold,10)+
+ path('M-9 126V357','#758c96',5,'id="spin" stroke-dasharray="8 10"')+
+ box(36,351,124,7)+box(159,343,34,23,'#31a8d1')))+
+ label(156,187,'Electric motor')+path('M236 181H310',ink,2)+
+ label(159,594,'Suction')+path('M210 588H256',ink,2)+label(606,513,'Discharge')+
+ (detail===0?label(915,356,'Vertical assembly')+label(915,396,'Choose Cutaway to reveal the drive and rotor.','small'):
+ label(139,397,'Magnetic coupling')+path('M238 391H328',ink,2)+hot(230,359,'coupling')+
+ label(148,446,'Ceramic shell','small')+path('M213 440H346',ink,2)+
+ label(610,443,'Bearing')+path('M557 439L424 484',ink,2)+hot(676,434,'bearing')+
+ label(153,538,'Stage 2')+label(153,654,'Stage 1')+path('M201 531H322M201 647L322 594',ink,2)+
+ label(640,641,'RTD')+path('M589 632L611 635',ink,2)+
+ (detail===1?label(950,255,'Magnetic drive')+
+ group(949,450,disk(0,0,149,body)+disk(0,0,129,'white')+
+ '<g id="magnets">'+repeat(12,i=>`<g transform="rotate(${i*30})">`+box(-20,-134,40,31,'#ef8c45',4)+box(-14,-79,28,32,'#42b585',4)+'</g>')+'</g>'+
+ disk(0,0,91,'none','#1498ce',6)+disk(0,0,43,metal))+
+ label(950,641,'Outer drive  •  Ceramic shell  •  Inner rotor','small'):
+ label(950,241,'Side-channel compression')+hot(1150,201,'stage')+
+ group(950,451,disk(0,0,169,body)+disk(0,0,153,'#fef5c8')+
+ '<g id="magnets">'+disk(0,0,112,metal)+repeat(36,i=>`<g transform="rotate(${i*10})">`+box(-5,-130,10,56,shaft,1)+'</g>')+'</g>'+disk(0,0,46,body)+disk(0,0,22,metal)+
+ '<g id="vortex">'+repeat(12,i=>disk(0,0,6,'#e35429','white'))+'</g>')+
+ label(950,664,'Gas recirculates between blades and channel.','small')));
+}
+function options(names,active){
+ $('#options').innerHTML=names.map((n,i)=>`<button aria-pressed="${i===active}">${n}</button>`).join('');
+}
+function draw(){
+ flows=[];
+ $('#scene').innerHTML=chapter<5?system():chapter===5?sealView():inside();
+ $('#options').style.left=chapter===6?'46%':'3%';
+ options(chapter===5?['With booster','Without booster']:chapter===6?['Exterior','Cutaway','Gas path']:[],chapter===5?+!protectedSeal:detail);
+ setupFlow();
+ update(0);
+}
+function select(i){
+ chapter=(i+7)%7;time=0;protectedSeal=true;detail=0;
+ [...$('nav').children].forEach((b,k)=>b.setAttribute('aria-current',k===chapter));
+ draw();
+}
+const ramp=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+function rotate(id,angle,x=0,y=0){
+ $(id).setAttribute('transform',`rotate(${angle} ${x} ${y})`);
+}
+let rotor=0;
+function update(dt){
+ if(chapter<5){
+  const entering=chapter===2,leaving=chapter===4;
+  const low=entering?ramp((time-.6)/3):chapter===3?1:leaving?1-ramp((time-.7)/3):0;
+  const open=entering?ramp(time/2):leaving?1-ramp(time/2):chapter===3?1:0;
+  const compressor=chapter===3?1-ramp(time/2):leaving?ramp(time/2):1;
+  const command=low>.65;
+  const boost=entering?ramp((time-2.41)/2):leaving?1-ramp((time-1.9)/2):chapter===3?1:0;
+  const supply=Math.min(1,1-low+boost+.12);
+  rotate('#dp',65-low*135);
+  rotate('#panelGauge',-76+supply*123);
+  rotate('#recycleValve',90*(1-open),257,298);
+  rotor+=dt*compressor*85;
+  $('#spin').style.strokeDashoffset=-rotor;
+  $('#internal').style.opacity=boost;
+  $('#lamp').style.fill=command?'#47bc5b':'#bcc5cc';
+  $('#status').textContent=command?(boost<1?'Starting':'Running'):(boost?'Stopping':'Standby');
+  animateFlow({source:supply,direct:1-low,boost,recycle:open*compressor,signal:+command,supply},dt);
+  const captions=[
+   ['Seal gas supply','Follow the yellow line from compressor discharge through the conditioning panel to both dry gas seals. Select a blue ⓘ for component details.'],
+   ['Normal operation','Discharge pressure drives the seal gas through the bypass. The booster stays on standby while the panel supplies both seals.'],
+   ['Compressor recycle',command?'Below the example differential of '+exampleDP+' bar, the DCS starts T-Boost. The booster restores seal gas flow.':'The recycle valve opens and the pressure difference falls. This training example uses a '+exampleDP+' bar differential to trigger the booster.'],
+   ['Pressurized standstill','The shaft slows to a stop. The casing remains pressurized, so T-Boost continues to supply clean gas to both seals.'],
+   ['Return to operation',command?'The compressor starts and the recycle valve closes. T-Boost continues to run as the pressure difference recovers.':'The compressor can drive seal gas flow again. The booster winds down and gas returns to the bypass.']
+  ];
+  caption(...captions[chapter]);
+ }else if(chapter===5){
+  animateFlow({},dt);
+  [...$('#particles').children].forEach((p,i)=>{
+   const u=(i*.618+clock*.13)%1;
+   const x=protectedSeal?265-206*u:64+545*Math.min(1,u*1.15);
+   const y=!protectedSeal&&u>0.87?44+(u-.87)*580:x<265?54+((i*i*73+17*i)%79):x<574?47+(i*37)%7:43+(i%2);
+   p.setAttribute('cx',x);p.setAttribute('cy',476+(i%2?1:-1)*y);
+  });
+  caption(protectedSeal?'With booster':'Without booster',protectedSeal?'Clean gas flows toward the process side, keeping contamination away from the seal faces.':'With insufficient seal gas flow, process gas and contaminants can migrate toward the seal faces.');
+ }else{
+  if(detail){
+   animateFlow({stage:.65},dt);
+   rotate('#magnets',clock*(detail===1?32:22));
+   $('#spin').style.strokeDashoffset=-clock*70;
+   if(detail===2)[...$('#vortex').children].forEach((p,i)=>{
+    const a=clock*.65+i*Math.PI/6,b=clock*5+i*2,r=118+31*Math.cos(b);
+    p.setAttribute('cx',r*Math.cos(a)-15*Math.sin(b)*Math.sin(a));
+    p.setAttribute('cy',r*Math.sin(a)+15*Math.sin(b)*Math.cos(a));
+   });
+  }
+  caption(...[['Inside T-Boost','Explore the vertical motor, magnetic drive and two impeller stages. The cutaway simplifies the internal passages for training.'],['Magnetic coupling','The orange outer magnets drive the green inner rotor through the stationary ceramic shell. The shaft turns both impellers.'],['Two-stage compression','The blades accelerate gas outward. Gas passes through the side channel and returns to the blades, gaining energy with each pass.']][detail]);
+ }
+}
+function demo(enabled){
+ auto=enabled;
+ $('#demo').setAttribute('aria-pressed',auto);
+ $('#demo').textContent=auto?'Stop tour':'Play all chapters';
+}
+function navigate(i){demo(false);select(i)}
+$('nav').innerHTML=chapters.map(n=>'<button>'+n+'</button>').join('');
+[...$('nav').children].forEach((b,i)=>b.onclick=()=>navigate(i));
+$('#options').onclick=e=>{
+ if(!e.target.matches('button'))return;
+ demo(false);
+ const index=[...e.currentTarget.children].indexOf(e.target);
+ if(chapter===5)protectedSeal=!index;else detail=index;
+ draw();$('#options').children[index].focus();
+};
+const dialog=$('dialog');
+$('#scene').onclick=e=>{
+ const b=e.target.closest('[data-info]');
+ if(!b)return;
+ const [title,copy]=info[b.dataset.info];
+ $('dialog strong').textContent=title;
+ $('dialog span').textContent=copy;
+ dialog.showModal();
+};
+$('dialog button').onclick=()=>dialog.close();
+dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&dialog.open){dialog.close();e.stopImmediatePropagation()}
+ if(e.key===' '||e.key==='Enter'){
+  if(e.target.closest('.hot,button')){
+   e.stopImmediatePropagation();e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+  }else if(window===parent&&e.key===' ')$('#pause').click();
+ }
+});
+$('#prev').onclick=()=>navigate(chapter-1);
+$('#next').onclick=()=>navigate(chapter+1);
+const send=cmd=>window.postMessage({target:'anim-bridge',cmd},'*');
+window.addEventListener('mousedown',e=>{if(e.target.closest('#pause,.hot,dialog'))e.stopPropagation()},true);
+$('#pause').onclick=()=>send('toggle');
+$('#demo').onclick=()=>{demo(!auto);if(auto){select(0);send('play')}};
+function setPause(p){paused=p;$('#pause').textContent=p?'Play':'Pause'}
+window.AnimAPI={width:1600,height:900,pause:()=>setPause(true),play:()=>setPause(false),setSpeed:s=>speed=s};
+let last=performance.now();
+function frame(now){
+ const dt=Math.min(.1,(now-last)/1000)*speed;
+ last=now;
+ if(!paused&&!dialog.open){
+  time+=dt;clock+=dt;
+  if(auto){
+   if(chapter===5&&time>=6&&protectedSeal){protectedSeal=false;draw()}
+   if(chapter===6&&detail<2&&time>=(detail+1)*6){detail++;draw()}
+   if(time>=[6,7,9,7,8,12,18][chapter]){
+    if(chapter===6)demo(false);else select(chapter+1);
+   }
+  }
+  update(dt);
+ }
+ requestAnimationFrame(frame);
+}
+select(0);requestAnimationFrame(frame);
+</script>
+<script src="../assets/anim-bridge.js"></script>
+</body></html>

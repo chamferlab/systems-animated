@@ -10,14 +10,11 @@ The existing "Dry Gas Seal Auxiliary System" (Adobe Animate export) stays as the
 | 2a | Ampliflow piston booster (`ampliflow-piston-booster`) | 276–287 | first version, to review |
 | 2b | Ampliflow T-Boost (`ampliflow-tboost`) | 292–299 | done with Codex |
 | 3 | Joule-Thomson effect (`dgs-joule-thomson`) | 193, 258–262, 331, 344–345 | first version, to review |
-| 4.1 | Gaspac L: normal operation | 241–242, 319, 326 | |
-| 4.2 | Gaspac L: primary seal failure, high primary vent pressure | 320–321, 404–407 | |
-| 4.3 | Gaspac L: secondary seal failure, high secondary vent pressure | 322–323, 327–328 | |
+| 4 | Gaspac L: normal operation, primary and secondary seal failure (`dgs-gaspac-l`) | 219–222, 241, 319–328, 404–407 | first version, to review |
 
 ## Ideas per topic
 
 - **2 Ampliflow:** G-Boost (288–291) is left out for now. T-Boost has small gaps at the pipe joints that could be closed.
-- **4 Gaspac L:** one drawing with the five gas streams (F1–F5, P1–P5) and vent instruments; a switch for normal, primary failure, primary aggravated, secondary failure, secondary aggravated. Then a checklist step from slides 405–407.
 
 ## To confirm in the deck
 
@@ -26,3 +23,5 @@ The existing "Dry Gas Seal Auxiliary System" (Adobe Animate export) stays as the
 - T-Boost rating: 320 barg on slides 295–296, 230 bar in their speaker notes.
 - Piston booster cycle rate: maximum 60 cycles per minute on slide 283, but slide 286 mentions timers for 40 to 90. The animation uses 60.
 - Slide 261: the example arrow falls about 0.28 °C per bar, close to air (0.26) and well below methane (0.41). The slide does not name the gas behind the dew line.
+- Slides 323 and 328: the text says process leakage can enter the secondary seal, but the pressure row still shows P2 < P3. That flow needs P2 > P3, which is what the animation shows.
+- Slide 221: alarm 2.5 times and trip 5 to 10 times normal leakage. The animation applies this to the total primary vent flow; the low flow (50 %), P2 (2 barg) and PX (0.1 barg) limits are own examples.

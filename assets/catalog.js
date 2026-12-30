@@ -367,6 +367,53 @@ window.CATALOG = /*CATALOG-START*/
     "added": "2026-12-30"
   },
   {
+    "id": "dgs-gaspac-l",
+    "title": "Gaspac L: Operation and Failures",
+    "subtitle": "What the vents tell you",
+    "category": "dgs",
+    "summary": "See the five gas streams of a tandem seal with intermediate labyrinth, then damage the primary or secondary seal and watch how the vent readings and alarms respond.",
+    "description": [
+      "The Gaspac L has a primary seal that does the work, a secondary seal as back-up and a nitrogen supply in between. The vent flows and pressures show how healthy both seals are.",
+      "Damage a seal, block the vent line or change the nitrogen supply. The section view, trends and alarms respond together, so you can learn to tell a failing seal from another cause.",
+      "This animation is built in SVG and JavaScript. It uses a simplified flow model with example values and alarm limits, not design data."
+    ],
+    "keyPoints": [
+      "In normal operation P1 > P2 < P3 > P4 < P5.",
+      "Primary seal failure: primary vent flow and pressure both rise.",
+      "High vent pressure without more flow points to a blocked vent line or orifice.",
+      "Secondary seal failure: primary vent flow drops, because nitrogen escapes through the secondary seal.",
+      "A pressure sensor behind the secondary seal (PX) shows secondary leakage earlier."
+    ],
+    "chapters": [
+      "Overview",
+      "Normal Operation",
+      "Primary Failure",
+      "Is It the Seal?",
+      "Secondary Failure",
+      "Try It",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through and the menu on the right to switch chapters. Pick a case at the top, or use the sliders to damage a seal or change the supplies.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "dry gas seal",
+      "DGS",
+      "Gaspac L",
+      "tandem seal",
+      "intermediate labyrinth",
+      "primary vent",
+      "secondary vent",
+      "seal failure",
+      "troubleshooting",
+      "leakage monitoring",
+      "alarm",
+      "trip",
+      "nitrogen"
+    ],
+    "added": "2026-12-30"
+  },
+  {
     "id": "dgs-joule-thomson",
     "title": "Joule-Thomson Effect",
     "subtitle": "Why seal gas needs superheat",

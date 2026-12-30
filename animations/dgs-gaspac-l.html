@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaspac L: normal operation and seal failures</title>
+<!-- Hand-built SVG + JavaScript. Wording and example values: CONTENT block of the <script>. -->
+<style>
+  :root {
+    --info-bg: #d3ebf8; --info-title: #0a86c8; --text: #1c2630; --muted: #8f9aa4;
+    --metal: #9aa1a8; --metal-dark: #6b737b; --metal-light: #d6dade; --accent: #0a86c8;
+  }
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  body { font-family: "Fira Sans", "Segoe UI", system-ui, -apple-system, Ubuntu, sans-serif; color: var(--text); }
+  #stage {
+    position: absolute; left: 50%; top: 50%; width: 1980px; height: 1080px;
+    transform-origin: 0 0; user-select: none;
+  }
+  #art { position: absolute; inset: 0; width: 1980px; height: 1080px; }
+  .title { position: absolute; left: 40px; top: 26px; font-size: 40px; font-weight: 600; font-style: italic; color: var(--info-title); }
+  .title small { display: block; font-size: 20px; font-weight: 500; color: var(--text); font-style: italic; margin-top: -2px; }
+
+  /* seal chamber readout */
+  .card {
+    box-sizing: border-box; position: absolute; left: 1150px; top: 130px; width: 390px; padding: 12px 14px 12px;
+    background: #f4f7f9; border: 1px solid #dfe5ea; border-radius: 10px; font-size: 14px;
+  }
+  .card .lbl { color: #5b6875; font-size: 13px; }
+  .card .big { font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .bar { position: relative; height: 10px; border-radius: 5px; margin: 10px 0 4px;
+    background: linear-gradient(90deg, #2f7fd8 15%, #d6e2ec 30%, #f1a03c 50%, #e2412b 80%); }
+  .bar .tsat { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #1c2630; }
+  .bar .dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+    background: #fff; border: 3px solid #1c2630; transition: left .1s linear; }
+  .scale { margin-top: 8px; display: flex; justify-content: space-between; font-size: 11px; color: #5b6875; }
+  .margin { margin-top: 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .margin.bad { color: #d0321d; }
+  .note { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* chapter menu */
+  .menu { position: absolute; left: 1580px; top: 130px; border-left: 3px solid #c9cfd4; padding-left: 16px; }
+  .menu button {
+    display: block; background: none; border: 0; padding: 7px 0; font: inherit; font-size: 21px; font-weight: 600;
+    color: var(--muted); cursor: pointer; text-align: left;
+  }
+  .menu button:hover { color: #4f5a64; }
+  .menu button.on { color: var(--text); }
+
+  /* caption / info box */
+  .caption {
+    box-sizing: border-box; position: absolute; left: 1560px; top: 420px; width: 380px; min-height: 280px; padding: 16px 18px 18px;
+    background: var(--info-bg); border-radius: 12px; font-size: 16px; line-height: 1.45;
+  }
+  .caption h3 { margin: 0 0 8px; color: var(--info-title); font-size: 19px; }
+  .caption p { margin: 0 0 8px; }
+  .caption .close { position: absolute; right: 10px; top: 8px; border: 0; background: none; font-size: 22px; cursor: pointer; color: #4f5a64; }
+  .caption .stepno { font-size: 12px; color: #4f6f86; margin-bottom: 2px; }
+  .nav { position: absolute; left: 1560px; top: 980px; width: 380px; display: flex; justify-content: space-between; align-items: center; }
+  .nav button {
+    width: 60px; height: 60px; border-radius: 50%; border: 4px solid #1c2630; background: #fff; cursor: pointer;
+    display: grid; place-items: center; box-shadow: 0 2px 0 #9aa1a8;
+  }
+  .nav button:disabled { opacity: .25; cursor: default; }
+  .tri { width: 0; height: 0; border-top: 12px solid transparent; border-bottom: 12px solid transparent; }
+  .tri.r { border-left: 19px solid #1c2630; margin-left: 5px; }
+  .tri.l { border-right: 19px solid #1c2630; margin-right: 5px; }
+  .nav .lbl { font-size: 15px; color: var(--muted); font-weight: 600; }
+
+  /* (i) buttons */
+  .info {
+    position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+    border: 2.5px solid var(--accent); background: #fff; color: var(--accent); font: italic 700 18px Georgia, serif;
+    cursor: pointer; display: grid; place-items: center; padding: 0; transition: transform .12s;
+  }
+  .info:hover { transform: scale(1.15); }
+  .info.on { background: var(--accent); color: #fff; }
+
+  .tag { position: absolute; font-size: 14px; color: #5b6875; font-weight: 600; pointer-events: none; }
+  .ro { fill: #5cff7a; font: 600 20px ui-monospace, "DejaVu Sans Mono", monospace; font-variant-numeric: tabular-nums; pointer-events: none; }
+  .ro.alarm { fill: #ff6b57; }
+  .gas-label { font-size: 14px; font-weight: 700; fill: #5b6875; }
+
+  @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: .85; } }
+  .hl { animation: pulse 1.4s ease-in-out infinite; pointer-events: none; }
+  .card .row { display: flex; justify-content: space-between; align-items: baseline; margin: 3px 0; }
+  .card .row b { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .card input[type=range] { width: 100%; margin: 4px 0 2px; accent-color: var(--accent); }
+  .slab { display: flex; justify-content: space-between; font-size: 13px; color: #5b6875; margin-top: 9px; }
+  .slab b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .mode { position: absolute; left: 690px; top: 36px; display: flex; border: 2px solid var(--accent); border-radius: 22px; overflow: hidden; }
+  .mode button { border: 0; background: #fff; color: var(--accent); font: inherit; font-size: 17px; font-weight: 600; padding: 9px 20px; cursor: pointer; }
+  .mode button.on { background: var(--accent); color: #fff; }
+  .sig { fill: none; stroke: #0a86c8; stroke-width: 2.5; stroke-dasharray: 9 6; }
+  .imp { fill: none; stroke: #5b6875; stroke-width: 3; }
+  .bub { fill: #fff; stroke: #1c2630; stroke-width: 2.5; }
+  .bt { font-size: 15px; font-weight: 700; text-anchor: middle; fill: #1c2630; }
+  .sm { font-size: 14px; font-weight: 600; fill: #5b6875; }
+  .mode { left: 640px; top: 30px; }
+  .mode button { font-size: 16px; padding: 8px 16px; }
+  .px { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #5b6875; margin-top: 10px; }
+  .px button { border: 1.5px solid var(--accent); background: #fff; color: var(--accent); font: inherit; font-weight: 600; border-radius: 12px; padding: 2px 12px; cursor: pointer; }
+  .px button.on { background: var(--accent); color: #fff; }
+  .panel { box-sizing: border-box; position: absolute; left: 1150px; top: 560px; width: 390px; padding: 12px 14px; background: #f4f7f9; border: 1px solid #dfe5ea; border-radius: 10px; }
+  .panel h4 { margin: 0 0 8px; font-size: 14px; color: #1c2630; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tile { border-radius: 6px; background: #dfe5ea; color: #7c8791; font-size: 13px; font-weight: 600; text-align: center; padding: 9px 4px; line-height: 1.25; }
+  .tile.warn { background: #ffb02e; color: #1c2630; } .tile.trip { background: #d0321d; color: #fff; }
+  .read { margin-top: 10px; font-size: 14.5px; line-height: 1.4; min-height: 82px; }
+  .read b { display: block; font-size: 16px; }
+  .ax { font-size: 12px; fill: #5b6875; }
+</style>
+<script src="../assets/anim-bridge.js"></script>
+</head>
+<body>
+<div id="stage">
+<svg id="art" viewBox="0 0 1980 1080" xmlns="http://www.w3.org/2000/svg" aria-label="Gaspac L section with gas supplies and vents">
+  <defs>
+    <pattern id="pSpin" width="14" height="30" patternUnits="userSpaceOnUse"><path d="M0 30 L14 0" stroke="#fff" stroke-opacity=".35" stroke-width="3"/></pattern>
+    <clipPath id="cSh"><rect x="62" y="504" width="1060" height="56"/></clipPath>
+  </defs>
+  <g><rect x="185" y="132" width="120" height="56" rx="5" fill="#1c2630"/><text x="195" y="154" fill="#9fb4c4" font-size="15" font-weight="700">P1</text><text x="195" y="178" fill="#9fb4c4" font-size="15" font-weight="700">F1</text>
+    <text id="rP1" class="ro" x="297" y="154" text-anchor="end" style="font-size:14px">-</text><text id="rF1" class="ro" x="297" y="178" text-anchor="end" style="font-size:14px">-</text><text class="sm" x="245" y="122" text-anchor="middle">seal gas</text></g><g><rect x="336" y="132" width="120" height="56" rx="5" fill="#1c2630"/><text x="346" y="154" fill="#9fb4c4" font-size="15" font-weight="700">P2</text><text x="346" y="178" fill="#9fb4c4" font-size="15" font-weight="700">F2</text>
+    <text id="rP2" class="ro" x="448" y="154" text-anchor="end" style="font-size:14px">-</text><text id="rF2" class="ro" x="448" y="178" text-anchor="end" style="font-size:14px">-</text><text class="sm" x="396" y="122" text-anchor="middle">primary vent</text></g><g><rect x="508" y="132" width="120" height="56" rx="5" fill="#1c2630"/><text x="518" y="154" fill="#9fb4c4" font-size="15" font-weight="700">P3</text><text x="518" y="178" fill="#9fb4c4" font-size="15" font-weight="700">F3</text>
+    <text id="rP3" class="ro" x="620" y="154" text-anchor="end" style="font-size:14px">-</text><text id="rF3" class="ro" x="620" y="178" text-anchor="end" style="font-size:14px">-</text><text class="sm" x="568" y="122" text-anchor="middle">nitrogen</text></g><g><rect x="721" y="132" width="120" height="56" rx="5" fill="#1c2630"/><text x="731" y="154" fill="#9fb4c4" font-size="15" font-weight="700">P4</text><text x="731" y="178" fill="#9fb4c4" font-size="15" font-weight="700">F4</text>
+    <text id="rP4" class="ro" x="833" y="154" text-anchor="end" style="font-size:14px">-</text><text id="rF4" class="ro" x="833" y="178" text-anchor="end" style="font-size:14px">-</text><text class="sm" x="781" y="122" text-anchor="middle">secondary vent</text></g><g><rect x="874" y="132" width="120" height="56" rx="5" fill="#1c2630"/><text x="884" y="154" fill="#9fb4c4" font-size="15" font-weight="700">P5</text><text x="884" y="178" fill="#9fb4c4" font-size="15" font-weight="700">F5</text>
+    <text id="rP5" class="ro" x="986" y="154" text-anchor="end" style="font-size:14px">-</text><text id="rF5" class="ro" x="986" y="178" text-anchor="end" style="font-size:14px">-</text><text class="sm" x="934" y="122" text-anchor="middle">separation gas</text></g>
+  <g font-size="26" font-weight="700" text-anchor="middle"><text id="g12" x="320.5" y="168">&gt;</text><text id="g23" x="482" y="168">&lt;</text><text id="g34" x="674" y="168">&gt;</text><text id="g45" x="857.5" y="168">&lt;</text></g>
+  <g id="sec" transform="translate(27 215) scale(.93)">
+    <!-- casing and process side -->
+    <path d="M15 238 Q60 130 160 78 Q300 22 430 24 Q620 26 780 36 Q930 50 1000 62 Q1060 82 1060 104 V170 H893 V250 H783 V188 H50 V278 H28 Z" fill="#dfe3e6" stroke="#8b949c" stroke-width="1.5"/>
+    <path d="M50 184 H110 V278 H130 V474 H107 V504 H94 V408 H64 L45 340 L28 278 H50 Z" fill="#e8837a" stroke="#8b949c"/>
+    <rect x="62" y="504" width="1060" height="56" fill="#b3b3b3" stroke="#4f5a64" stroke-width="1.5"/>
+    <g clip-path="url(#cSh)"><rect id="shaftSpin" x="62" y="470" width="1060" height="130" fill="url(#pSpin)"/></g>
+    <!-- seal housing -->
+    <path d="M107 184 H783 V340 H741 V440 H130 V278 H107 Z" fill="#8b949c" stroke="#4f5a64" stroke-width="1.5"/>
+    <rect x="893" y="165" width="167" height="336" fill="#8b949c" stroke="#4f5a64" stroke-width="1.5"/>
+    <!-- gas spaces -->
+    <g stroke="#4f5a64" stroke-width="1">
+      <g id="c1" fill="#ffd75e"><path d="M197 62 H271 V180 H282 V192 H274 L296 263 H330 V300 H466 V405 H396 V330 H308 V317 H246 L217 473 H130 V462 H188 V395 H198 L220 288 H259 V262 H262 L243 192 H172 V180 H197 Z"/></g>
+      <g id="c2"><path d="M362 26 H432 V176 H440 V192 H438 L513 305 H588 V317 H521 L494 425 Q488 441 470 441 H339 V330 H347 V428 H372 V432 H462 L491 331 L400 192 H346 V176 H362 Z"/></g>
+      <g id="c3"><path d="M554 26 H611 V172 H632 V188 H628 V262 H651 V300 H739 V405 H669 V330 H582 V317 H574 V305 H610 V278 H588 V262 H593 V188 H514 V172 H554 Z"/></g>
+      <g id="c4"><path d="M818 40 H857 V248 H893 V504 H868 L835 434 H770 V441 H612 V330 H620 V428 H645 V432 H733 L741 340 H783 V248 H818 Z"/></g>
+      <g id="c5" fill="#a9dcf5"><path d="M955 56 H995 V162 H1003 V180 H986 V408 H1006 V421 H994 V506 H978 V421 H948 V408 H963 V180 H943 V162 H955 Z"/><path d="M893 500 H1062 V507 H880 Z"/></g>
+    </g>
+    <!-- secondary vent monitoring option -->
+    <g id="gPx" stroke="#4f5a64">
+      <path d="M783 245 H826 V414 H800 V340 H783 Z" fill="#8b949c"/><rect x="803" y="400" width="20" height="32" fill="#e9c98a" stroke="#1c2630"/>
+      <path id="cx" d="M748 44 H776 V190 H772 L781 340 H800 V434 H770 V441 H612 V428 H645 V432 H733 L741 340 H745 L752 190 H748 Z"/>
+    </g>
+    <!-- rotating parts -->
+    <g fill="#6f7880" stroke="#1c2630" stroke-width="1.2">
+      <path d="M246 317 H308 V330 H280 V440 H338 V474 H217 Z"/><path d="M521 317 H582 V330 H553 V440 H611 V474 H338 V441 H470 Q488 441 494 425 Z"/>
+      <path d="M611 441 H770 V434 H835 L868 507 H1068 V536 H733 V504 H611 Z"/><rect x="107" y="473" width="626" height="31"/>
+    </g>
+    <!-- labyrinths -->
+    <path d="M130 439 H166 V395 H188 V460 H130 Z" fill="#d4a72c" stroke="#5a4a18"/><path d="M134 460 h9 l-4.5 10 z M144 460 h9 l-4.5 10 z M154 460 h9 l-4.5 10 z M164 460 h9 l-4.5 10 z M174 460 h9 l-4.5 10 z " fill="#c79a22" stroke="#5a4a18"/>
+    <path d="M518 278 H588 V304 H518 Z" fill="#d4a72c" stroke="#5a4a18"/><path d="M530 304 h9 l-4.5 9 z M540 304 h9 l-4.5 9 z M550 304 h9 l-4.5 9 z M560 304 h9 l-4.5 9 z M570 304 h9 l-4.5 9 z " fill="#c79a22" stroke="#5a4a18"/>
+    <rect x="280" y="330" width="58" height="110" fill="#f0a02c" stroke="#1c2630" stroke-width="1.5"/>
+    <g id="stat1"><path d="M340 312 H378 V358 H396 V404 H358 V428 H340 Z" fill="#3f8fd6" stroke="#1c2630" stroke-width="1.5"/><rect x="397" y="326" width="13" height="78" fill="#aeb6bd" stroke="#1c2630"/></g>
+    <path id="spr1" fill="none" stroke="#1c2630" stroke-width="2.5"/>
+    <path id="crk1" d="M338 345 l-14 9 l8 7 l-16 10 M338 392 l-12 -6 l-4 10 l-14 2 M341 366 l12 8 l-5 9 l14 6" fill="none" stroke="#8a0f00" stroke-width="3" stroke-linejoin="round"/><rect x="553" y="330" width="58" height="110" fill="#f0a02c" stroke="#1c2630" stroke-width="1.5"/>
+    <g id="stat2"><path d="M613 312 H651 V358 H669 V404 H631 V428 H613 Z" fill="#3f8fd6" stroke="#1c2630" stroke-width="1.5"/><rect x="670" y="326" width="13" height="78" fill="#aeb6bd" stroke="#1c2630"/></g>
+    <path id="spr2" fill="none" stroke="#1c2630" stroke-width="2.5"/>
+    <path id="crk2" d="M611 345 l-14 9 l8 7 l-16 10 M611 392 l-12 -6 l-4 10 l-14 2 M614 366 l12 8 l-5 9 l14 6" fill="none" stroke="#8a0f00" stroke-width="3" stroke-linejoin="round"/>
+    <!-- separation seal -->
+    <g fill="#e9c98a" stroke="#1c2630"><rect x="949" y="450" width="27" height="50"/><rect x="996" y="450" width="27" height="50"/></g>
+    <g fill="#1c2630"><circle cx="962" cy="460" r="5"/><circle cx="1009" cy="460" r="5"/></g>
+    <g id="dots"></g>
+    <g font-size="15" font-weight="700" text-anchor="middle" fill="#fff"><text x="309" y="390">1</text><text x="582" y="390">2</text></g>
+  </g>
+  <g id="pxg"><circle class="bub" cx="735" cy="236" r="19"/><text class="bt" x="735" y="241" style="font-size:14px">PX</text><rect x="624" y="222" width="86" height="28" rx="4" fill="#1c2630"/><text id="rPx" class="ro" x="702" y="242" text-anchor="end" style="font-size:14px">-</text></g>
+  <g class="sm"><text x="46" y="756">PROCESS SIDE</text><text x="1108" y="756" text-anchor="end">BEARING SIDE</text><text x="314" y="756" text-anchor="middle">primary seal (1)</text><text x="568" y="756" text-anchor="middle">secondary seal (2)</text></g>
+  <g id="trend"></g>
+  <g id="highlights"></g>
+</svg>
+
+<div class="title">Gaspac L<small>Normal operation, seal failures and vent readings</small></div>
+<div class="mode"><button id="mN">Normal</button><button id="m1">Primary failure</button><button id="m2">Secondary failure</button></div>
+<div class="card" id="card">
+  <div class="slab"><label for="s_d1">Primary seal damage</label><b id="t_d1">-</b></div>
+  <input type="range" id="s_d1" min="0" max="100" step="1">
+  <div class="slab"><label for="s_d2">Secondary seal damage</label><b id="t_d2">-</b></div>
+  <input type="range" id="s_d2" min="0" max="100" step="1">
+  <div class="slab"><label for="s_ps">Sealing pressure</label><b id="t_ps">-</b></div>
+  <input type="range" id="s_ps" min="10" max="100" step="5">
+  <div class="slab"><label for="s_n2">Nitrogen supply pressure</label><b id="t_n2">-</b></div>
+  <input type="range" id="s_n2" min="1" max="10" step="0.5">
+  <div class="slab"><label for="s_blk">Primary vent line blocked</label><b id="t_blk">-</b></div>
+  <input type="range" id="s_blk" min="0" max="95" step="5">
+  <div class="px"><span>Secondary leakage monitoring (PX)</span><button id="bPx">-</button></div>
+  <div class="note">Simplified model with example values. F2 and F4: 100 % = normal flow.</div>
+</div>
+<div class="panel" id="panel"><h4>Control room</h4>
+  <div class="tiles"><div class="tile" id="aH">Primary vent flow<br>HIGH</div><div class="tile" id="aHH">Primary vent flow<br>HIGH-HIGH: TRIP</div><div class="tile" id="aL">Primary vent flow<br>LOW</div><div class="tile" id="aP">Primary vent pressure<br>HIGH</div><div class="tile" id="aX" style="grid-column: span 2">Secondary leakage pressure PX HIGH</div></div>
+  <div class="read" id="read"></div>
+</div>
+
+<div class="menu" id="menu"></div>
+<div class="caption" id="caption"></div>
+<div class="nav">
+  <button id="prev" aria-label="Back"><i class="tri l"></i></button>
+  <span class="lbl" id="navLbl"></span>
+  <button id="next" aria-label="Next"><i class="tri r"></i></button>
+</div>
+</div>
+
+<script>
+/* =========================================================================
+   CONTENT - edit wording and example values here
+   Source: Compressor Seal & Systems Training, slides 219-222, 241, 319-328, 404-407
+   ========================================================================= */
+// Example network. Pressures in bar absolute, flows in a relative unit (normal primary vent flow = about 300).
+var MODEL = {
+  flare: 1.2,          // back pressure of the flare line
+  cVent: 283,          // primary vent line with orifice
+  cN2: 39,             // nitrogen supply line
+  cLab: 176,           // intermediate labyrinth
+  kPrimary: 0.0161,    // primary seal gap, new
+  kSecondary: 0.6,     // secondary seal gap, new
+  worse1: 60, worse2: 2500,   // gap factor at 100 % damage
+  cPx: 180, cVent2: 2000,      // bushing after PX, secondary vent
+  sepIn: 100, sep: 200        // separation gas towards the secondary vent, total
+};
+var ALARM = { high: 250, trip: 500, low: 50, p2: 2, px: 0.1 };   // % of normal flow, barg
+
+var COMPONENTS = {
+  plab: { x: 112, y: 640, title: "Process side labyrinth",
+    text: ["Most of the seal gas flows through here into the compressor and keeps the process gas away from the seal."] },
+  s1: { x: 330, y: 494, title: "Primary seal",
+    text: ["Takes the full pressure drop, from sealing pressure to primary vent pressure. The orange ring rotates, the blue ring is pressed against it by springs.",
+           "In normal operation the faces run on a thin gas film."] },
+  ilab: { x: 534, y: 452, title: "Intermediate labyrinth",
+    text: ["The L in Gaspac L. Nitrogen flows through it towards the primary vent, so process gas does not reach the secondary seal."] },
+  s2: { x: 700, y: 474, title: "Secondary seal",
+    text: ["Runs with nitrogen at low pressure. It is the back-up: if the primary seal fails, it can hold the sealing pressure long enough for a safe shutdown."] },
+  sep: { x: 968, y: 540, title: "Separation seal",
+    text: ["Nitrogen or air flows to both sides. It keeps bearing oil out of the seal, and gas out of the bearing cavity."] }
+};
+
+var BASE = { d1: 0, d2: 0, ps: 60, n2: 6, blk: 0, px: 0 };
+/* Each step:  title, text[], hl: parts to highlight, set: conditions */
+var CHAPTERS = [
+  { name: "Overview", steps: [
+    { title: "Two seals, five gas streams",
+      text: ["The Gaspac L is a tandem seal with an intermediate labyrinth. The primary seal does the work, the secondary seal is the back-up.",
+             "Follow the normal gas streams first. Then see what the vents tell you when a seal fails."],
+      set: Object.assign({}, BASE) }
+  ]},
+  { name: "Normal Operation", steps: [
+    { title: "F1: clean seal gas", hl: ["f1"],
+      text: ["Filtered seal gas enters in front of the primary seal. Most of it flows through the process labyrinth into the compressor.",
+             "A small part passes the primary seal faces."],
+      set: Object.assign({}, BASE) },
+    { title: "F3: nitrogen in between", hl: ["f3"],
+      text: ["Nitrogen enters at a slightly higher pressure than the primary vent. Most of it flows through the intermediate labyrinth.",
+             "So only nitrogen reaches the secondary seal."],
+      set: Object.assign({}, BASE) },
+    { title: "F2: primary vent", hl: ["f2"],
+      text: ["The primary leakage and the nitrogen leave together, usually to the flare. This flow is measured and gives the best view of the seal's health."],
+      set: Object.assign({}, BASE) },
+    { title: "F4 and F5: atmospheric side", hl: ["f4", "f5"],
+      text: ["A little nitrogen passes the secondary seal and leaves with part of the separation gas through the secondary vent.",
+             "The rest of the separation gas flows towards the bearing."],
+      set: Object.assign({}, BASE) },
+    { title: "The pressure order", hl: ["chips"],
+      text: ["P1 > P2 < P3 > P4 < P5. As long as this order holds, every gas flows the way it should.",
+             "Remember this row. In a failure, one of the signs can turn around."],
+      set: Object.assign({}, BASE) }
+  ]},
+  { name: "Primary Failure", steps: [
+    { title: "High primary vent flow", hl: ["s1", "tF"],
+      text: ["The primary faces are damaged and more seal gas leaks through. Flow F2 and pressure P2 rise.",
+             "The high alarm typically sits at 2.5 times normal leakage."],
+      set: Object.assign({}, BASE, { d1: 40 }) },
+    { title: "High-high: trip", hl: ["f2", "tF"],
+      text: ["The leakage keeps growing. The trip is usually set at 5 to 10 times normal leakage; here at 5.",
+             "P3 is still above P2, so the secondary seal still runs on nitrogen."],
+      set: Object.assign({}, BASE, { d1: 66 }) },
+    { title: "Severe damage", hl: ["g23", "tP"],
+      text: ["P2 now exceeds P3 and the flow in the labyrinth turns around. Seal gas, or even process gas, reaches the secondary seal.",
+             "The secondary seal holds the pressure and allows a safe shutdown."],
+      set: Object.assign({}, BASE, { d1: 100 }) }
+  ]},
+  { name: "Is It the Seal?", steps: [
+    { title: "Check the reading first", hl: ["panel"],
+      text: ["Before blaming the seal, verify the transmitter calibration, the 5-valve manifold and the instrument tubing.",
+             "Is the correct orifice plate installed, and is its inlet free? Was a seal or pipe recently changed?"],
+      set: Object.assign({}, BASE, { d1: 40 }) },
+    { title: "Pressure up, flow down", hl: ["tF", "tP"],
+      text: ["Here the seal is fine, but the line to the flare is partly blocked. P2 rises while the flow drops.",
+             "Compare pressure and flow: a leaking primary seal raises both."],
+      set: Object.assign({}, BASE, { blk: 90 }) },
+    { title: "Nitrogen set too high", hl: ["f3", "tF"],
+      text: ["Too much nitrogen also raises the primary vent flow, with no damage at all. Check the supply setting before opening the compressor.",
+             "Note when the high reading started: new seal, start-up, shutdown, or after a long time in service?"],
+      set: Object.assign({}, BASE, { n2: 10 }) }
+  ]},
+  { name: "Secondary Failure", steps: [
+    { title: "Low primary vent flow", hl: ["s2", "tF"],
+      text: ["The secondary faces are damaged. Most of the nitrogen now escapes through them, so less goes to the primary vent.",
+             "The secondary leakage F4 is often not measured. The clue is then a LOW alarm on the primary vent."],
+      set: Object.assign({}, BASE, { d2: 40 }) },
+    { title: "With PX you see it earlier", hl: ["pxh", "tX"],
+      text: ["A bushing behind the secondary seal and a pressure sensor PX show the leakage directly.",
+             "PX already alarms while the primary vent flow is lower, but still above its low alarm."],
+      set: Object.assign({}, BASE, { d2: 19, px: 1 }) },
+    { title: "Severe damage", hl: ["g23", "f4"],
+      text: ["P3 collapses. The small leakage of the primary seal no longer goes to the flare. It passes the secondary seal instead.",
+             "Separation gas F5 still keeps it out of the bearing cavity."],
+      set: Object.assign({}, BASE, { d2: 100 }) }
+  ]},
+  { name: "Try It", steps: [
+    { title: "Read the vents", hl: ["card", "panel"],
+      text: ["Change the sliders and look only at the control room. Could you tell which seal is failing?",
+             "Try a small damage on both seals at once: the two effects can hide each other."],
+      set: Object.assign({}, BASE, { d1: 22, d2: 25, px: 1 }) }
+  ]},
+  { name: "Summary", steps: [
+    { title: "What the vents tell you",
+      text: ["Primary vent flow and pressure high: primary seal, after checking instruments and nitrogen.",
+             "Pressure high, flow not: blocked vent line or orifice.",
+             "Primary vent flow low: secondary seal, or too little nitrogen.",
+             "PX high: secondary seal."],
+      set: Object.assign({}, BASE, { px: 1 }) }
+  ]}
+];
+
+/* =========================================================================
+   ENGINE
+   ========================================================================= */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = $('stage'), W = 1980, H = 1080;
+  function fit() {
+    var s = Math.min(innerWidth / W, innerHeight / H);
+    stage.style.transform = 'scale(' + s + ') translate(-50%, -50%)';
+  }
+  addEventListener('resize', fit); fit();
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  // ---- model: flows between five gas spaces, solved for P2 and P3 (bar absolute) ----
+  var S = Object.assign({}, BASE), X = Object.assign({}, BASE), paused = false, speed = 1, spin = 0, R;
+  function root(a, b) { var d = a * a - b * b; return d > 0 ? Math.sqrt(d) : -Math.sqrt(-d); }      // restriction, flow ~ sqrt(p1^2 - p2^2)
+  function solve(c) {
+    var M = MODEL, p1 = c.ps + 1, src = c.n2 + 1, k1 = M.kPrimary * (1 + M.worse1 * Math.pow(c.d1 / 100, 2)), k2 = M.kSecondary * (1 + M.worse2 * Math.pow(c.d2 / 100, 2));
+    var cv = M.cVent * (1 - c.blk / 100), r = {};
+    function sec(p3) {                                     // secondary seal, with the bushing behind it when PX is fitted
+      if (!c.px) return { q: k2 * Math.max(0, p3 * p3 - 1), px: 1 };
+      var a = 1 / (M.cPx * M.cPx), d = Math.max(0, p3 * p3 - 1), q = (-1 / k2 + Math.sqrt(1 / (k2 * k2) + 4 * a * d)) / (2 * a);
+      return { q: q, px: Math.sqrt(1 + a * q * q) };
+    }
+    function mid(p2) {
+      var lo = 1, hi = Math.max(src, p2);
+      for (var i = 0; i < 40; i++) { var m = (lo + hi) / 2, bal = M.cN2 * Math.max(0, root(src, m)) - M.cLab * root(m, p2) - sec(m).q; if (bal > 0) lo = m; else hi = m; }
+      return (lo + hi) / 2;
+    }
+    var lo = 1, hi = p1;
+    for (var i = 0; i < 40; i++) { var m = (lo + hi) / 2, bal = k1 * (p1 * p1 - m * m) + M.cLab * root(mid(m), m) - cv * Math.max(0, root(m, M.flare)); if (bal > 0) lo = m; else hi = m; }
+    r.p1 = p1; r.p2 = (lo + hi) / 2; r.p3 = mid(r.p2);
+    r.leak1 = k1 * (p1 * p1 - r.p2 * r.p2); r.lab = M.cLab * root(r.p3, r.p2); r.f3 = M.cN2 * Math.max(0, root(src, r.p3));
+    var s = sec(r.p3); r.leak2 = s.q; r.px = s.px; r.f2 = cv * Math.max(0, root(r.p2, M.flare)); r.f4 = r.leak2 + M.sepIn;
+    r.p4 = Math.sqrt(1 + Math.pow(r.f4 / M.cVent2, 2)); r.p5 = r.p4 + .3;
+    r.foul = r.lab < 0 ? -r.lab / (-r.lab + r.f3 + 1e-6) : 0;      // share of seal gas in the nitrogen space
+    return r;
+  }
+  var N = solve(BASE);
+  function approach(v, target, tau, dt) { return v + (target - v) * Math.min(1, dt / tau); }
+  function model(dt) { ['d1', 'd2', 'ps', 'n2', 'blk'].forEach(function (k) { X[k] = approach(X[k], S[k], .9, dt); }); X.px = S.px; }
+
+  // ---- gas particles; each stream has a colour and a rate ----
+  var SEAL = [255, 204, 55], NIT = [126, 214, 150], SEP = [120, 196, 240], streams = [];
+  function rgb(c) { return 'rgb(' + c.map(Math.round).join(',') + ')'; }
+  function mixN(l) { var t = l.reduce(function (s, a) { return s + a[1]; }, 1e-6); return [0, 1, 2].map(function (i) { return l.reduce(function (s, a) { return s + a[0][i] * a[1]; }, 0) / t; }); }
+  function light(c) { return c.map(function (v) { return v + (255 - v) * .35; }); }
+  function stream(d, n, col, rate) {
+    var p = el('path', { d: d, fill: 'none' }, $('sec')), len = p.getTotalLength(), pts = [];
+    for (var L = 0; L <= len; L += 2) { var q = p.getPointAtLength(L); pts.push([q.x, q.y]); } p.remove();
+    var it = []; for (var i = 0; i < n; i++) it.push({ u: (i + Math.random() * .6) / n, o: Math.random() * 2 - 1, r: (i * .618) % 1, el: el('circle', { r: 4, stroke: '#4f5a64', 'stroke-width': .9 }, $('dots')) });
+    streams.push({ pts: pts, len: len, it: it, col: col, rate: rate });
+  }
+  var share = function (q, full) { return Math.min(1, Math.pow(Math.max(0, q) / full, .6)); };
+  var N2IN = 'M582 34 V178 L610 190 V268 L634 280 V302 ', UP2 = 'L500 330 L419 200 L397 172 V32', OUT4 = 'V434 H735 L800 433 H838 Q858 380 838 250 V46';
+  stream('M234 68 V186 L268 200 L285 270 Q275 296 236 302 L203 420 V466 H124 L108 420', 34, function () { return SEAL; }, function () { return 1; });
+  stream('M234 68 V186 L268 200 L285 270 Q300 306 343 316 V434 H466 Q486 432 500 336 ' + UP2, 60, function () { return SEAL; }, function () { return share(R.leak1, 1500); });
+  stream(N2IN + 'H600 L590 314 H516 ' + UP2, 40, function () { return NIT; }, function () { return share(R.lab, 420); });
+  stream(N2IN + 'L616 316 ' + OUT4, 44, function () { return NIT; }, function () { return share(R.leak2 - Math.max(0, -R.lab), 300); });
+  stream('M500 336 L514 311 H598 L616 316 ' + OUT4, 34, function () { return SEAL; }, function () { return share(-R.lab, 90); });
+  stream('M975 60 V414 L986 424 V494 L972 503 H886 L870 470 Q852 380 838 250 V46', 26, function () { return SEP; }, function () { return .6; });
+  stream('M975 60 V414 L986 424 V494 L1000 503 H1066 L1110 470', 22, function () { return SEP; }, function () { return .6; });
+  function drawStreams(dt) {
+    streams.forEach(function (s) {
+      var rate = s.rate(), v = dt * (70 + 150 * rate) / s.len, c = rgb(s.col());
+      s.it.forEach(function (p) {
+        p.u = (p.u + v) % 1; var show = p.r < rate; p.el.setAttribute('opacity', show ? 1 : 0); if (!show) return;
+        var a = s.pts[Math.floor(p.u * (s.pts.length - 1))], b = s.pts[Math.min(s.pts.length - 1, Math.floor(p.u * (s.pts.length - 1)) + 1)];
+        var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, wide = a[1] < 180 ? 12 : 2.5;
+        p.el.setAttribute('cx', (a[0] - dy / l * p.o * wide).toFixed(1)); p.el.setAttribute('cy', (a[1] + dx / l * p.o * wide).toFixed(1)); p.el.setAttribute('fill', c);
+      });
+    });
+  }
+
+  // ---- trends ----
+  var TR = [
+    { id: 'F', t: 'Primary vent flow F2, % of normal', max: 700, ticks: [0, 200, 400, 600], lim: [[50, 'low'], [250, 'high'], [500, 'trip']], lines: [['#0a86c8', function () { return R.f2 / N.f2 * 100; }]] },
+    { id: 'P', t: 'Pressure, barg', max: 10, ticks: [0, 2, 4, 6, 8, 10], lim: [], lines: [['#d0321d', function () { return R.p2 - 1; }, 'P2'], ['#2fa35c', function () { return R.p3 - 1; }, 'P3']] },
+    { id: 'X', t: 'Secondary leakage PX, barg', max: 1, ticks: [0, .2, .4, .6, .8, 1], lim: [[.1, 'high']], lines: [['#7a4fc0', function () { return S.px ? R.px - 1 : null; }]] }
+  ], NS_ = 150, acc = 0;
+  TR.forEach(function (c, i) {
+    var x0 = 40 + i * 360, g = $('trend'); c.x = x0 + 42; c.w = 290; c.y = function (v) { return 1030 - Math.min(1, Math.max(0, v / c.max)) * 200; };
+    el('rect', { x: x0, y: 782, width: 350, height: 272, rx: 10, fill: '#f7f9fa', stroke: '#dfe5ea' }, g);
+    el('text', { x: x0 + 14, y: 808, 'font-size': 15, 'font-weight': 700, fill: '#1c2630' }, g).textContent = c.t;
+    c.ticks.forEach(function (v) { el('path', { d: 'M' + c.x + ' ' + c.y(v) + ' h' + c.w, stroke: '#dfe5ea' }, g); el('text', { x: c.x - 7, y: c.y(v) + 4, 'text-anchor': 'end', 'class': 'ax' }, g).textContent = v; });
+    c.lim.forEach(function (l) { el('path', { d: 'M' + c.x + ' ' + c.y(l[0]) + ' h' + c.w, stroke: '#d0321d', 'stroke-width': 1.5, 'stroke-dasharray': '6 5' }, g); el('text', { x: c.x + 4, y: c.y(l[0]) + (l[1] === 'low' ? 12 : -4), 'font-size': 12, 'font-weight': 600, fill: '#d0321d' }, g).textContent = l[1]; });
+    c.lines.forEach(function (l) { l.buf = []; l.el = el('path', { fill: 'none', stroke: l[0], 'stroke-width': 3, 'stroke-linejoin': 'round' }, g); if (l[2]) { l.tag = el('text', { 'font-size': 14, 'font-weight': 700, fill: l[0], x: c.x + c.w - 24 }, g); l.tag.textContent = l[2]; } });
+    if (c.id === 'X') el('text', { id: 'noPx', x: c.x + c.w / 2, y: 930, 'text-anchor': 'middle', 'class': 'sm' }, g).textContent = 'not measured';
+  });
+  function drawTrends(dt) {
+    acc += dt; var n = 0; while (acc > .08) { acc -= .08; n++; }
+    TR.forEach(function (c) {
+      c.lines.forEach(function (l) {
+        var v = l[1](); while (l.buf.length < NS_) l.buf.push(l === TR[0].lines[0] ? 100 : v);
+        for (var i = 0; i < n; i++) { l.buf.push(v); l.buf.shift(); }
+        var d = '', on = false; l.buf.forEach(function (b, i) { if (b === null) { on = false; return; } d += (on ? 'L' : 'M') + (c.x + i / (NS_ - 1) * c.w).toFixed(1) + ' ' + c.y(b).toFixed(1); on = true; });
+        l.el.setAttribute('d', d || 'M0 0');
+        if (l.tag) { var up = v >= c.lines[l === c.lines[0] ? 1 : 0][1](); l.tag.setAttribute('y', (c.y(v) + (up ? -8 : 18)).toFixed(1)); }
+      });
+    });
+    $('noPx').style.display = S.px ? 'none' : '';
+  }
+
+  // ---- card ----
+  var pc = function (v) { return v + ' %'; }, bg = function (v) { return v + ' barg'; }, SL = { d1: pc, d2: pc, ps: bg, n2: bg, blk: pc };
+  function sync() {
+    Object.keys(SL).forEach(function (k) { $('s_' + k).value = S[k]; $('t_' + k).textContent = SL[k](S[k]); });
+    $('bPx').textContent = S.px ? 'fitted' : 'not fitted'; $('bPx').classList.toggle('on', !!S.px);
+    $('mN').classList.toggle('on', !S.d1 && !S.d2 && !S.blk && S.n2 === BASE.n2); $('m1').classList.toggle('on', S.d1 > 0 && !S.d2); $('m2').classList.toggle('on', S.d2 > 0 && !S.d1);
+  }
+  Object.keys(SL).forEach(function (k) { $('s_' + k).oninput = function () { S[k] = +this.value; sync(); }; });
+  $('bPx').onclick = function () { S.px = S.px ? 0 : 1; sync(); };
+  [['mN', {}], ['m1', { d1: 66 }], ['m2', { d2: 40 }]].forEach(function (b) { $(b[0]).onclick = function () { Object.assign(S, BASE, { px: S.px }, b[1]); sync(); setHighlights([]); }; });
+
+  // ---- (i) buttons and highlights ----
+  var activeInfo = null;
+  Object.keys(COMPONENTS).forEach(function (k) {
+    var c = COMPONENTS[k], b = document.createElement('button');
+    b.className = 'info'; b.textContent = 'i'; b.title = c.title;
+    b.style.left = c.x + 'px'; b.style.top = c.y + 'px';
+    b.onclick = function () { showInfo(activeInfo === k ? null : k); };
+    stage.appendChild(b); c.btn = b;
+  });
+  var HL = { f1: [196, 252, 98, 142], f2: [352, 226, 88, 168], f3: [530, 226, 76, 150], f4: [778, 240, 58, 216], f5: [902, 252, 64, 134], s1: [276, 494, 190, 140], s2: [530, 494, 190, 140], plab: [140, 574, 70, 84], ilab: [500, 466, 82, 50], sep: [900, 622, 86, 68],
+    chips: [178, 126, 822, 68], g23: [461, 142, 42, 36], pxh: [616, 210, 144, 52], tF: [36, 778, 358, 280], tP: [396, 778, 358, 280], tX: [756, 778, 358, 280], card: [1142, 122, 406, 0], panel: [1142, 552, 406, 0] };
+  function setHighlights(list) {
+    var g = $('highlights'); g.innerHTML = ''; HL.card[3] = $('card').offsetHeight + 16; HL.panel[3] = $('panel').offsetHeight + 16;
+    (list || []).forEach(function (k) { var r = HL[k]; el('rect', { x: r[0], y: r[1], width: r[2], height: r[3], rx: 10, fill: 'none', stroke: '#0a86c8', 'stroke-width': 5, 'class': 'hl' }, g); });
+  }
+
+  // ---- chapters / steps ----
+  var ch = 0, st = 0, menu = $('menu');
+  CHAPTERS.forEach(function (c, i) {
+    var b = document.createElement('button'); b.textContent = c.name;
+    b.onclick = function () { go(i, 0); }; menu.appendChild(b);
+  });
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function paras(t) { return t.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join(''); }
+  function renderCaption() {
+    var cap = $('caption');
+    if (activeInfo) {
+      var c = COMPONENTS[activeInfo];
+      cap.innerHTML = '<button class="close" aria-label="Close">×</button><h3>' + esc(c.title) + '</h3>' + paras(c.text);
+      cap.querySelector('.close').onclick = function () { showInfo(null); };
+    } else {
+      var s = CHAPTERS[ch].steps[st], n = CHAPTERS[ch].steps.length;
+      cap.innerHTML = (n > 1 ? '<div class="stepno">' + esc(CHAPTERS[ch].name) + ' · ' + (st + 1) + ' / ' + n + '</div>' : '') +
+        '<h3>' + esc(s.title) + '</h3>' + paras(s.text);
+    }
+  }
+  function showInfo(k) {
+    activeInfo = k;
+    Object.keys(COMPONENTS).forEach(function (key) { COMPONENTS[key].btn.classList.toggle('on', key === k); });
+    renderCaption(); setHighlights(k ? [k] : CHAPTERS[ch].steps[st].hl);
+  }
+  function go(c, s) {
+    ch = c; st = s;
+    var steps = CHAPTERS[ch].steps;
+    for (var i = 0; i <= st; i++) if (steps[i].run) Object.assign(S, steps[i].run);
+    if (steps[st].set) Object.assign(S, steps[st].set);
+    sync();
+    activeInfo = null;
+    Object.keys(COMPONENTS).forEach(function (k) { COMPONENTS[k].btn.classList.remove('on'); });
+    Array.prototype.forEach.call(menu.children, function (b, i) { b.classList.toggle('on', i === ch); });
+    renderCaption(); setHighlights(steps[st].hl);
+    var last = ch === CHAPTERS.length - 1 && st === steps.length - 1;
+    $('prev').disabled = ch === 0 && st === 0;
+    $('next').disabled = last;
+    $('navLbl').textContent = last ? '' : (st < steps.length - 1 ? 'Next' : 'Next: ' + CHAPTERS[ch + 1].name);
+  }
+  function step(dir) {
+    var n = CHAPTERS[ch].steps.length;
+    if (dir > 0) { if (st < n - 1) go(ch, st + 1); else if (ch < CHAPTERS.length - 1) go(ch + 1, 0); }
+    else { if (st > 0) go(ch, st - 1); else if (ch > 0) go(ch - 1, CHAPTERS[ch - 1].steps.length - 1); }
+  }
+  $('next').onclick = function () { step(1); };
+  $('prev').onclick = function () { step(-1); };
+  addEventListener('keydown', function (e) {
+    if (e.target.type === 'range') return;           // arrows move the slider there
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') step(1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') step(-1);
+  });
+
+  // ---- render ----
+  function set(id, t, bad) { $(id).textContent = t; $(id).classList.toggle('alarm', !!bad); }
+  function sign(id, a, b, normal) { var s = Math.abs(a - b) < .004 ? '=' : a > b ? '>' : '<'; $(id).textContent = s; $(id).setAttribute('fill', s === normal ? '#1c2630' : '#d0321d'); }
+  function verdict(f, p2, px) {
+    if (f > ALARM.high && p2 > 1) return ['Flow and pressure are both high', 'Points to the primary seal. Verify the instruments, then prepare for shutdown.' + (f > ALARM.trip ? ' The trip limit is passed.' : '')];
+    if (p2 > ALARM.p2) return ['Pressure is high, flow is not', 'Points to a blocked vent line or orifice, not to the seal faces.'];
+    if (px > ALARM.px) return ['Secondary leakage is high', f < ALARM.low ? 'Points to the secondary seal. The low primary vent flow confirms it.' : 'Points to the secondary seal, before the primary vent shows anything clear.'];
+    if (f < ALARM.low) return ['Primary vent flow is low', 'Nitrogen goes missing. Points to the secondary seal, or to too little nitrogen supply.'];
+    if (f > 130) return ['Flow is above normal, no alarm yet', 'Check the nitrogen setting and follow the trend. It can also be early wear of the primary seal.'];
+    if (f < 80) return ['Flow is below normal, no alarm yet', 'Check the nitrogen supply and follow the trend.'];
+    return ['All readings normal', 'Keep logging the vent flows. A slow change is the first sign of wear.'];
+  }
+  function zig(x0, x1, y, h, n) { var d = 'M' + x0 + ' ' + y; for (var i = 1; i < n; i++) d += ' L' + (x0 + (x1 - x0) * i / n).toFixed(1) + ' ' + (y + (i % 2 ? -h : h)); return d + ' L' + x1 + ' ' + y; }
+  function render(dt) {
+    R = solve(X); var f = R.f2 / N.f2 * 100, p2 = R.p2 - 1, px = S.px ? R.px - 1 : 0;
+    spin = (spin + dt * 160) % 30; $('shaftSpin').setAttribute('transform', 'translate(0 ' + (-spin).toFixed(1) + ')');
+    [[1, 0, X.d1], [2, 273, X.d2]].forEach(function (a) {
+      var o = 6 * a[2] / 100; $('stat' + a[0]).setAttribute('transform', 'translate(' + o.toFixed(1) + ' 0)');
+      $('spr' + a[0]).setAttribute('d', zig(411 + a[1] + o, 464 + a[1], 372, 18, 10)); $('crk' + a[0]).setAttribute('opacity', Math.min(1, a[2] / 35).toFixed(2));
+    });
+    var c3 = mixN([[SEAL, R.foul], [NIT, 1 - R.foul]]);
+    $('c2').setAttribute('fill', rgb(light(mixN([[SEAL, R.leak1], [NIT, Math.max(0, R.lab)]])))); $('c3').setAttribute('fill', rgb(light(c3)));
+    $('c4').setAttribute('fill', rgb(light(mixN([[c3, R.leak2], [SEP, MODEL.sepIn]])))); $('cx').setAttribute('fill', rgb(light(c3)));
+    $('gPx').style.display = $('pxg').style.display = S.px ? '' : 'none';
+    // readouts
+    set('rP1', (R.p1 - 1).toFixed(0) + ' barg'); set('rF1', '100 %');
+    set('rP2', p2.toFixed(1) + ' barg', p2 > ALARM.p2); set('rF2', Math.round(f) + ' %', f > ALARM.high || f < ALARM.low);
+    set('rP3', (R.p3 - 1).toFixed(1) + ' barg', R.p3 < R.p2); set('rF3', Math.round(R.f3 / N.f3 * 100) + ' %');
+    set('rP4', (R.p4 - 1).toFixed(2) + ' barg'); set('rF4', Math.round(R.f4 / N.f4 * 100) + ' %', false); set('rP5', (R.p5 - 1).toFixed(1) + ' barg'); set('rF5', '100 %');
+    set('rPx', px.toFixed(2) + ' barg', px > ALARM.px);
+    sign('g12', R.p1, R.p2, '>'); sign('g23', R.p2, R.p3, '<'); sign('g34', R.p3, R.p4, '>'); sign('g45', R.p4, R.p5, '<');
+    // alarms
+    $('aH').className = 'tile' + (f > ALARM.high ? ' warn' : ''); $('aHH').className = 'tile' + (f > ALARM.trip ? ' trip' : ''); $('aL').className = 'tile' + (f < ALARM.low ? ' warn' : '');
+    $('aP').className = 'tile' + (p2 > ALARM.p2 ? ' warn' : ''); $('aX').className = 'tile' + (px > ALARM.px ? ' warn' : ''); $('aX').textContent = S.px ? 'Secondary leakage pressure PX HIGH' : 'Secondary leakage: not measured';
+    var v = verdict(f, p2, px), h = '<b>' + v[0] + '</b>' + v[1]; if (render.h !== h) { $('read').innerHTML = h; render.h = h; }
+    drawStreams(dt); drawTrends(dt);
+  }
+
+  // ---- loop ----
+  var last = performance.now();
+  function frame(t) {
+    var dt = Math.max(0, Math.min(0.05, (t - last) / 1000)); last = t;
+    if (!paused) { dt *= speed; model(dt); render(dt); }
+    requestAnimationFrame(frame);
+  }
+  // optional deep link: ?ch=2&st=1  (chapter / step, 0-based); warm=5 skips ahead 5 s
+  var q = new URLSearchParams(location.search);
+  var qc = Math.min(CHAPTERS.length - 1, Math.max(0, +q.get('ch') || 0));
+  go(qc, Math.min(CHAPTERS[qc].steps.length - 1, Math.max(0, +q.get('st') || 0)));
+  for (var w = +q.get('warm') || 0; w > 0; w -= 0.05) { model(0.05); render(0.05); }
+  render(0);
+  requestAnimationFrame(frame);
+
+  // ---- player bridge API (see assets/anim-bridge.js) ----
+  window.AnimAPI = {
+    width: W, height: H,
+    pause: function () { paused = true; },
+    play: function () { paused = false; last = performance.now(); },
+    setSpeed: function (s) { speed = s; },
+    goTo: function (c, s) { go(c, s || 0); }
+  };
+})();
+</script>
+</body>
+</html>

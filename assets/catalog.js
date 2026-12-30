@@ -324,6 +324,49 @@ window.CATALOG = /*CATALOG-START*/
     ]
   },
   {
+    "id": "dgs-seal-gas-control",
+    "title": "Seal Gas Control",
+    "subtitle": "Flow control vs differential pressure control",
+    "category": "dgs",
+    "summary": "Two ways to control the primary seal gas supply. Change pipe losses, labyrinth wear and supply pressure, and compare how each method protects both seals.",
+    "description": [
+      "A dry gas seal needs a steady stream of clean seal gas through the process labyrinth, so that unfiltered process gas stays away from the seal. A control valve sets that stream, steered either by a pressure difference or by the measured flow.",
+      "The comparison panel shows both methods under the same conditions. Follow the chapters or move the sliders yourself.",
+      "This animation is built in SVG and JavaScript. It uses a simplified pressure loss model with illustrative values, not design data."
+    ],
+    "keyPoints": [
+      "The usual design minimum is about 5 m/s through the process labyrinth.",
+      "Pressure control holds a pressure difference. Most of it is lost in the piping, so the flow is only a result.",
+      "Flow control acts on the lower of the two seal flows, so both seals get their minimum.",
+      "A worn labyrinth lowers the velocity with either method.",
+      "Without enough supply pressure neither method works: another source or a booster is needed."
+    ],
+    "chapters": [
+      "Overview",
+      "The Goal",
+      "Pressure Control",
+      "Flow Control",
+      "Compare",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through and the menu on the right to switch chapters. Switch the control method at the top, and use the sliders to change the conditions.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "dry gas seal",
+      "DGS",
+      "seal gas",
+      "flow control",
+      "differential pressure",
+      "control valve",
+      "labyrinth",
+      "low select",
+      "API 692",
+      "control panel"
+    ],
+    "added": "2026-12-30"
+  },
+  {
     "id": "ampliflow-tboost",
     "title": "Ampliflow™ T-Boost",
     "subtitle": "Seal gas supply during recycle and standstill",

@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seal gas control: flow vs differential pressure</title>
+<!-- Hand-built SVG + JavaScript. Wording and example values: CONTENT block of the <script>. -->
+<style>
+  :root {
+    --info-bg: #d3ebf8; --info-title: #0a86c8; --text: #1c2630; --muted: #8f9aa4;
+    --metal: #9aa1a8; --metal-dark: #6b737b; --metal-light: #d6dade; --accent: #0a86c8;
+  }
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  body { font-family: "Fira Sans", "Segoe UI", system-ui, -apple-system, Ubuntu, sans-serif; color: var(--text); }
+  #stage {
+    position: absolute; left: 50%; top: 50%; width: 1980px; height: 1080px;
+    transform-origin: 0 0; user-select: none;
+  }
+  #art { position: absolute; inset: 0; width: 1980px; height: 1080px; }
+  .title { position: absolute; left: 40px; top: 26px; font-size: 40px; font-weight: 600; font-style: italic; color: var(--info-title); }
+  .title small { display: block; font-size: 20px; font-weight: 500; color: var(--text); font-style: italic; margin-top: -2px; }
+
+  /* seal chamber readout */
+  .card {
+    box-sizing: border-box; position: absolute; left: 1150px; top: 130px; width: 390px; padding: 12px 14px 12px;
+    background: #f4f7f9; border: 1px solid #dfe5ea; border-radius: 10px; font-size: 14px;
+  }
+  .card .lbl { color: #5b6875; font-size: 13px; }
+  .card .big { font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .bar { position: relative; height: 10px; border-radius: 5px; margin: 10px 0 4px;
+    background: linear-gradient(90deg, #2f7fd8 15%, #d6e2ec 30%, #f1a03c 50%, #e2412b 80%); }
+  .bar .tsat { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #1c2630; }
+  .bar .dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+    background: #fff; border: 3px solid #1c2630; transition: left .1s linear; }
+  .scale { margin-top: 8px; display: flex; justify-content: space-between; font-size: 11px; color: #5b6875; }
+  .margin { margin-top: 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .margin.bad { color: #d0321d; }
+  .note { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* chapter menu */
+  .menu { position: absolute; left: 1580px; top: 130px; border-left: 3px solid #c9cfd4; padding-left: 16px; }
+  .menu button {
+    display: block; background: none; border: 0; padding: 7px 0; font: inherit; font-size: 21px; font-weight: 600;
+    color: var(--muted); cursor: pointer; text-align: left;
+  }
+  .menu button:hover { color: #4f5a64; }
+  .menu button.on { color: var(--text); }
+
+  /* caption / info box */
+  .caption {
+    box-sizing: border-box; position: absolute; left: 1560px; top: 420px; width: 380px; min-height: 280px; padding: 16px 18px 18px;
+    background: var(--info-bg); border-radius: 12px; font-size: 16px; line-height: 1.45;
+  }
+  .caption h3 { margin: 0 0 8px; color: var(--info-title); font-size: 19px; }
+  .caption p { margin: 0 0 8px; }
+  .caption .close { position: absolute; right: 10px; top: 8px; border: 0; background: none; font-size: 22px; cursor: pointer; color: #4f5a64; }
+  .caption .stepno { font-size: 12px; color: #4f6f86; margin-bottom: 2px; }
+  .nav { position: absolute; left: 1560px; top: 980px; width: 380px; display: flex; justify-content: space-between; align-items: center; }
+  .nav button {
+    width: 60px; height: 60px; border-radius: 50%; border: 4px solid #1c2630; background: #fff; cursor: pointer;
+    display: grid; place-items: center; box-shadow: 0 2px 0 #9aa1a8;
+  }
+  .nav button:disabled { opacity: .25; cursor: default; }
+  .tri { width: 0; height: 0; border-top: 12px solid transparent; border-bottom: 12px solid transparent; }
+  .tri.r { border-left: 19px solid #1c2630; margin-left: 5px; }
+  .tri.l { border-right: 19px solid #1c2630; margin-right: 5px; }
+  .nav .lbl { font-size: 15px; color: var(--muted); font-weight: 600; }
+
+  /* (i) buttons */
+  .info {
+    position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+    border: 2.5px solid var(--accent); background: #fff; color: var(--accent); font: italic 700 18px Georgia, serif;
+    cursor: pointer; display: grid; place-items: center; padding: 0; transition: transform .12s;
+  }
+  .info:hover { transform: scale(1.15); }
+  .info.on { background: var(--accent); color: #fff; }
+
+  .tag { position: absolute; font-size: 14px; color: #5b6875; font-weight: 600; pointer-events: none; }
+  .ro { fill: #5cff7a; font: 600 20px ui-monospace, "DejaVu Sans Mono", monospace; font-variant-numeric: tabular-nums; pointer-events: none; }
+  .ro.alarm { fill: #ff6b57; }
+  .gas-label { font-size: 14px; font-weight: 700; fill: #5b6875; }
+
+  @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: .85; } }
+  .hl { animation: pulse 1.4s ease-in-out infinite; pointer-events: none; }
+  .card .row { display: flex; justify-content: space-between; align-items: baseline; margin: 3px 0; }
+  .card .row b { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .card input[type=range] { width: 100%; margin: 4px 0 2px; accent-color: var(--accent); }
+  .slab { display: flex; justify-content: space-between; font-size: 13px; color: #5b6875; margin-top: 9px; }
+  .slab b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .mode { position: absolute; left: 690px; top: 36px; display: flex; border: 2px solid var(--accent); border-radius: 22px; overflow: hidden; }
+  .mode button { border: 0; background: #fff; color: var(--accent); font: inherit; font-size: 17px; font-weight: 600; padding: 9px 20px; cursor: pointer; }
+  .mode button.on { background: var(--accent); color: #fff; }
+  .sig { fill: none; stroke: #0a86c8; stroke-width: 2.5; stroke-dasharray: 9 6; }
+  .imp { fill: none; stroke: #5b6875; stroke-width: 3; }
+  .bub { fill: #fff; stroke: #1c2630; stroke-width: 2.5; }
+  .bt { font-size: 15px; font-weight: 700; text-anchor: middle; fill: #1c2630; }
+  .sm { font-size: 14px; font-weight: 600; fill: #5b6875; }
+</style>
+<script src="../assets/anim-bridge.js"></script>
+</head>
+<body>
+<div id="stage">
+<svg id="art" viewBox="0 0 1980 1080" xmlns="http://www.w3.org/2000/svg" aria-label="Seal gas control schematic">
+  <defs>
+    <pattern id="pSpin" width="14" height="30" patternUnits="userSpaceOnUse"><path d="M0 30 L14 0" stroke="#fff" stroke-opacity=".35" stroke-width="3"/></pattern>
+    <clipPath id="cShaft"><rect x="70" y="815" width="1040" height="70"/></clipPath>
+    <clipPath id="cZoom"><rect x="1150" y="722" width="390" height="300" rx="10"/></clipPath>
+  </defs>
+  <!-- compressor, mirrored about the shaft -->
+  <g id="half">
+    <rect x="130" y="640" width="920" height="175" fill="#8b949c" stroke="#4f5a64" stroke-width="1.5"/>
+    <rect class="proc" x="390" y="700" width="400" height="115" fill="#e8837a"/>
+    <g fill="#c3cad0" stroke="#4f5a64" stroke-width="1.5">
+      <path d="M430 815 V712 h16 q2 60 44 78 v25 z"/><path d="M550 815 V722 h16 q2 55 44 70 v23 z"/><path d="M670 815 V732 h16 q2 50 44 62 v21 z"/>
+    </g>
+    <path d="M200 700 H270 V802 H390 V815 H200 Z" fill="#ffd75e" stroke="#4f5a64" stroke-width="1.2"/>
+    <path d="M980 700 H910 V802 H790 V815 H980 Z" fill="#ffd75e" stroke="#4f5a64" stroke-width="1.2"/>
+    <rect x="270" y="774" width="120" height="22" fill="#d4a72c" stroke="#5a4a18" stroke-width="1"/><path d="M271 796 h11 l-5.5 13 z" fill="#c79a22" stroke="#5a4a18" stroke-width="1"/><path d="M286 796 h11 l-5.5 13 z" fill="#c79a22" stroke="#5a4a18" stroke-width="1"/><path d="M301 796 h11 l-5.5 13 z" fill="#c79a22" stroke="#5a4a18" stroke-width="1"/><path d="M316 796 h11 l-5.5 13 z" fill="#c79a22" stroke="#5a4a18" stroke-width="1"/><path d="M331 796 h11 l-5.5 13 z" fill="#c79a22" stroke="#5a4a18" stroke-width="1"/><path d="M346 796 h11 l-5.5 13 z" fill="#c79a22" stroke="#5a4a18" stroke-width="1"/><path d="M361 796 h11 l-5.5 13 z" fill="#c79a22" stroke="#5a4a18" stroke-width="1"/><path d="M376 796 h11 l-5.5 13 z" fill="#c79a22" stroke="#5a4a18" stroke-width="1"/>
+    <rect x="790" y="774" width="120" height="22" fill="#d4a72c" stroke="#5a4a18" stroke-width="1"/><path d="M791 796 h11 l-5.5 13 z" fill="#c79a22" stroke="#5a4a18" stroke-width="1"/><path d="M806 796 h11 l-5.5 13 z" fill="#c79a22" stroke="#5a4a18" stroke-width="1"/><path d="M821 796 h11 l-5.5 13 z" fill="#c79a22" stroke="#5a4a18" stroke-width="1"/><path d="M836 796 h11 l-5.5 13 z" fill="#c79a22" stroke="#5a4a18" stroke-width="1"/><path d="M851 796 h11 l-5.5 13 z" fill="#c79a22" stroke="#5a4a18" stroke-width="1"/><path d="M866 796 h11 l-5.5 13 z" fill="#c79a22" stroke="#5a4a18" stroke-width="1"/><path d="M881 796 h11 l-5.5 13 z" fill="#c79a22" stroke="#5a4a18" stroke-width="1"/><path d="M896 796 h11 l-5.5 13 z" fill="#c79a22" stroke="#5a4a18" stroke-width="1"/>
+    <rect x="172" y="728" width="28" height="87" fill="#f0a02c" stroke="#4f5a64"/><rect x="146" y="728" width="26" height="76" fill="#3f8fd6" stroke="#4f5a64"/>
+    <rect x="980" y="728" width="28" height="87" fill="#f0a02c" stroke="#4f5a64"/><rect x="1008" y="728" width="26" height="76" fill="#3f8fd6" stroke="#4f5a64"/>
+  </g>
+  <use href="#half" transform="matrix(1 0 0 -1 0 1700)"/>
+  <g fill="#ffd75e"><rect x="225" y="640" width="20" height="62"/><rect x="935" y="640" width="20" height="62"/></g>
+  <rect x="70" y="815" width="1040" height="70" rx="4" fill="#b3b3b3" stroke="#4f5a64" stroke-width="1.5"/>
+  <g clip-path="url(#cShaft)"><rect id="shaftSpin" x="70" y="780" width="1040" height="140" fill="url(#pSpin)"/></g>
+  <!-- piping -->
+  <g fill="none" stroke="#ffcc37" stroke-width="16" stroke-linejoin="round">
+    <path id="pMain" d="M60 270 H 572 Q 590 270 590 288 V 400"/>
+    <path id="pNDE" d="M598 400 H 253 Q 235 400 235 418 V 648"/>
+    <path id="pDE" d="M582 400 H 927 Q 945 400 945 418 V 648"/>
+  </g>
+  <g fill="#c3cad0" stroke="#4f5a64" stroke-width="2">
+    <rect x="164" y="232" width="34" height="76" rx="14"/><rect x="206" y="232" width="34" height="76" rx="14"/>
+  </g>
+  <g id="valve">
+    <path d="M336 250 L384 290 V250 L336 290 Z" fill="#c3cad0" stroke="#1c2630" stroke-width="2.5"/>
+    <path d="M360 270 V232" stroke="#1c2630" stroke-width="4"/><path d="M340 232 a20 16 0 0 1 40 0 z" fill="#52b9c9" stroke="#1c2630" stroke-width="2"/>
+    <rect x="318" y="306" width="84" height="26" rx="4" fill="#1c2630"/><text id="roValve" class="ro" x="360" y="325" text-anchor="middle" style="font-size:16px">-</text>
+  </g>
+  <rect x="431" y="380" width="7" height="40" rx="2" fill="#9aa1a8" stroke="#5f676e"/><rect x="442" y="380" width="7" height="40" rx="2" fill="#9aa1a8" stroke="#5f676e"/><rect x="438" y="376" width="4" height="48" fill="#4f5a64"/><rect x="851" y="380" width="7" height="40" rx="2" fill="#9aa1a8" stroke="#5f676e"/><rect x="862" y="380" width="7" height="40" rx="2" fill="#9aa1a8" stroke="#5f676e"/><rect x="858" y="376" width="4" height="48" fill="#4f5a64"/>
+  <!-- differential pressure control -->
+  <g id="gDP">
+    <path id="iPlus" class="imp" d="M540 262 V165 H392"/><path id="iRef" class="imp" d="M775 712 V118 H360 V133"/>
+    <circle cx="775" cy="712" r="5" fill="#5b6875"/>
+    <path class="sig" d="M360 197 V216"/>
+    <circle class="bub" cx="360" cy="165" r="32"/><text class="bt" x="360" y="170">PDIC</text>
+    <text class="sm" x="402" y="156">+</text><text class="sm" x="370" y="130">−</text>
+    <text class="sm" x="788" y="150">reference pressure from the</text><text class="sm" x="788" y="168">process side of the labyrinth</text>
+    <rect x="556" y="184" width="118" height="34" rx="4" fill="#1c2630"/><text id="roDP" class="ro" x="615" y="208" text-anchor="middle">-</text>
+  </g>
+  <!-- flow control -->
+  <g id="gFL">
+    <path class="sig" d="M440 334 V214 H700 V190"/><path class="sig" d="M860 334 V165 H726"/>
+    <path class="sig" d="M674 165 H392"/><path class="sig" d="M360 197 V216"/>
+    <path d="M674 141 h52 v48 h-52 z" fill="#e1f3fc" stroke="#0a86c8" stroke-width="2.5"/><text class="bt" x="700" y="172" style="font-size:22px">&lt;</text>
+    <text class="sm" x="700" y="130" text-anchor="middle">low select</text>
+    <circle class="bub" cx="360" cy="165" r="32"/><text class="bt" x="360" y="170">FIC</text>
+  </g>
+  <!-- flow transmitters, fitted with either method -->
+  <circle class="bub" cx="440" cy="354" r="21"/><text class="bt" x="440" y="359" style="font-size:13px">FIT</text>
+  <circle class="bub" cx="860" cy="354" r="21"/><text class="bt" x="860" y="359" style="font-size:13px">FIT</text>
+  <rect x="392" y="432" width="96" height="30" rx="4" fill="#1c2630"/><text id="roN" class="ro" x="440" y="453" text-anchor="middle" style="font-size:17px">-</text>
+  <rect x="812" y="432" width="96" height="30" rx="4" fill="#1c2630"/><text id="roD" class="ro" x="860" y="453" text-anchor="middle" style="font-size:17px">-</text>
+  <!-- labyrinth close-up -->
+  <g id="zoom">
+    <path d="M390 818 L1150 1022 M390 796 L1150 722" stroke="#9aa1a8" stroke-width="1.5" stroke-dasharray="5 5" fill="none"/>
+    <g clip-path="url(#cZoom)">
+      <rect x="1150" y="722" width="390" height="300" fill="#8b949c"/>
+      <rect x="1150" y="770" width="95" height="200" fill="#ffd75e"/><rect x="1435" y="770" width="105" height="200" fill="#e8837a"/>
+      <rect id="zGap" x="1240" y="930" width="200" height="40" fill="#ffd75e"/>
+      <g id="zTeeth"></g><g id="zDots"></g>
+      <rect x="1150" y="970" width="390" height="52" fill="#b3b3b3" stroke="#4f5a64"/>
+    </g>
+    <rect x="1150" y="722" width="390" height="300" rx="10" fill="none" stroke="#c9cfd4" stroke-width="2"/>
+    <text x="1150" y="710" font-size="15" font-weight="700" fill="#5b6875">PROCESS LABYRINTH, NDE (close-up)</text>
+    <text x="1160" y="755" font-size="13" font-weight="600" fill="#fff">seal gas</text><text x="1530" y="755" font-size="13" font-weight="600" fill="#fff" text-anchor="end">process gas</text>
+    <text id="zVel" x="1345" y="1003" font-size="17" font-weight="700" text-anchor="middle" fill="#1c2630">-</text>
+    <text id="zMsg" x="1345" y="1046" font-size="15" font-weight="700" text-anchor="middle">-</text>
+  </g>
+  <g id="anim"><g id="chevrons"></g><g id="highlights"></g></g>
+</svg>
+
+<div class="title">Seal Gas Control<small>Flow vs differential pressure</small></div>
+<div class="mode"><button id="mDP">Pressure control</button><button id="mFL">Flow control</button></div>
+
+<div class="card" id="card">
+  <div class="lbl">Gas velocity through the process labyrinth</div>
+  <svg width="362" height="176" viewBox="0 14 370 172"><g id="bars"></g></svg>
+  <div class="slab"><label for="s_pipe">Extra pipe loss to the NDE seal</label><b id="t_pipe">-</b></div>
+  <input type="range" id="s_pipe" min="0" max="300" step="10">
+  <div class="slab"><label for="s_wear">Labyrinth clearance (100 % = new)</label><b id="t_wear">-</b></div>
+  <input type="range" id="s_wear" min="100" max="250" step="10">
+  <div class="slab"><label for="s_set">Pressure setpoint (pressure control only)</label><b id="t_set">-</b></div>
+  <input type="range" id="s_set" min="10" max="150" step="5">
+  <div class="slab"><label for="s_head">Supply above sealing pressure</label><b id="t_head">-</b></div>
+  <input type="range" id="s_head" min="0" max="300" step="5">
+  <div class="note">Illustrative model: 100 % flow gives 7.5 m/s at new clearance.</div>
+</div>
+
+<div class="menu" id="menu"></div>
+<div class="caption" id="caption"></div>
+<div class="nav">
+  <button id="prev" aria-label="Back"><i class="tri l"></i></button>
+  <span class="lbl" id="navLbl"></span>
+  <button id="next" aria-label="Next"><i class="tri r"></i></button>
+</div>
+
+<div class="tag" style="left:44px;top:232px">SEAL GAS</div>
+<div class="tag" style="left:250px;top:560px">NDE SEAL SUPPLY</div>
+<div class="tag" style="left:805px;top:560px">DE SEAL SUPPLY</div>
+<div class="tag" style="left:530px;top:655px;color:#fff">COMPRESSOR</div>
+</div>
+
+<script>
+/* =========================================================================
+   CONTENT - edit wording and example values here
+   Source: Compressor Seal & Systems Training, module "Control Methods"
+   ========================================================================= */
+var MODEL = {
+  vMin: 5,          // minimum gas velocity through the labyrinth, m/s
+  vDesign: 7.5,     // velocity at 100 % flow and new clearance, m/s
+  dpLab: 5,         // pressure drop over the labyrinth at 100 % flow, kPa
+  dpLine: 45,       // losses in piping, orifice and porting at 100 % flow, kPa
+  setDP: 50,        // default differential pressure setpoint, kPa
+  setFlow: 100      // flow setpoint per seal, %
+};
+
+var COMPONENTS = {
+  filter: { x: 202, y: 206, title: "Seal gas filters",
+    text: ["Dual filters keep the seal gas clean, so one can be changed while the other is in service."] },
+  valve: { x: 300, y: 240, title: "Control valve",
+    text: ["One valve feeds both seals. The two methods use the same valve; the difference is the measurement that moves it."] },
+  orifice: { x: 910, y: 368, title: "Flow measurement",
+    text: ["An orifice and transmitter in each supply line show the flow to each seal. With differential pressure control they are for monitoring only; with flow control they drive the valve."] },
+  lab: { x: 330, y: 752, title: "Process side labyrinth",
+    text: ["Most of the seal gas flows through this labyrinth into the compressor. That steady flow keeps unfiltered process gas away from the dry gas seal."] },
+  dgs: { x: 100, y: 752, title: "Dry gas seal",
+    text: ["Only a small part of the seal gas passes the seal faces and leaves through the vents. The model leaves this leakage out."] }
+};
+
+var BASE = { pipe: 0, wear: 100, set: 50, head: 300 };
+/* Each step:  title, text[], hl: components/lines to highlight, set: conditions applied */
+var CHAPTERS = [
+  { name: "Overview", steps: [
+    { title: "Flow or pressure control?",
+      text: ["A dry gas seal needs a steady stream of clean seal gas. One control valve sets that stream, and there are two ways to steer it.",
+             "Switch between them at the top, or follow the chapters. The panel shows how both methods respond to the same conditions."],
+      set: Object.assign({ mode: 'dp' }, BASE) }
+  ]},
+  { name: "The Goal", steps: [
+    { title: "Keep process gas out", hl: ["lab"],
+      text: ["Clean gas enters between the dry gas seal and the process labyrinth. Most of it flows through the labyrinth into the compressor and holds the dirty process gas back."],
+      set: Object.assign({ mode: 'dp' }, BASE) },
+    { title: "Velocity does the work", hl: ["zoom"],
+      text: ["The usual design minimum is about 5 m/s (15 ft/s) through the labyrinth.",
+             "Below it, process gas with particles and liquid can move against the stream and reach the seal. Here the supply is too low."],
+      set: Object.assign({ mode: 'dp' }, BASE, { set: 15 }) }
+  ]},
+  { name: "Pressure Control", steps: [
+    { title: "Hold a pressure difference", hl: ["gDP"],
+      text: ["The controller compares the supply pressure after the valve with a reference pressure inside the compressor, and moves the valve to hold the difference.",
+             "The flow is a result. It is not controlled."],
+      set: Object.assign({ mode: 'dp' }, BASE) },
+    { title: "What is in that difference?", hl: ["pNDE", "pDE", "lab"],
+      text: ["Pipe friction, bends, the flow orifice, the compressor porting and only then the labyrinth, typically less than 5 kPa.",
+             "Most of the setpoint is therefore pipework, which is hard to calculate up front. The setpoint is often tuned in the field."] },
+    { title: "Where to take the reference", hl: ["ref"],
+      text: ["API 692: take it inboard of the process labyrinth, at the compressor end with the higher sealing pressure.",
+             "Not from the balance line: gas flows there, so the reading does not match the pressure at the seal."] }
+  ]},
+  { name: "Flow Control", steps: [
+    { title: "Hold a flow", hl: ["gFL"],
+      text: ["The flow to each seal is measured, and the valve moves to hold it. The setpoint follows directly from the labyrinth clearance and the velocity you want.",
+             "Pressure losses in the piping no longer matter: the valve makes up for them."],
+      set: Object.assign({ mode: 'flow' }, BASE) },
+    { title: "Low select protects both seals", hl: ["gFL"],
+      text: ["One valve serves two seals. The controller acts on the lower of the two flows, so the seal that receives least still gets its minimum.",
+             "The other seal may get more than it needs."],
+      set: Object.assign({ mode: 'flow' }, BASE, { pipe: 100 }) }
+  ]},
+  { name: "Compare", steps: [
+    { title: "More pipe loss on one side", hl: ["pNDE", "card"],
+      text: ["The line to the NDE seal is longer than expected. Pressure control still holds its setpoint, yet the NDE seal is starved.",
+             "Flow control opens the valve until the NDE seal has its flow. The price is extra gas to the DE seal."],
+      set: Object.assign({ mode: 'dp' }, BASE, { pipe: 200 }) },
+    { title: "Worn labyrinth", hl: ["zoom", "card"],
+      text: ["With twice the clearance the same flow moves at about half the velocity. Neither method measures velocity, so both fall short here.",
+             "Choose the setpoint for the worn clearance, not the new one."],
+      set: Object.assign({ mode: 'flow' }, BASE, { wear: 200 }) },
+    { title: "No pressure to work with", hl: ["valve", "card"],
+      text: ["During start-up, recycle or standstill the supply is hardly above sealing pressure. The valve is wide open and still cannot deliver.",
+             "No control method solves this. It needs another source or a booster: see Ampliflow T-Boost."],
+      set: Object.assign({ mode: 'flow' }, BASE, { head: 15 }) },
+    { title: "Try it yourself", hl: ["card"],
+      text: ["Move the sliders and compare. Can you rescue the starved NDE seal by raising the pressure setpoint?"],
+      set: Object.assign({ mode: 'dp' }, BASE, { pipe: 200 }) }
+  ]},
+  { name: "Summary", steps: [
+    { title: "Both methods work",
+      text: ["Flow control: simple to calculate, and each seal gets a known flow.",
+             "Pressure control: needs an estimate of all losses, and a check of the flow meters after commissioning and after changes to the piping.",
+             "Either way: watch the flow to each seal, and allow for labyrinth wear."],
+      set: Object.assign({ mode: 'flow' }, BASE) }
+  ]}
+];
+
+/* =========================================================================
+   ENGINE
+   ========================================================================= */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = $('stage'), W = 1980, H = 1080;
+  function fit() {
+    var s = Math.min(innerWidth / W, innerHeight / H);
+    stage.style.transform = 'scale(' + s + ') translate(-50%, -50%)';
+  }
+  addEventListener('resize', fit); fit();
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  // ---- model: header pressure above sealing pressure drives each line, loss = k * flow^2 ----
+  // x: header pressure reached with each method, w: smoothed clearance
+  var S = Object.assign({ mode: 'dp' }, BASE), X = { dp: 50, flow: 50, wear: 1, pipe: 0 };
+  var paused = false, speed = 1, spin = 0;
+  function approach(v, target, tau, dt) { return v + (target - v) * Math.min(1, dt / tau); }
+  function res(end) { return MODEL.dpLine * (end === 'N' ? 1 + X.pipe : 1) + MODEL.dpLab / (X.wear * X.wear); }
+  function result(m) {
+    var h = Math.max(0, X[m]), r = { h: h };
+    ['N', 'D'].forEach(function (e) {
+      r['q' + e] = Math.sqrt(h / res(e)); r['v' + e] = r['q' + e] / X.wear * MODEL.vDesign;
+    });
+    // valve: same flow needs more opening when less pressure is left over it
+    var left = Math.max(0.5, S.head - h);
+    r.open = Math.min(100, 45 * (r.qN + r.qD) / 2 * Math.sqrt(250 / left));
+    return r;
+  }
+  function model(dt) {
+    X.wear = approach(X.wear, S.wear / 100, 0.5, dt); X.pipe = approach(X.pipe, S.pipe / 100, 0.5, dt);
+    var f = MODEL.setFlow / 100, need = f * f * Math.max(res('N'), res('D')), max = S.head * 0.95;
+    X.dp = approach(X.dp, Math.min(S.set, max), 0.9, dt);
+    X.flow = approach(X.flow, Math.min(need, max), 0.9, dt);
+  }
+
+  // ---- flow chevrons, paths sampled once ----
+  var flows = [];
+  function addFlow(d, spacing, color, getSpeed, scale) {
+    var p = el('path', { d: d, fill: 'none' }, $('art')), len = p.getTotalLength(), pts = [];
+    for (var L = 0; L <= len + 2; L += 2) { var q = p.getPointAtLength(Math.min(L, len)); pts.push([q.x, q.y]); }
+    p.remove();
+    var g = el('g', {}, $('chevrons')), items = [];
+    for (var s = 0; s < len; s += spacing) items.push(el('path', { d: 'M-5 -6 L3 0 L-5 6', fill: 'none', stroke: color,
+      'stroke-width': 3.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g));
+    flows.push({ pts: pts, len: (pts.length - 1) * 2, items: items, spacing: spacing, off: 0, g: g, speed: getSpeed, scale: scale || 1 });
+  }
+  function drawFlows(dt) {
+    flows.forEach(function (f) {
+      var v = f.speed();
+      f.g.setAttribute('opacity', Math.min(1, v * 3).toFixed(2));
+      f.off = (f.off + v * 90 * dt) % f.spacing;
+      var n = f.pts.length - 1;
+      f.items.forEach(function (c, i) {
+        var k = Math.min(n - 1, Math.floor(((i * f.spacing + f.off) % f.len) / 2)), a = f.pts[k], b = f.pts[k + 1];
+        c.setAttribute('transform', 'translate(' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + ') rotate(' +
+          (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI).toFixed(0) + ') scale(' + f.scale + ')');
+      });
+    });
+  }
+  var now = function () { return R[S.mode]; }, R = { dp: result('dp'), flow: result('flow') };
+  var DARK = 'rgba(20,30,40,.6)', qN = function () { return now().qN * .9; }, qD = function () { return now().qD * .9; };
+  addFlow('M60 270 H 572 Q 590 270 590 288 V 392', 46, DARK, function () { return (now().qN + now().qD) * .5; });
+  addFlow('M576 400 H 253 Q 235 400 235 418 V 640', 46, DARK, qN);
+  addFlow('M604 400 H 927 Q 945 400 945 418 V 640', 46, DARK, qD);
+  [[235, 420], [945, 760]].forEach(function (p, i) {
+    [1, -1].forEach(function (s) {
+      var y = function (v) { return s > 0 ? v : 1700 - v; };
+      addFlow('M' + p[0] + ' ' + y(s > 0 ? 655 : 712) + ' V ' + y(790) + ' Q ' + p[0] + ' ' + y(809) + ' ' + (p[0] + (i ? -20 : 20)) + ' ' + y(809) + ' H ' + p[1], 26, DARK, i ? qD : qN, .7);
+    });
+  });
+
+  // ---- labyrinth close-up ----
+  var gas = [], dirt = [], i;
+  for (i = 0; i < 40; i++) gas.push({ u: Math.random(), r: Math.random(), el: el('circle', { r: 3.6, fill: '#fff', stroke: '#b98a00', 'stroke-width': 1 }, $('zDots')) });
+  for (i = 0; i < 34; i++) dirt.push({ u: Math.random(), r: Math.random(), x: 1445 + Math.random() * 88, y: 780 + Math.random() * 180, a: Math.random() * 7,
+    el: el('circle', { r: 2.5 + Math.random() * 3, fill: ['#7d1f17', '#4a2a1a', '#a33a2c'][i % 3] }, $('zDots')) });
+  function drawZoom(dt) {
+    var v = now().vN, gap = 16 * X.wear, tip = 970 - gap, d = 'M1240 770 H1440 V' + (tip - 26);
+    for (var k = 4; k >= 0; k--) d += ' H' + (1240 + k * 40 + 32) + ' L' + (1240 + k * 40 + 20) + ' ' + tip + ' L' + (1240 + k * 40 + 8) + ' ' + (tip - 26);
+    if (!$('zTeeth').firstChild) el('path', { fill: '#d4a72c', stroke: '#5a4a18', 'stroke-width': 1.5 }, $('zTeeth'));
+    $('zTeeth').firstChild.setAttribute('d', d + ' H1240 Z');
+    $('zGap').setAttribute('y', tip - 28); $('zGap').setAttribute('height', gap + 28);
+    var bad = Math.max(0, Math.min(1, (MODEL.vMin - v) / MODEL.vMin));
+    gas.forEach(function (p) {
+      p.u += dt * v / 7.5 * .55; if (p.u > 1) { p.u = 0; p.r = Math.random(); }
+      var x, y, floor = 966 - p.r * (gap - 6);
+      if (p.u < .3) { x = 1165 + p.r * 65; y = 772 + (floor - 772) * p.u / .3; }
+      else { x = 1165 + p.r * 65 + (p.u - .3) / .7 * (330 - p.r * 65); y = floor; }
+      p.el.setAttribute('cx', x.toFixed(1)); p.el.setAttribute('cy', y.toFixed(1));
+    });
+    dirt.forEach(function (p, n) {
+      p.a += dt * 2;
+      var x = p.x + Math.cos(p.a) * 5, y = p.y + Math.sin(p.a * 1.3) * 5;
+      if (n < bad * 60 && bad > 0) {                     // some process gas works its way back to the seal
+        p.u = (p.u + dt * (.12 + .25 * bad)) % 1;
+        if (p.u < .65) { x = 1440 - p.u / .65 * 200; y = 966 - p.r * (gap - 5); }
+        else { x = 1240 - (p.u - .65) / .35 * (20 + p.r * 65); y = 966 - (p.u - .65) / .35 * (30 + p.r * 150); }
+      }
+      p.el.setAttribute('cx', x.toFixed(1)); p.el.setAttribute('cy', y.toFixed(1));
+    });
+    $('zVel').textContent = v.toFixed(1) + ' m/s';
+    $('zMsg').textContent = bad > 0 ? 'Below 5 m/s: process gas can reach the seal' : 'Process gas held back';
+    $('zMsg').setAttribute('fill', bad > 0 ? '#d0321d' : '#2c8a4b');
+  }
+
+  // ---- comparison bars ----
+  var BARS = [['dp', 'N'], ['dp', 'D'], ['flow', 'N'], ['flow', 'D']].map(function (b, n) {
+    var y = 44 + n * 25 + (n > 1 ? 24 : 0), g = $('bars');
+    el('text', { x: 0, y: y + 13, 'font-size': 13, fill: '#5b6875' }, g).textContent = b[1] === 'N' ? 'NDE' : 'DE';
+    el('rect', { x: 40, y: y, width: 270, height: 17, rx: 3, fill: '#e3e8ec' }, g);
+    return { m: b[0], e: b[1], bar: el('rect', { x: 40, y: y, height: 17, rx: 3 }, g),
+      txt: el('text', { x: 318, y: y + 13, 'font-size': 13, 'font-weight': 700, fill: '#1c2630' }, g) };
+  });
+  ['Differential pressure control', 'Flow control'].forEach(function (s, n) {
+    el('text', { id: 'bt' + n, x: 0, y: 36 + n * 74, 'font-size': 14, 'font-weight': 700, fill: '#1c2630' }, $('bars')).textContent = s;
+  });
+  var VMAX = 15, mx = 40 + 270 * MODEL.vMin / VMAX;
+  el('path', { d: 'M' + mx + ' 41 V89 M' + mx + ' 115 V163', stroke: '#1c2630', 'stroke-width': 2, 'stroke-dasharray': '4 3' }, $('bars'));
+  el('text', { x: mx, y: 178, 'font-size': 12, 'font-weight': 600, fill: '#1c2630', 'text-anchor': 'middle' }, $('bars')).textContent = 'minimum 5 m/s';
+
+  // ---- sliders and mode ----
+  var SL = { pipe: function (v) { return '+' + v + ' %'; }, wear: function (v) { return v + ' %'; }, set: function (v) { return v + ' kPa'; }, head: function (v) { return v + ' kPa'; } };
+  function syncSliders() { Object.keys(SL).forEach(function (k) { $('s_' + k).value = S[k]; $('t_' + k).textContent = SL[k](S[k]); }); }
+  Object.keys(SL).forEach(function (k) { $('s_' + k).oninput = function () { S[k] = +this.value; syncSliders(); }; });
+  function setMode(m) {
+    S.mode = m;
+    $('gDP').style.display = m === 'dp' ? '' : 'none'; $('gFL').style.display = m === 'flow' ? '' : 'none';
+    $('mDP').classList.toggle('on', m === 'dp'); $('mFL').classList.toggle('on', m === 'flow');
+  }
+  $('mDP').onclick = function () { setMode('dp'); setHighlights([]); };
+  $('mFL').onclick = function () { setMode('flow'); setHighlights([]); };
+
+  // ---- (i) buttons and highlights ----
+  var activeInfo = null;
+  Object.keys(COMPONENTS).forEach(function (k) {
+    var c = COMPONENTS[k], b = document.createElement('button');
+    b.className = 'info'; b.textContent = 'i'; b.title = c.title;
+    b.style.left = c.x + 'px'; b.style.top = c.y + 'px';
+    b.onclick = function () { showInfo(activeInfo === k ? null : k); };
+    stage.appendChild(b); c.btn = b;
+  });
+  var HL = { valve: [308, 208, 104, 132], lab: [262, 766, 658, 52], zoom: [1140, 690, 410, 366], card: [1142, 122, 406, 474],
+    gDP: [318, 104, 366, 122], gFL: [318, 108, 420, 120], filter: [156, 224, 92, 92], orifice: [806, 326, 108, 142], dgs: [140, 720, 66, 100] };
+  var PIPES = { pNDE: 'pNDE', pDE: 'pDE', ref: 'iRef' };
+  function setHighlights(list) {
+    var g = $('highlights'); g.innerHTML = '';
+    (list || []).forEach(function (k) {
+      var r = HL[k];
+      if (r) el('rect', { x: r[0], y: r[1], width: r[2], height: r[3], rx: 10, fill: 'none', stroke: '#0a86c8', 'stroke-width': 5, 'class': 'hl' }, g);
+      else el('path', { d: $(PIPES[k]).getAttribute('d'), fill: 'none', stroke: '#0a86c8', 'stroke-width': k === 'ref' ? 14 : 32, 'stroke-opacity': .45, 'stroke-linejoin': 'round', 'class': 'hl' }, g);
+    });
+  }
+
+  // ---- chapters / steps ----
+  var ch = 0, st = 0, menu = $('menu');
+  CHAPTERS.forEach(function (c, i) {
+    var b = document.createElement('button'); b.textContent = c.name;
+    b.onclick = function () { go(i, 0); }; menu.appendChild(b);
+  });
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function paras(t) { return t.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join(''); }
+  function renderCaption() {
+    var cap = $('caption');
+    if (activeInfo) {
+      var c = COMPONENTS[activeInfo];
+      cap.innerHTML = '<button class="close" aria-label="Close">×</button><h3>' + esc(c.title) + '</h3>' + paras(c.text);
+      cap.querySelector('.close').onclick = function () { showInfo(null); };
+    } else {
+      var s = CHAPTERS[ch].steps[st], n = CHAPTERS[ch].steps.length;
+      cap.innerHTML = (n > 1 ? '<div class="stepno">' + esc(CHAPTERS[ch].name) + ' · ' + (st + 1) + ' / ' + n + '</div>' : '') +
+        '<h3>' + esc(s.title) + '</h3>' + paras(s.text);
+    }
+  }
+  function showInfo(k) {
+    activeInfo = k;
+    Object.keys(COMPONENTS).forEach(function (key) { COMPONENTS[key].btn.classList.toggle('on', key === k); });
+    renderCaption(); setHighlights(k ? [k] : CHAPTERS[ch].steps[st].hl);
+  }
+  function go(c, s) {
+    ch = c; st = s;
+    var steps = CHAPTERS[ch].steps;
+    for (var i = 0; i <= st; i++) if (steps[i].run) Object.assign(S, steps[i].run);
+    if (steps[st].set) Object.assign(S, steps[st].set);
+    setMode(S.mode); syncSliders();
+    activeInfo = null;
+    Object.keys(COMPONENTS).forEach(function (k) { COMPONENTS[k].btn.classList.remove('on'); });
+    Array.prototype.forEach.call(menu.children, function (b, i) { b.classList.toggle('on', i === ch); });
+    renderCaption(); setHighlights(steps[st].hl);
+    var last = ch === CHAPTERS.length - 1 && st === steps.length - 1;
+    $('prev').disabled = ch === 0 && st === 0;
+    $('next').disabled = last;
+    $('navLbl').textContent = last ? '' : (st < steps.length - 1 ? 'Next' : 'Next: ' + CHAPTERS[ch + 1].name);
+  }
+  function step(dir) {
+    var n = CHAPTERS[ch].steps.length;
+    if (dir > 0) { if (st < n - 1) go(ch, st + 1); else if (ch < CHAPTERS.length - 1) go(ch + 1, 0); }
+    else { if (st > 0) go(ch, st - 1); else if (ch > 0) go(ch - 1, CHAPTERS[ch - 1].steps.length - 1); }
+  }
+  $('next').onclick = function () { step(1); };
+  $('prev').onclick = function () { step(-1); };
+  addEventListener('keydown', function (e) {
+    if (e.target.type === 'range') return;           // arrows move the slider there
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') step(1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') step(-1);
+  });
+
+  // ---- render ----
+  function render(dt) {
+    R = { dp: result('dp'), flow: result('flow') };
+    var r = now();
+    spin = (spin + dt * 160) % 30;
+    $('shaftSpin').setAttribute('transform', 'translate(0 ' + (-spin).toFixed(1) + ')');
+    $('roValve').textContent = Math.round(r.open) + ' %'; $('roValve').classList.toggle('alarm', r.open > 95);
+    $('roDP').textContent = Math.round(r.h) + ' kPa';
+    [['roN', r.qN, r.vN], ['roD', r.qD, r.vD]].forEach(function (a) {
+      $(a[0]).textContent = Math.round(a[1] * 100) + ' %'; $(a[0]).classList.toggle('alarm', a[2] < MODEL.vMin - .02);
+    });
+    BARS.forEach(function (b) {
+      var v = R[b.m]['v' + b.e], low = v < MODEL.vMin - .02;
+      b.bar.setAttribute('width', Math.max(1, Math.min(1, v / VMAX) * 270).toFixed(1));
+      b.bar.setAttribute('fill', low ? '#e2412b' : '#2fa35c');
+      b.txt.textContent = v.toFixed(1) + ' m/s';
+    });
+    ['dp', 'flow'].forEach(function (m, n) {
+      $('bt' + n).textContent = (n ? 'Flow control' : 'Differential pressure control') + '  ·  gas used ' + Math.round((R[m].qN + R[m].qD) * 50) + ' %';
+      $('bt' + n).setAttribute('fill', S.mode === m ? '#0a86c8' : '#1c2630');
+    });
+    drawZoom(dt); drawFlows(dt);
+  }
+
+  // ---- loop ----
+  var last = performance.now();
+  function frame(t) {
+    var dt = Math.max(0, Math.min(0.05, (t - last) / 1000)); last = t;
+    if (!paused) { dt *= speed; model(dt); render(dt); }
+    requestAnimationFrame(frame);
+  }
+  // optional deep link: ?ch=2&st=1  (chapter / step, 0-based); warm=5 skips ahead 5 s
+  var q = new URLSearchParams(location.search);
+  var qc = Math.min(CHAPTERS.length - 1, Math.max(0, +q.get('ch') || 0));
+  go(qc, Math.min(CHAPTERS[qc].steps.length - 1, Math.max(0, +q.get('st') || 0)));
+  for (var w = +q.get('warm') || 0; w > 0; w -= 0.05) { model(0.05); render(0.05); }
+  render(0);
+  requestAnimationFrame(frame);
+
+  // ---- player bridge API (see assets/anim-bridge.js) ----
+  window.AnimAPI = {
+    width: W, height: H,
+    pause: function () { paused = true; },
+    play: function () { paused = false; last = performance.now(); },
+    setSpeed: function (s) { speed = s; },
+    goTo: function (c, s) { go(c, s || 0); }
+  };
+})();
+</script>
+</body>
+</html>

@@ -12,6 +12,26 @@ The existing "Dry Gas Seal Auxiliary System" (Adobe Animate export) stays as the
 | 3 | Joule-Thomson effect (`dgs-joule-thomson`) | 193, 258–262, 331, 344–345 | first version, to review |
 | 4 | Gaspac L: normal operation, primary and secondary seal failure (`dgs-gaspac-l`) | 219–222, 241, 319–328, 404–407 | first version, to review |
 
+## Next topics
+
+Suggested order, from a read-through of the whole deck (2026-12-30).
+
+| # | Topic | What it shows | Slides | Status |
+|---|---|---|---|---|
+| 5 | Troubleshooting simulator (gas panel) | Hidden fault in supplies, vents or seal; read the alarms, check, find the cause | 386–407 | first version, to review |
+| 6 | Why the gap stays at 3 µm | Opening and closing force curves with a live gap | 56–73 | |
+| 7 | Double seal (Gaspac D) and its failures | Barrier gas flow, P2–P1 trip, failure on either side | 94–96, 228–233, 311–317 | |
+| 8 | Pressurised standstill | Stop, valves close, anti-surge valve opens, settle out | 36–38, 270–272 | |
+| 9 | Separation seals | Labyrinth, contacting ring and CIRCPAC lift-off: gas use and wear | 108–132 | |
+| 10 | Contamination and hang-up | What gets in, where it collects, what the seal does | 329–363 | |
+| 11 | Cleanpac | Droplets through mesh pad, vanes, cyclone, coalescing filter | 244–256 | |
+| 12 | Misalignment and swash | Dynamic sealing element rubbing on every turn | 364–368 | |
+| 13 | Low pressure applications | Keeping the pressure order with almost no suction pressure | 374–378 | |
+
+Later: wet seals / Turbopac as a series of its own (411–455, 470–486), Ampliflow G-Boost (288–291), Genpac (263–268).
+Not suited: materials, gaskets, repair process (mostly tables and photos).
+Overlap: "Dry Gas Seal" (`dgs-gas-film`) already shows lift-off, vibration and hang-up. Topic 6 adds the force balance; topic 10 should link to it.
+
 ## Ideas per topic
 
 - **2 Ampliflow:** G-Boost (288–291) is left out for now. T-Boost has small gaps at the pipe joints that could be closed.

@@ -414,6 +414,59 @@ window.CATALOG = /*CATALOG-START*/
     "added": "2026-12-30"
   },
   {
+    "id": "dgs-panel-troubleshooting",
+    "title": "Gas Panel Troubleshooting",
+    "subtitle": "Read the vents and alarms, find the cause",
+    "category": "dgs",
+    "summary": "Read the supplies, vents and alarms of a Gaspac L, check the parts and find the cause. With worked examples and a simulator that hides a new fault every time.",
+    "description": [
+      "Three supplies feed a Gaspac L and two vents carry the leakage away. Trouble often shows first as a high or low flow or pressure in a vent, and several causes can give the same alarm.",
+      "Worked examples show how to tell them apart, and a switch shows how pressure control and flow control change the symptoms. The simulator then hides one of 36 faults in the supplies, the vents or the seal: check the parts, choose an action and see whether the alarms clear.",
+      "This animation is built in SVG and JavaScript. It uses a simplified flow model with example values and alarm limits, not design data."
+    ],
+    "keyPoints": [
+      "Vent flow and pressure both high: a leaking seal.",
+      "Vent pressure high with low flow: a blocked vent line.",
+      "Primary vent low with secondary vent high: the secondary seal.",
+      "Primary vent low with low nitrogen flow: the supply, not the seal.",
+      "With flow control, a failed primary seal shows in the vent but not in the seal gas flow.",
+      "Both nitrogen lines low together: check the plant nitrogen first.",
+      "One reading that fits nothing: check the instrument."
+    ],
+    "chapters": [
+      "Overview",
+      "Read the Panel",
+      "Supply Faults",
+      "Vent Alarms",
+      "Control Method",
+      "Simulator",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through and the menu on the right to switch chapters. Click any part to check it and to choose an action. In the Simulator chapter, press New case for any hidden fault or Vent case for one that shows up in the vents.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "dry gas seal",
+      "DGS",
+      "Gaspac L",
+      "troubleshooting",
+      "simulator",
+      "seal gas panel",
+      "primary vent",
+      "secondary vent",
+      "seal failure",
+      "filter",
+      "regulator",
+      "transmitter",
+      "alarm",
+      "nitrogen",
+      "separation gas",
+      "flow control",
+      "pressure control"
+    ],
+    "added": "2026-12-30"
+  },
+  {
     "id": "dgs-joule-thomson",
     "title": "Joule-Thomson Effect",
     "subtitle": "Why seal gas needs superheat",

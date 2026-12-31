@@ -463,6 +463,56 @@ window.CATALOG = /*CATALOG-START*/
     "added": "2026-12-30"
   },
   {
+    "id": "dgs-standstill",
+    "title": "Pressurised Standstill",
+    "subtitle": "Stop, settle out and keep the seals clean",
+    "category": "dgs",
+    "summary": "Stop a compressor step by step: the valves close, the anti-surge valve opens and the pressure settles out. See why the seals lose their clean gas and how to keep it flowing.",
+    "description": [
+      "When a compressor stops, the inlet and outlet valves lock the gas in and the anti-surge valve lets the pressures equalise. The seals then stand still under settle-out pressure, and the compressor no longer drives its own seal gas.",
+      "Follow the stop second by second, compare it with a recorded stop, and try a booster or another gas source. For the seal that closes around the shaft at standstill, see Standstill Seal.",
+      "This animation is built in SVG and JavaScript. It uses a simplified model with example values, not design data."
+    ],
+    "keyPoints": [
+      "At a stop: inlet and outlet valves close, the anti-surge valve opens.",
+      "Settle-out pressure is higher than suction pressure and depends on the gas volumes on both sides.",
+      "Without a pressure difference there is no seal gas flow, and process gas can reach the seals.",
+      "A back-up supply must be higher than settle-out pressure, not only suction pressure.",
+      "If the anti-surge valve stays closed, the gas flows back through the compressor: surge."
+    ],
+    "chapters": [
+      "Overview",
+      "Running",
+      "Stop Sequence",
+      "Settle-Out Pressure",
+      "Seal Gas Is Lost",
+      "Keep It Flowing",
+      "Restart",
+      "Try It",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through and the menu on the right to switch chapters. Each step plays a part of the stop and then holds. The Running, Stop and Restart buttons, the sliders and the switches work in every chapter. Click the (i) buttons for details of a part.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "dry gas seal",
+      "DGS",
+      "compressor",
+      "standstill",
+      "settle-out",
+      "SOP",
+      "anti-surge valve",
+      "surge",
+      "shutdown",
+      "trip",
+      "seal gas",
+      "booster",
+      "balance line",
+      "restart"
+    ],
+    "added": "2026-12-31"
+  },
+  {
     "id": "dgs-panel-troubleshooting",
     "title": "Gas Panel Troubleshooting",
     "subtitle": "Read the vents and alarms, find the cause",
@@ -667,11 +717,29 @@ window.CATALOG = /*CATALOG-START*/
       "The booster maintains flow during pressurized standstill.",
       "A magnetic coupling transmits torque through a ceramic containment shell."
     ],
-    "chapters": ["Overview", "Normal operation", "Recycle", "Standstill", "Restart", "Seal protection", "Inside T-Boost"],
+    "chapters": [
+      "Overview",
+      "Normal operation",
+      "Recycle",
+      "Standstill",
+      "Restart",
+      "Seal protection",
+      "Inside T-Boost"
+    ],
     "howTo": "Select Play all chapters for a guided tour, or choose a chapter on the right. Select a blue information icon for details. The last two chapters include comparison and cutaway controls.",
     "width": 1600,
     "height": 900,
-    "tags": ["dry gas seal", "DGS", "TBoost", "Ampliflow", "booster", "compressor", "seal gas", "recycle", "standstill"]
+    "tags": [
+      "dry gas seal",
+      "DGS",
+      "TBoost",
+      "Ampliflow",
+      "booster",
+      "compressor",
+      "seal gas",
+      "recycle",
+      "standstill"
+    ]
   },
   {
     "id": "dgs-aux-system",

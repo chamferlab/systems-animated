@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pressurised standstill of a compressor</title>
+<!-- Hand-built SVG + JavaScript. Wording and example values: CONTENT block of the <script>. -->
+<style>
+  :root {
+    --info-bg: #d3ebf8; --info-title: #0a86c8; --text: #1c2630; --muted: #8f9aa4;
+    --metal: #9aa1a8; --metal-dark: #6b737b; --metal-light: #d6dade; --accent: #0a86c8;
+  }
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  body { font-family: "Fira Sans", "Segoe UI", system-ui, -apple-system, Ubuntu, sans-serif; color: var(--text); }
+  #stage {
+    position: absolute; left: 50%; top: 50%; width: 1980px; height: 1080px;
+    transform-origin: 0 0; user-select: none;
+  }
+  #art { position: absolute; inset: 0; width: 1980px; height: 1080px; }
+  .title { position: absolute; left: 40px; top: 26px; font-size: 40px; font-weight: 600; font-style: italic; color: var(--info-title); }
+  .title small { display: block; font-size: 20px; font-weight: 500; color: var(--text); font-style: italic; margin-top: -2px; }
+
+  /* seal chamber readout */
+  .card {
+    box-sizing: border-box; position: absolute; left: 1150px; top: 130px; width: 390px; padding: 12px 14px 12px;
+    background: #f4f7f9; border: 1px solid #dfe5ea; border-radius: 10px; font-size: 14px;
+  }
+  .card .lbl { color: #5b6875; font-size: 13px; }
+  .card .big { font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .bar { position: relative; height: 10px; border-radius: 5px; margin: 10px 0 4px;
+    background: linear-gradient(90deg, #2f7fd8 15%, #d6e2ec 30%, #f1a03c 50%, #e2412b 80%); }
+  .bar .tsat { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #1c2630; }
+  .bar .dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+    background: #fff; border: 3px solid #1c2630; transition: left .1s linear; }
+  .scale { margin-top: 8px; display: flex; justify-content: space-between; font-size: 11px; color: #5b6875; }
+  .margin { margin-top: 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .margin.bad { color: #d0321d; }
+  .note { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* chapter menu */
+  .menu { position: absolute; left: 1580px; top: 130px; border-left: 3px solid #c9cfd4; padding-left: 16px; }
+  .menu button {
+    display: block; background: none; border: 0; padding: 7px 0; font: inherit; font-size: 21px; font-weight: 600;
+    color: var(--muted); cursor: pointer; text-align: left;
+  }
+  .menu button:hover { color: #4f5a64; }
+  .menu button.on { color: var(--text); }
+
+  /* caption / info box */
+  .caption {
+    box-sizing: border-box; position: absolute; left: 1560px; top: 420px; width: 380px; min-height: 280px; padding: 16px 18px 18px;
+    background: var(--info-bg); border-radius: 12px; font-size: 16px; line-height: 1.45;
+  }
+  .caption h3 { margin: 0 0 8px; color: var(--info-title); font-size: 19px; }
+  .caption p { margin: 0 0 8px; }
+  .caption .close { position: absolute; right: 10px; top: 8px; border: 0; background: none; font-size: 22px; cursor: pointer; color: #4f5a64; }
+  .caption .stepno { font-size: 12px; color: #4f6f86; margin-bottom: 2px; }
+  .nav { position: absolute; left: 1560px; top: 980px; width: 380px; display: flex; justify-content: space-between; align-items: center; }
+  .nav button {
+    width: 60px; height: 60px; border-radius: 50%; border: 4px solid #1c2630; background: #fff; cursor: pointer;
+    display: grid; place-items: center; box-shadow: 0 2px 0 #9aa1a8;
+  }
+  .nav button:disabled { opacity: .25; cursor: default; }
+  .tri { width: 0; height: 0; border-top: 12px solid transparent; border-bottom: 12px solid transparent; }
+  .tri.r { border-left: 19px solid #1c2630; margin-left: 5px; }
+  .tri.l { border-right: 19px solid #1c2630; margin-right: 5px; }
+  .nav .lbl { font-size: 15px; color: var(--muted); font-weight: 600; }
+
+  /* (i) buttons */
+  .info {
+    position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+    border: 2.5px solid var(--accent); background: #fff; color: var(--accent); font: italic 700 18px Georgia, serif;
+    cursor: pointer; display: grid; place-items: center; padding: 0; transition: transform .12s;
+  }
+  .info:hover { transform: scale(1.15); }
+  .info.on { background: var(--accent); color: #fff; }
+
+  .tag { position: absolute; font-size: 14px; color: #5b6875; font-weight: 600; pointer-events: none; }
+  .ro { fill: #5cff7a; font: 600 20px ui-monospace, "DejaVu Sans Mono", monospace; font-variant-numeric: tabular-nums; pointer-events: none; }
+  .ro.alarm { fill: #ff6b57; }
+  .gas-label { font-size: 14px; font-weight: 700; fill: #5b6875; }
+
+  @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: .85; } }
+  .hl { animation: pulse 1.4s ease-in-out infinite; pointer-events: none; }
+  .card .row { display: flex; justify-content: space-between; align-items: baseline; margin: 3px 0; }
+  .card .row b { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .card input[type=range] { width: 100%; margin: 4px 0 2px; accent-color: var(--accent); }
+  .slab { display: flex; justify-content: space-between; font-size: 13px; color: #5b6875; margin-top: 9px; }
+  .slab b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .mode { position: absolute; left: 690px; top: 36px; display: flex; border: 2px solid var(--accent); border-radius: 22px; overflow: hidden; }
+  .mode button { border: 0; background: #fff; color: var(--accent); font: inherit; font-size: 17px; font-weight: 600; padding: 9px 20px; cursor: pointer; }
+  .mode button.on { background: var(--accent); color: #fff; }
+  .sig { fill: none; stroke: #0a86c8; stroke-width: 2.5; stroke-dasharray: 9 6; }
+  .imp { fill: none; stroke: #5b6875; stroke-width: 3; }
+  .bub { fill: #fff; stroke: #1c2630; stroke-width: 2.5; }
+  .bt { font-size: 15px; font-weight: 700; text-anchor: middle; fill: #1c2630; }
+  .sm { font-size: 14px; font-weight: 600; fill: #5b6875; }
+  .mode { left: 640px; top: 30px; }
+  .mode button { font-size: 16px; padding: 8px 16px; }
+  .px { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #5b6875; margin-top: 10px; }
+  .px button { border: 1.5px solid var(--accent); background: #fff; color: var(--accent); font: inherit; font-weight: 600; border-radius: 12px; padding: 2px 12px; cursor: pointer; }
+  .px button.on { background: var(--accent); color: #fff; }
+  .panel { box-sizing: border-box; position: absolute; left: 1150px; top: 560px; width: 390px; padding: 12px 14px; background: #f4f7f9; border: 1px solid #dfe5ea; border-radius: 10px; }
+  .panel h4 { margin: 0 0 8px; font-size: 14px; color: #1c2630; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tile { border-radius: 6px; background: #dfe5ea; color: #7c8791; font-size: 13px; font-weight: 600; text-align: center; padding: 9px 4px; line-height: 1.25; }
+  .tile.warn { background: #ffb02e; color: #1c2630; } .tile.trip { background: #d0321d; color: #fff; }
+  .read { margin-top: 10px; font-size: 14.5px; line-height: 1.4; min-height: 82px; }
+  .read b { display: block; font-size: 16px; }
+  .pt path { stroke: #1c2630; stroke-width: 1.3; vector-effect: non-scaling-stroke; } .pt .crk { fill: none; stroke: #8a0f00; stroke-width: 3; stroke-linejoin: round; }
+  .menu { top: 116px; } .menu button { font-size: 20px; padding: 5px 0; }
+  .px { margin-top: 7px; } .slab { margin-top: 7px; }
+  .ax { font-size: 12px; fill: #5b6875; }
+  .card { padding: 8px 14px 9px; } .card input[type=range] { margin: 2px 0 0; } .slab { margin-top: 5px; } .px { margin-top: 6px; } .px button { padding: 2px 10px; }
+  .panel { top: 500px; height: 236px; } .panel h4 span { font-weight: 500; color: #5b6875; } .tile { padding: 6px 4px; } .tile.ok { background: #bfe8cd; color: #1c2630; } .read { margin-top: 8px; min-height: 0; }
+  .menu button { padding: 4px 0; } .caption { top: 440px; }
+</style>
+<script src="../assets/anim-bridge.js"></script>
+</head>
+<body>
+<div id="stage">
+<svg id="art" viewBox="0 0 1980 1080" xmlns="http://www.w3.org/2000/svg" aria-label="Compressor with isolation valves, anti-surge valve and seal gas supply">
+  <defs>
+    <pattern id="pSpin" width="14" height="30" patternUnits="userSpaceOnUse"><path d="M0 30 L14 0" stroke="#fff" stroke-opacity=".35" stroke-width="3"/></pattern>
+    <clipPath id="cSh"><rect x="50" y="560" width="1060" height="50"/></clipPath>
+    <clipPath id="cZoom"><rect x="1150" y="778" width="390" height="250" rx="10"/></clipPath>
+    <linearGradient id="gP"><stop offset="0" stop-color="#f8cdc5"/><stop offset="1" stop-color="#c43a2c"/></linearGradient>
+  </defs>
+  <!-- process piping: outline, then gas coloured by pressure -->
+  <g fill="none" stroke="#4f5a64" stroke-width="27"><path d="M40 165 H355 V482"/><path d="M705 482 V165 H1110"/><path d="M355 290 H705"/><path d="M835 685 V753 H335 V685" stroke-width="13"/></g>
+  <g fill="none" stroke-width="23">
+    <path id="pInUp" d="M40 165 H150"/><path id="pOutDn" d="M900 165 H1110"/>
+    <path id="pRecS" d="M355 290 H530"/><path id="pRecD" d="M530 290 H705"/>
+    <path id="pSuc" d="M150 165 H355 V484"/><path id="pDis" d="M705 484 V165 H900"/>
+    <path id="pBal" d="M835 684 V753 H335 V684" stroke-width="9"/>
+  </g>
+  <!-- seal gas piping -->
+  <g fill="none" stroke="#5a4a18" stroke-width="15"><path d="M717 240 H960 V395"/><path d="M760 240 V318 H870 V240"/><path d="M1110 240 H960"/><path d="M960 395 H200 V482 M960 395 V482"/></g>
+  <g fill="none" stroke-width="11">
+    <path id="sA" d="M717 240 H960"/><path id="sB" d="M760 240 V318 H870 V240"/><path id="sX" d="M1110 240 H960"/><path id="sH" d="M960 240 V395 H200 V484 M960 395 V484"/>
+  </g>
+  <!-- compressor, mirrored about the shaft -->
+  <g id="half">
+    <path d="M100 430 H1060 V560 H100 Z" fill="#8b949c" stroke="#4f5a64" stroke-width="1.5"/>
+    <g stroke="none"><rect id="z0" x="310" y="480" width="133" height="80"/><rect id="z1" x="442" y="480" width="91" height="80"/><rect id="z2" x="532" y="480" width="91" height="80"/><rect id="z3" x="622" y="480" width="148" height="80"/><rect id="z4" x="820" y="480" width="30" height="80"/></g>
+    <path d="M310 480 H770 V560 M310 480 V560 M820 560 V480 H850 V560" fill="none" stroke="#4f5a64" stroke-width="1.3"/>
+    <g fill="#c3cad0" stroke="#4f5a64" stroke-width="1.5"><path d="M394 560 V548 Q426 542 428 499 H442 V560 Z"/><path d="M484 560 V548 Q516 542 518 499 H532 V560 Z"/><path d="M574 560 V548 Q606 542 608 499 H622 V560 Z"/><rect x="772" y="506" width="46" height="54"/></g>
+    <path d="M772 497h9l-4.5 8zM783 497h9l-4.5 8zM794 497h9l-4.5 8zM805 497h9l-4.5 8z" fill="#c79a22" stroke="#5a4a18"/>
+    <path id="cavL" d="M170 480 H230 V547 H310 V560 H170 Z" stroke="#4f5a64" stroke-width="1.2"/><path id="cavR" d="M990 480 H930 V547 H850 V560 H990 Z" stroke="#4f5a64" stroke-width="1.2"/>
+    <g fill="#d4a72c" stroke="#5a4a18"><rect x="230" y="520" width="80" height="22"/><rect x="850" y="520" width="80" height="22"/>
+      <path d="M232 542h11l-5.500 12zM248 542h11l-5.500 12zM264 542h11l-5.500 12zM280 542h11l-5.500 12zM296 542h11l-5.500 12zM852 542h11l-5.500 12zM868 542h11l-5.500 12zM884 542h11l-5.500 12zM900 542h11l-5.500 12zM916 542h11l-5.500 12z" fill="#c79a22"/></g>
+    <g stroke="#4f5a64"><rect x="142" y="498" width="28" height="62" fill="#f0a02c"/><rect x="114" y="498" width="26" height="54" fill="#3f8fd6"/><rect x="990" y="498" width="28" height="62" fill="#f0a02c"/><rect x="1020" y="498" width="26" height="54" fill="#3f8fd6"/></g>
+  </g>
+  <use href="#half" transform="matrix(1 0 0 -1 0 1170)"/>
+  <rect x="50" y="560" width="1060" height="50" rx="4" fill="#b3b3b3" stroke="#4f5a64" stroke-width="1.5"/>
+  <g clip-path="url(#cSh)"><rect id="shaftSpin" x="50" y="530" width="1060" height="110" fill="url(#pSpin)"/></g>
+  <rect x="466" y="570" width="128" height="30" rx="4" fill="#1c2630"/><text id="rN" class="ro" x="530" y="592" text-anchor="middle" style="font-size:18px">-</text>
+  <g id="dots"></g>
+  <!-- valves -->
+  <g id="vIn" transform="translate(150 165)"></g><g id="vOut" transform="translate(900 165)"></g><g id="vAs" transform="translate(530 290)"></g>
+  <g class="sm" text-anchor="middle"><text x="150" y="126">inlet valve</text><text x="900" y="126">outlet valve</text><text x="440" y="264">anti-surge valve</text></g>
+  <g font-size="14" font-weight="700" text-anchor="middle"><text id="tIn" x="150" y="202"></text><text id="tOut" x="900" y="202"></text><text id="tAs" x="530" y="329"></text></g>
+  <!-- booster, panel, external supply -->
+  <g stroke="#1c2630" stroke-width="2"><path d="M800 229 V251 L822 240 Z" fill="#fff"/><path d="M823 229 V251" stroke-width="3"/><path d="M1052 229 V251 L1030 240 Z" fill="#fff"/><path d="M1029 229 V251" stroke-width="3"/>
+    <circle id="bo" cx="815" cy="318" r="24" fill="#fff"/><path id="boR" d="M803 305 L837 318 L803 331 Z" fill="#c3cad0"/>
+    <rect x="908" y="280" width="104" height="62" rx="8" fill="#fff"/></g>
+  <text x="960" y="306" text-anchor="middle" font-size="15" font-weight="700" fill="#1c2630">Gas panel</text><text x="960" y="326" text-anchor="middle" class="ax">filter, control</text>
+  <text class="sm" x="815" y="362" text-anchor="middle" id="boT">booster</text><text class="sm" x="1112" y="222" text-anchor="end" id="exT">other source</text>
+  <rect x="1022" y="296" width="88" height="30" rx="4" fill="#1c2630"/><text id="rQ" class="ro" x="1066" y="317" text-anchor="middle" style="font-size:17px">-</text><text class="sm" x="1066" y="346" text-anchor="middle">seal gas</text>
+  <!-- pressure readouts -->
+  <text class="sm" x="280" y="216" text-anchor="middle">suction</text><rect x="222" y="224" width="116" height="32" rx="4" fill="#1c2630"/><text id="rPs" class="ro" x="280" y="246" text-anchor="middle" style="font-size:17px">-</text>
+  <text class="sm" x="630" y="216" text-anchor="middle">discharge</text><rect x="572" y="224" width="116" height="32" rx="4" fill="#1c2630"/><text id="rPd" class="ro" x="630" y="246" text-anchor="middle" style="font-size:17px">-</text>
+  <text class="sm" x="188" y="422" text-anchor="end">sealing pressure</text><rect x="104" y="440" width="84" height="26" rx="4" fill="#1c2630"/><text id="rL" class="ro" x="146" y="458" text-anchor="middle" style="font-size:14px">-</text>
+  <text class="sm" x="972" y="422">sealing pressure</text><rect x="972" y="440" width="84" height="26" rx="4" fill="#1c2630"/><text id="rR" class="ro" x="1014" y="458" text-anchor="middle" style="font-size:14px">-</text>
+  <g class="sm"><text x="50" y="762">SUCTION-END SEAL</text><text x="1110" y="762" text-anchor="end">DISCHARGE-END SEAL</text><text x="585" y="774" text-anchor="middle">balance line</text></g>
+  <g class="ax"><rect x="395" y="348" width="70" height="10" rx="5" fill="url(#gP)"/><text x="387" y="358" text-anchor="end"></text><text x="473" y="358">darker = higher pressure</text></g>
+  <!-- close-up of the suction-end seal -->
+  <g clip-path="url(#cZoom)">
+    <rect x="1150" y="778" width="390" height="250" fill="#8b949c"/><rect x="1150" y="815" width="46" height="170" fill="#e9eef1"/>
+    <path id="zCav" d="M1196 815 H1250 V778 H1284 V815 H1300 V985 H1196 Z"/><rect id="zGap" x="1298" y="944" width="164" height="42"/><rect id="zPro" x="1460" y="815" width="80" height="170" fill="#e2796d"/>
+    <rect x="1300" y="862" width="160" height="82" fill="#d4a72c" stroke="#5a4a18"/><g id="zTeeth" fill="#c79a22" stroke="#5a4a18"></g>
+    <rect id="zFilm" x="1194" y="850" width="6" height="110"/>
+    <rect id="zBlue" x="1160" y="850" width="34" height="104" fill="#3f8fd6" stroke="#1c2630"/><rect x="1200" y="842" width="34" height="143" fill="#f0a02c" stroke="#1c2630"/>
+    <g id="zDots"></g>
+    <rect x="1150" y="985" width="390" height="43" fill="#b3b3b3" stroke="#4f5a64"/>
+  </g>
+  <rect x="1150" y="778" width="390" height="250" rx="10" fill="none" stroke="#c9cfd4" stroke-width="2"/>
+  <text class="sm" x="1150" y="768">SUCTION-END SEAL (close-up)</text><g font-size="13" font-weight="600" fill="#fff"><text x="1292" y="798">seal gas</text><text x="1532" y="798" text-anchor="end">process gas</text></g>
+  <text x="1380" y="908" text-anchor="middle" font-size="14" font-weight="600" fill="#1c2630">labyrinth</text>
+  <text id="zVel" x="1380" y="1012" font-size="17" font-weight="700" text-anchor="middle" fill="#1c2630">-</text><text id="zMsg" x="1345" y="1052" font-size="15" font-weight="700" text-anchor="middle">-</text>
+  <g id="trend"></g>
+  <g id="highlights"></g>
+</svg>
+
+<div class="title">Pressurised Standstill<small>Stop, settle out and keep the seals clean</small></div>
+<div class="mode"><button id="mR">Running</button><button id="mS">Stop</button><button id="mT">Restart</button></div>
+<div class="card" id="card">
+  <div class="row"><span class="lbl">Calculated settle-out pressure</span><b id="t_sop">-</b></div>
+  <div class="slab"><label for="s_ps">Suction pressure</label><b id="t_ps">-</b></div>
+  <input type="range" id="s_ps" min="20" max="80" step="0.2">
+  <div class="slab"><label for="s_rise">Pressure rise over the compressor</label><b id="t_rise">-</b></div>
+  <input type="range" id="s_rise" min="6" max="40" step="0.5">
+  <div class="slab"><label for="s_f">Share of the gas volume at discharge pressure</label><b id="t_f">-</b></div>
+  <input type="range" id="s_f" min="5" max="60" step="1">
+  <div class="slab"><label for="s_ext">Pressure of the other source</label><b id="t_ext">-</b></div>
+  <input type="range" id="s_ext" min="20" max="100" step="1">
+  <div class="px"><span>Seal gas back-up</span><span><button id="b0">none</button> <button id="b1">booster</button> <button id="b2">other source</button></span></div>
+  <div class="px"><span>Anti-surge valve at a stop</span><button id="bA">-</button></div>
+  <div class="px"><span>Recorded stop in the charts</span><button id="bR">-</button></div>
+  <div class="note">Simplified model with example values.</div>
+</div>
+<div class="panel" id="panel"><h4>Control room <span id="clock"></span></h4>
+  <div class="tiles"><div class="tile" id="aD">Discharge − suction<br>below 5 bar</div><div class="tile" id="aQ">Labyrinth velocity<br>LOW</div><div class="tile" id="aS">Compressor<br>SURGE</div><div class="tile" id="aB">Back-up supply<br>in service</div></div>
+  <div class="read" id="read"></div>
+</div>
+
+<div class="menu" id="menu"></div>
+<div class="caption" id="caption"></div>
+<div class="nav">
+  <button id="prev" aria-label="Back"><i class="tri l"></i></button>
+  <span class="lbl" id="navLbl"></span>
+  <button id="next" aria-label="Next"><i class="tri r"></i></button>
+</div>
+</div>
+
+<script>
+/* =========================================================================
+   CONTENT - edit wording and example values here
+   Source: Compressor Seal & Systems Training, slides 36-38, 194, 270-272, 277, 280
+   ========================================================================= */
+var MODEL = {
+  rpm: 6100,
+  coast: [[0, 1], [5, .784], [10, .17], [15, .087], [25, .046], [30, 0]],   // time after the trip (s), speed / full speed: slide 37
+  tValves: 4, valveTime: 2, asvTime: 1.2,   // valves move this long after the trip and take this long (s)
+  equal: .62,                               // how fast the pressures equalise through the open anti-surge valve, 1/s
+  need: 3,                                  // bar needed for full seal gas flow
+  boostOn: 5, boostOff: 5.5, boostDp: 5,    // booster start/stop (slides 277, 280) and its pressure rise, bar
+  vFull: 7.5, vMin: 5, leak: .06            // labyrinth velocity at full flow, minimum (m/s); share of the seal gas that leaks through the faces
+};
+// Recorded stop, read from the chart on slide 37: seconds after the trip, value
+var RECORD = {
+  n: [[-15, 6100], [0, 6100], [5, 4780], [10, 1030], [15, 530], [25, 280], [30, 0], [65, 0]],
+  ps: [[-15, 50.8], [4, 50.8], [14, 53.1], [65, 52.3]],
+  pd: [[-15, 62.3], [0, 62.3], [4, 62.2], [5, 60.8], [6, 57.3], [7, 55.3], [8, 54.4], [10, 53.7], [14, 53.1], [24, 52.7], [65, 52.3]]
+};
+
+var COMPONENTS = {
+  asv: { x: 604, y: 330, title: "Anti-surge valve",
+    text: ["Connects discharge back to suction. Closed in normal operation, it opens fast at a stop.",
+           "The gas can then flow around the compressor instead of back through it, which would be surge."] },
+  bal: { x: 700, y: 726, title: "Balance line",
+    text: ["The space behind the balance piston is connected to suction. So in this compressor both seals see suction pressure, also the one at the discharge end.",
+           "Not every compressor is built like this: some have a different sealing pressure at each end."] },
+  tap: { x: 738, y: 212, title: "Seal gas from discharge",
+    text: ["The seal gas is taken from the discharge. It reaches the seals because discharge pressure is higher than sealing pressure."] },
+  boost: { x: 894, y: 366, title: "Seal gas booster",
+    text: ["Raises the pressure of the seal gas when the compressor cannot. Example: it starts when the difference falls below 5 bar.",
+           "See Ampliflow Piston Booster and T-Boost."] },
+  ext: { x: 1090, y: 268, title: "Other source",
+    text: ["For example back-up bottles or another gas stream. Its check valve opens only when its pressure is higher than the line, and it must be higher than the settle-out pressure."] },
+  lab: { x: 1440, y: 838, title: "Process side labyrinth",
+    text: ["Seal gas must flow through here towards the compressor. Usual minimum: about 5 m/s."] }
+};
+
+var BASE = { ps: 50.8, rise: 11.5, f: 20, ext: 60, back: 0, asv: 1, rec: 0 };
+var B = function (x) { return Object.assign({}, BASE, x || {}); };
+/* Each step:  title, text[], hl: parts to highlight, set: conditions,
+   sim: [phase, from, to, speed]: 'run', 'stop' or 'start'; plays from..to (s), then holds; speed = seconds per second */
+var CHAPTERS = [
+  { name: "Overview", steps: [
+    { title: "Stopped, but full of gas", set: B(), sim: ['run'],
+      text: ["A compressor is often stopped without emptying it. The gas is locked in and the seals must hold it while the shaft stands still.",
+             "Follow a stop step by step, and see why this is a difficult moment for a dry gas seal."] }
+  ]},
+  { name: "Running", steps: [
+    { title: "Normal operation", set: B(), sim: ['run'], hl: ["vin", "vout", "vas"],
+      text: ["The inlet and outlet valves are open and the anti-surge valve is closed. The compressor raises the pressure from 50.8 to 62.3 barg."] },
+    { title: "What the seals see", set: B(), sim: ['run'], hl: ["sl", "sr", "bal"],
+      text: ["Both seals are under suction pressure. The balance line connects the discharge-end seal to suction."] },
+    { title: "What drives the seal gas", set: B(), sim: ['run'], hl: ["sg", "zoom"],
+      text: ["Discharge pressure is higher than sealing pressure. That difference pushes clean gas through the panel to both seals.",
+             "In other words: the compressor makes its own seal gas flow."] }
+  ]},
+  { name: "Stop Sequence", steps: [
+    { title: "1. Trip: the driver stops", set: B(), sim: ['stop', 0, 4, 1], hl: ["n", "tN"],
+      text: ["The shaft coasts down. In the first seconds the pressures hardly change."] },
+    { title: "2. The valves move", set: B(), sim: ['stop', 4, 7, .7], hl: ["vin", "vout", "vas"],
+      text: ["The inlet and outlet valves close and lock the gas in. The anti-surge valve opens, and gas flows from discharge to suction."] },
+    { title: "3. The pressures meet", set: B(), sim: ['stop', 7, 16, 1.5], hl: ["tP", "sl", "sr"],
+      text: ["Discharge pressure falls and suction pressure rises until they are equal: the settle-out pressure (SOP), here 53.1 barg.",
+             "The seals now see more pressure than during running."] },
+    { title: "4. The shaft stands still", set: B(), sim: ['stop', 16, 45, 3], hl: ["n", "zoom"],
+      text: ["After about 30 seconds the shaft stops. The lift from the grooves is gone, but the pressure still pushes a little gas through the faces.",
+             "This is the pressurised standstill."] }
+  ]},
+  { name: "Settle-Out Pressure", steps: [
+    { title: "A recorded stop", set: B({ rec: 1 }), sim: ['stop', 0, 65, 4], hl: ["tP", "tN"],
+      text: ["The dashed lines are a real stop from the training. The model follows the same shape.",
+             "Afterwards the recorded pressure falls slowly. Cooling of the gas and leakage can both cause this."] },
+    { title: "What sets the pressure", set: B({ f: 45 }), sim: ['stop', 0, 40, 4], hl: ["card", "tP"],
+      text: ["Settle-out is the average of both sides, weighted by their gas volume. The suction side is usually larger, so the pressure ends close to suction.",
+             "Here 45 % of the volume is at discharge pressure instead of 20 %. The seals must hold 56 barg."] },
+    { title: "If the anti-surge valve stays closed", set: B({ asv: 0 }), sim: ['stop', 0, 40, 2.5], hl: ["vas", "tP"],
+      text: ["The gas has only one way back: through the compressor. The slowing impellers cannot hold the pressure and the flow reverses in shocks. That is surge.",
+             "The pressures still meet, but the compressor, bearings and seals take the load."] }
+  ]},
+  { name: "Seal Gas Is Lost", steps: [
+    { title: "No difference, no flow", set: B(), sim: ['stop', 0, 16, 2], hl: ["sg", "tV"],
+      text: ["Discharge and sealing pressure are now equal. Nothing pushes the seal gas any more, and the flow through the labyrinth stops.",
+             "Opening the control valve further does not help."] },
+    { title: "Process gas moves in", set: B(), sim: ['stop', 16, 70, 4], hl: ["zoom"],
+      text: ["The seal still leaks a little. Without seal gas, that gas comes from the compressor: unfiltered, with dust and liquid.",
+             "The dirt reaches the seal while it stands still and can damage the faces at the next start."] }
+  ]},
+  { name: "Keep It Flowing", steps: [
+    { title: "Booster", set: B({ back: 1 }), sim: ['stop', 0, 45, 3], hl: ["bo", "zoom"],
+      text: ["When the difference falls below 5 bar, the booster starts and takes over. The labyrinth keeps its flow of clean gas.",
+             "It must be able to run for as long as the compressor is under pressure."] },
+    { title: "Another source", set: B({ back: 2 }), sim: ['stop', 0, 45, 3], hl: ["ex", "zoom"],
+      text: ["A separate gas supply at 60 barg takes over through its check valve as soon as discharge pressure falls below it."] },
+    { title: "A source that is just too low", set: B({ back: 2, ext: 52 }), sim: ['stop', 0, 45, 3], hl: ["ex", "tV"],
+      text: ["52 barg is above the suction pressure of 50.8 barg, so on paper it looks fine. But the casing settles out at 53.1 barg and the check valve stays closed.",
+             "Choose every back-up supply for the settle-out pressure."] }
+  ]},
+  { name: "Restart", steps: [
+    { title: "Clean gas first", set: B({ back: 1 }), sim: ['start', 0, 45, 2.5], hl: ["bo", "vas"],
+      text: ["Seal gas flows before the shaft turns. The compressor starts with the anti-surge valve open, so there is little pressure rise yet.",
+             "When the valve closes, the difference comes back and the booster stops. If a standstill seal is fitted, release it before starting."] }
+  ]},
+  { name: "Try It", steps: [
+    { title: "Find a safe back-up", set: B({ ps: 40, rise: 30, f: 35, back: 2, ext: 48 }), sim: ['stop', 0, 60, 3], hl: ["card", "panel"],
+      text: ["A different compressor. The source is 8 bar above suction, but the labyrinth loses its flow. How much pressure does it need?",
+             "Change the sliders, then press Stop to play it again."] }
+  ]},
+  { name: "Summary", steps: [
+    { title: "What to remember", set: B({ back: 1 }), sim: ['stop', 0, 45, 3],
+      text: ["At a stop: inlet and outlet close, anti-surge valve opens.",
+             "The pressures settle out. The seals see more than suction pressure.",
+             "The compressor no longer drives its own seal gas.",
+             "A booster or another source must keep clean gas flowing, at settle-out pressure, for as long as the casing is under pressure."] }
+  ]}
+];
+
+/* =========================================================================
+   ENGINE
+   ========================================================================= */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = $('stage'), W = 1980, H = 1080;
+  function fit() {
+    var s = Math.min(innerWidth / W, innerHeight / H);
+    stage.style.transform = 'scale(' + s + ') translate(-50%, -50%)';
+  }
+  addEventListener('resize', fit); fit();
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+  function interp(tab, x) {
+    if (x <= tab[0][0]) return tab[0][1];
+    for (var i = 1; i < tab.length; i++) if (x <= tab[i][0]) return tab[i - 1][1] + (tab[i][1] - tab[i - 1][1]) * (x - tab[i - 1][0]) / (tab[i][0] - tab[i - 1][0]);
+    return tab[tab.length - 1][1];
+  }
+
+  // ---- model: two gas volumes (suction side, discharge side) that are locked in at a stop. x = state, x.t = time since the event ----
+  var S = Object.assign({}, BASE), paused = false, speed = 1, x, hist = [], DT = .05, hold = Infinity, rate = 2.5;
+  function sop() { return S.ps + S.rise * S.f / 100; }
+  function fresh() { return { phase: 'run', t: 0, n: 1, ps: S.ps, pd: S.ps + S.rise, vin: 1, vout: 1, as: 0, boost: 0, bOn: false, foul: 0, surge: 0, q: 1, v: MODEL.vFull }; }
+  function advance(dt) {
+    var M = MODEL, f = S.f / 100, k = function (v, target, tau) { return v + (target - v) * Math.min(1, dt / tau); };
+    x.t += dt; x.surge = 0; x.rec = 0;
+    if (x.phase === 'run') {
+      x.n = 1; x.vin = x.vout = 1; x.as = 0; x.ps = k(x.ps, S.ps, .8); x.pd = k(x.pd, S.ps + S.rise, .8);
+    } else if (x.phase === 'stop') {
+      x.n = interp(M.coast, x.t); var a = clamp((x.t - M.tValves) / M.valveTime, 0, 1); x.vin = x.vout = 1 - a;
+      x.as = S.asv ? clamp((x.t - M.tValves) / M.asvTime, 0, 1) : 0;
+      var dp = x.pd - x.ps, d = x.as * M.equal * dp * (.16 / (f * (1 - f)));
+      if (!S.asv && a > .5) {                                            // gas goes back through the slowing impellers
+        var over = dp - S.rise * x.n * x.n; if (over > 0) { d = (x.n > .12 ? (Math.sin(x.t * 4.2) > 0 ? 1.8 : 0) : .35) * over; x.surge = x.n > .12 ? 1 : 0; x.rec = x.n > .12 && d === 0 ? .3 : -1; }
+      }
+      d = Math.min(d * dt, Math.max(0, dp)); x.pd -= d * (1 - f); x.ps += d * f; x.eq = d / dt;
+    } else {
+      x.vin = clamp(x.t / 4, 0, 1); x.n = interp([[6, 0], [18, 1]], x.t); x.as = 1 - clamp((x.t - 22) / 8, 0, 1); x.vout = clamp((x.t - 28) / 3, 0, 1);
+      if (x.vin > .2) x.ps = k(x.ps, S.ps, 2); x.pd = k(x.pd, x.ps + S.rise * x.n * x.n * (1 - .85 * x.as), 1);
+    }
+    // seal gas supply: discharge, with booster or other source
+    var diff = x.pd - x.ps;
+    if (S.back === 1) { if (diff < M.boostOn) x.bOn = true; else if (diff > M.boostOff) x.bOn = false; } else x.bOn = false;
+    x.boost = k(x.boost, x.bOn ? 1 : 0, .9);
+    x.ext = S.back === 2 && S.ext > x.pd + .05 && S.ext > x.ps ? 1 : 0;
+    var src = x.ext ? S.ext : x.pd + M.boostDp * x.boost;
+    x.q = Math.sqrt(clamp((src - x.ps) / M.need, 0, 1)); if (x.q < .01) x.q = 0;
+    x.v = M.vFull * (x.q - M.leak) / (1 - M.leak);                       // negative: process gas flows to the seal
+    var target = x.v >= M.vMin ? 0 : clamp((M.vMin - x.v) / M.vMin, 0, 1); x.foul = k(x.foul, target, target > x.foul ? 9 : 5);
+  }
+  var clk = 0, ev = null, nextS = 0;                                     // chart clock, start of the event on it
+  function sample() { hist.push([clk, x.ps, x.pd, x.n * MODEL.rpm, x.v]); if (hist.length > 1500) hist.shift(); nextS = clk + .2; }
+  function tick(dt) { while (dt > 1e-9) { var d = Math.min(DT, dt); advance(d); clk += d; dt -= d; if (clk >= nextS) sample(); } if (x.phase === 'start' && x.t > 45) { x.phase = 'run'; } }
+  function begin(phase, from) {
+    x = fresh(); if (phase === 'start') { x.phase = 'stop'; for (var i = 0; i < 80 / DT; i++) advance(DT); if (S.back) x.foul = 0; }
+    if (phase !== 'start') for (i = 0; i < 40; i++) advance(DT);
+    hist = []; clk = 0; nextS = 0; for (i = 0; i < 380; i++) { sample(); clk += .2; }
+    ev = phase === 'run' ? null : clk; x.t = 0; x.phase = phase; nextS = clk; if (from) tick(from);
+  }
+
+  // ---- gas particles; signed rate gives the direction ----
+  var SEAL = [255, 204, 55], PROC = [226, 84, 70], EXT = [126, 214, 150], PLO = [248, 205, 197], PHI = [196, 58, 44], streams = [];
+  function rgb(c) { return 'rgb(' + c.map(Math.round).join(',') + ')'; }
+  function mix(a, b, t) { return a.map(function (v, i) { return v + (b[i] - v) * t; }); }
+  function light(c) { return mix(c, [255, 255, 255], .3); }
+  function pcol(p) { return rgb(mix(PLO, PHI, clamp((p - S.ps + 2) / (S.rise + 3), 0, 1))); }
+  function stream(d, n, o, col, rate, group) {
+    var p = el('path', { d: d, fill: 'none' }, $('art')), len = p.getTotalLength(), pts = [];
+    for (var L = 0; L <= len; L += 2) { var q = p.getPointAtLength(L); pts.push([q.x, q.y]); } p.remove();
+    var it = []; for (var i = 0; i < n; i++) it.push({ u: (i + Math.random() * .6) / n, o: Math.random() * 2 - 1, r: (i * .618) % 1, el: el('circle', { r: o.r || 3.6, stroke: '#4f5a64', 'stroke-width': .9 }, $(group || 'dots')) });
+    streams.push({ pts: pts, len: len, it: it, col: col, rate: rate, w: o.w || 0, reach: o.reach, v: o.v || 1 });
+  }
+  var red = function () { return [255, 236, 230]; }, sg = function () { return x.ext ? EXT : SEAL; }, cav = function () { return mix(sg(), PROC, x.foul); };
+  var through = function () { return x.phase === 'stop' ? (x.surge || x.rec ? x.rec : x.n * x.vin) : x.n * Math.max(x.vin * x.vout, x.phase === 'start' ? x.as : 0); };
+  var IMP = 'M355 484 V540 H398 L424 500 L428 489 H446 L462 540 H488 L514 500 L518 489 H536 L552 540 H578 L604 500 L608 489 H640 L705 500 V302';
+  stream('M44 165 H355 V280', 26, { w: 8 }, red, function () { return x.vin < .05 ? 0 : x.phase === 'start' ? x.n * x.vout : x.n * x.vin; });
+  stream('M355 280 V484', 12, { w: 8 }, red, through);
+  stream(IMP, 40, { w: 3 }, red, through);
+  stream('M705 302 V165 H1106', 32, { w: 8 }, red, function () { return x.vout < .05 ? 0 : x.n * x.vout; });
+  stream('M705 290 H355', 24, { w: 8 }, red, function () { return x.phase === 'start' ? x.as * x.n : x.phase === 'stop' && S.asv ? clamp((x.eq || 0) / 2.5, 0, 1) : 0; });
+  stream('M717 240 H960', 14, { w: 2 }, function () { return SEAL; }, function () { return x.ext ? 0 : x.q * (1 - x.boost); });
+  stream('M717 240 H760 V318 H870 V240 H960', 20, { w: 2 }, function () { return SEAL; }, function () { return x.ext ? 0 : x.q * x.boost; });
+  stream('M1106 240 H960', 10, { w: 2 }, function () { return EXT; }, function () { return x.ext * x.q; });
+  stream('M960 240 V395 H200 V500', 46, { w: 2 }, sg, function () { return x.q; });
+  stream('M960 395 V500', 7, { w: 2 }, sg, function () { return x.q; });
+  stream('M200 490 V553 H318', 12, { w: 1.5 }, sg, function () { return clamp(x.v / 7.5, 0, 1); });
+  stream('M960 490 V553 H842', 12, { w: 1.5 }, sg, function () { return clamp(x.v / 7.5, 0, 1); });
+  // close-up
+  stream('M1267 780 V955 L1300 964 H1530', 60, { w: 9 }, sg, function () { return clamp(x.v / 7.5, 0, 1); }, 'zDots');
+  stream('M1267 830 H1197 V962', 12, { w: 1, r: 3, v: .35 }, cav, function () { return .6; }, 'zDots');
+  stream('M1532 850 L1500 950 L1460 964 H1300 L1267 955 V830 H1197 V962', 70, { w: 9, v: .4, reach: function () { return x.v >= 5 ? .16 : .16 + .84 * Math.max(clamp((5 - x.v) / 12, 0, .4), x.foul); } }, function () { return [150, 40, 30]; }, function () { return .8; }, 'zDots');
+  function drawStreams(dt) {
+    streams.forEach(function (s) {
+      var r = s.rate(), a = Math.abs(r), v = a < .02 ? 0 : Math.sign(r) * dt * s.v * (50 + 170 * a) / s.len, c = rgb(s.col()), reach = s.reach ? s.reach() : 1;
+      s.it.forEach(function (p) {
+        p.u = (p.u + v + 1) % 1; var show = a >= .02 && p.r < .25 + a && p.u <= reach; p.el.setAttribute('opacity', show ? 1 : 0); if (!show) return;
+        var i = Math.min(s.pts.length - 2, Math.floor(p.u * (s.pts.length - 1))), m = s.pts[i], b = s.pts[i + 1];
+        var dx = b[0] - m[0], dy = b[1] - m[1], l = Math.hypot(dx, dy) || 1, w = s.w; if (s.reach && m[0] < 1200) w = 1;
+        p.el.setAttribute('cx', (m[0] - dy / l * p.o * w).toFixed(1)); p.el.setAttribute('cy', (m[1] + dx / l * p.o * w).toFixed(1)); p.el.setAttribute('fill', c);
+      });
+    });
+  }
+  var teeth = ''; for (var i = 0; i < 7; i++) teeth += 'M' + (1302 + i * 22.5) + ' 944h21l-10.5 26z'; el('path', { d: teeth }, $('zTeeth'));
+  ['vIn', 'vOut', 'vAs'].forEach(function (k) { el('path', { d: 'M-24 -18 L24 18 V-18 L-24 18 Z', stroke: '#1c2630', 'stroke-width': 2.5 }, $(k)); });
+
+  // ---- trends ----
+  var CC = { s: '#e08a00', d: '#b3261e', n: '#0a86c8', v: '#2fa35c' };
+  var TR = [{ t: 'Pressures, barg', lines: [[CC.d, 2, 'pd', 'discharge'], [CC.s, 1, 'ps', 'suction']] },
+    { t: 'Speed, rpm', min: 0, max: 7000, ticks: [0, 2000, 4000, 6000], lines: [[CC.n, 3, 'n']] },
+    { t: 'Labyrinth velocity, m/s', min: -2, max: 10, ticks: [0, 5, 10], lines: [[CC.v, 4]] }];
+  TR.forEach(function (c, i) {
+    var x0 = 40 + i * 360, g = $('trend'); c.x = x0 + 42; c.w = 294; c.y = function (v) { return 1020 - clamp((v - c.min) / (c.max - c.min), 0, 1) * 182; };
+    el('rect', { x: x0, y: 788, width: 350, height: 268, rx: 10, fill: '#f7f9fa', stroke: '#dfe5ea' }, g);
+    el('text', { x: x0 + 14, y: 812, 'font-size': 15, 'font-weight': 700, fill: '#1c2630' }, g).textContent = c.t;
+    c.grid = el('g', {}, g);
+    c.lines.forEach(function (l) { l.rec = el('path', { fill: 'none', stroke: '#1c2630', 'stroke-width': 1.8, 'stroke-dasharray': '6 5' }, g); l.el = el('path', { fill: 'none', stroke: l[0], 'stroke-width': 3, 'stroke-linejoin': 'round' }, g); l.rec.parentNode.appendChild(l.rec);
+      if (l[3]) { l.tag = el('text', { 'font-size': 13, 'font-weight': 700, fill: l[0], x: c.x + 4 }, g); l.tag.textContent = l[3]; } });
+  });
+  function drawTrends() {
+    var P = TR[0], hi = S.ps + S.rise; if (S.back === 2) hi = Math.max(hi, Math.min(S.ext, hi + 10)); P.min = Math.floor((S.ps - 4) / 5) * 5; var stepP = hi + 3 - P.min > 40 ? 20 : hi + 3 - P.min > 24 ? 10 : 5; P.max = P.min + Math.ceil((hi + 3 - P.min) / stepP) * stepP;
+    P.ticks = []; for (var v = P.min; v <= P.max; v += stepP) P.ticks.push(v);
+    var a = ev !== null && clk - ev < 75 ? ev - 15 : clk - 75, b = a + 90 - (ev !== null && clk - ev < 75 ? 0 : 15), key = [P.min, P.max, S.ps, S.rise, S.f, S.back, S.ext, ev === null, Math.round((a - (ev || 0)) * 4)].join();
+    TR.forEach(function (c, i) {
+      var X = function (t) { return c.x + (t - a) / (b - a) * c.w; };
+      if (drawTrends.key !== key) {
+        var g = c.grid; g.innerHTML = '';
+        c.ticks.forEach(function (v) { el('path', { d: 'M' + c.x + ' ' + c.y(v) + ' h' + c.w, stroke: '#dfe5ea' }, g); el('text', { x: c.x - 7, y: c.y(v) + 4, 'text-anchor': 'end', 'class': 'ax' }, g).textContent = v; });
+        var lim = function (v, t, col, right) { el('path', { d: 'M' + c.x + ' ' + c.y(v) + ' h' + c.w, stroke: col, 'stroke-width': 1.5, 'stroke-dasharray': '6 5' }, g); el('text', { x: c.x + c.w - 2, y: c.y(v) + (right || -5), 'text-anchor': 'end', 'font-size': 12, 'font-weight': 600, fill: col }, g).textContent = t; };
+        if (i === 0 && ev !== null) lim(sop(), 'settle-out ' + sop().toFixed(1), '#5b6875', S.back === 2 && S.ext < sop() ? -5 : 15);
+        if (i === 0 && S.back === 2) lim(S.ext, 'other source', '#2fa35c', S.ext < sop() ? 15 : -5);
+        if (i === 2) lim(MODEL.vMin, 'minimum', '#d0321d', 15);
+        if (ev !== null) for (var s = -15; s <= 300; s += 15) if (ev + s >= a - .01 && ev + s <= b + .01) {
+          el('path', { d: 'M' + X(ev + s).toFixed(1) + ' 838 V1020', stroke: s ? '#edf0f3' : '#8f9aa4', 'stroke-width': s ? 1 : 1.5 }, g);
+          el('text', { x: X(ev + s), y: 1038, 'text-anchor': 'middle', 'class': 'ax' }, g).textContent = s ? (s > 0 ? '+' : '−') + Math.abs(s) + (s === 15 ? ' s' : '') : x.phase === 'stop' ? 'trip' : 'start';
+        }
+      }
+      c.lines.forEach(function (l) {
+        var d = ''; hist.forEach(function (h) { if (h[0] >= a) d += (d ? 'L' : 'M') + X(h[0]).toFixed(1) + ' ' + c.y(h[l[1]]).toFixed(1); });
+        l.el.setAttribute('d', d || 'M0 0');
+        var rd = ''; if (S.rec && l[2] && ev !== null && x.phase === 'stop') RECORD[l[2]].forEach(function (p) { if (ev + p[0] >= a) rd += (rd ? 'L' : 'M') + X(ev + p[0]).toFixed(1) + ' ' + c.y(p[1]).toFixed(1); });
+        l.rec.setAttribute('d', rd || 'M0 0'); if (l.tag) { var h0 = hist.find(function (h) { return h[0] >= a; }); l.tag.setAttribute('y', c.y(h0 ? h0[l[1]] : 0) + (l[1] === 2 ? -7 : 16)); }
+      });
+    });
+    drawTrends.key = key;
+  }
+
+  // ---- card ----
+  var bg = function (v) { return v.toFixed(1) + ' barg'; }, SL = { ps: bg, rise: function (v) { return v.toFixed(1) + ' bar'; }, f: function (v) { return v + ' %'; }, ext: bg };
+  function isBase() { return S.ps === BASE.ps && S.rise === BASE.rise && S.f === BASE.f && S.asv; }
+  function sync() {
+    Object.keys(SL).forEach(function (k) { $('s_' + k).value = S[k]; $('t_' + k).textContent = SL[k](S[k]); }); $('t_sop').textContent = bg(sop());
+    [0, 1, 2].forEach(function (i) { $('b' + i).classList.toggle('on', S.back === i); }); $('s_ext').disabled = S.back !== 2; $('s_ext').style.opacity = S.back === 2 ? 1 : .4;
+    $('bA').textContent = S.asv ? 'opens' : 'stays closed'; $('bA').classList.toggle('on', !!S.asv); $('bR').textContent = S.rec ? 'shown' : 'hidden'; $('bR').classList.toggle('on', !!S.rec);
+  }
+  // changes to the gas volumes replay the stop up to the present moment, so the settled pressure fits the sliders
+  function replay() { if (x.phase === 'stop') { var t = x.t; begin('stop', t); } else if (x.phase === 'start') { t = x.t; begin('start', t); } }
+  Object.keys(SL).forEach(function (k) { $('s_' + k).oninput = function () { S[k] = +this.value; if (k !== 'ext' && !isBase()) S.rec = 0; sync(); if (k !== 'ext') replay(); else free(); }; });
+  [0, 1, 2].forEach(function (i) { $('b' + i).onclick = function () { S.back = i; sync(); free(); }; });
+  $('bA').onclick = function () { S.asv = S.asv ? 0 : 1; sync(); replay(); };
+  $('bR').onclick = function () { S.rec = S.rec ? 0 : 1; if (S.rec) Object.assign(S, { ps: BASE.ps, rise: BASE.rise, f: BASE.f, asv: 1 }); sync(); replay(); };
+  function free() { hold = Infinity; rate = 2.5; }
+  $('mR').onclick = function () { begin('run'); free(); setHighlights([]); };
+  $('mS').onclick = function () { begin('stop'); free(); setHighlights([]); };
+  $('mT').onclick = function () { begin('start'); free(); setHighlights([]); };
+
+  // ---- (i) buttons and highlights ----
+  var activeInfo = null;
+  Object.keys(COMPONENTS).forEach(function (k) {
+    var c = COMPONENTS[k], b = document.createElement('button');
+    b.className = 'info'; b.textContent = 'i'; b.title = c.title;
+    b.style.left = c.x + 'px'; b.style.top = c.y + 'px';
+    b.onclick = function () { showInfo(activeInfo === k ? null : k); };
+    stage.appendChild(b); c.btn = b;
+  });
+  var HL = { vin: [104, 108, 92, 102], vout: [850, 108, 100, 102], vas: [380, 244, 200, 94], asv: [380, 244, 200, 94], sl: [94, 406, 122, 66], sr: [946, 406, 122, 66], bal: [322, 742, 526, 36], n: [456, 562, 148, 46], sg: [716, 226, 400, 180], tap: [690, 222, 60, 36],
+    bo: [778, 286, 74, 86], boost: [778, 286, 74, 86], ex: [972, 204, 146, 50], ext: [972, 204, 146, 50], zoom: [1142, 770, 406, 290], lab: [1294, 856, 172, 126], tP: [36, 784, 358, 276], tN: [396, 784, 358, 276], tV: [756, 784, 358, 276], card: [1142, 122, 406, 0], panel: [1142, 532, 406, 0] };
+  function setHighlights(list) {
+    var g = $('highlights'); g.innerHTML = ''; HL.card[3] = $('card').offsetHeight + 16; HL.panel[1] = $('panel').offsetTop - 8; HL.panel[3] = $('panel').offsetHeight + 16;
+    (list || []).forEach(function (k) { var r = HL[k]; el('rect', { x: r[0], y: r[1], width: r[2], height: r[3], rx: 10, fill: 'none', stroke: '#0a86c8', 'stroke-width': 5, 'class': 'hl' }, g); });
+  }
+
+  // ---- chapters / steps ----
+  var ch = 0, st = 0, menu = $('menu');
+  CHAPTERS.forEach(function (c, i) {
+    var b = document.createElement('button'); b.textContent = c.name;
+    b.onclick = function () { go(i, 0); }; menu.appendChild(b);
+  });
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function paras(t) { return t.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join(''); }
+  function renderCaption() {
+    var cap = $('caption');
+    if (activeInfo) {
+      var c = COMPONENTS[activeInfo];
+      cap.innerHTML = '<button class="close" aria-label="Close">×</button><h3>' + esc(c.title) + '</h3>' + paras(c.text);
+      cap.querySelector('.close').onclick = function () { showInfo(null); };
+    } else {
+      var s = CHAPTERS[ch].steps[st], n = CHAPTERS[ch].steps.length;
+      cap.innerHTML = (n > 1 ? '<div class="stepno">' + esc(CHAPTERS[ch].name) + ' · ' + (st + 1) + ' / ' + n + '</div>' : '') +
+        '<h3>' + esc(s.title) + '</h3>' + paras(s.text);
+    }
+  }
+  function showInfo(k) {
+    activeInfo = k;
+    Object.keys(COMPONENTS).forEach(function (key) { COMPONENTS[key].btn.classList.toggle('on', key === k); });
+    renderCaption(); setHighlights(k ? [k] : CHAPTERS[ch].steps[st].hl);
+  }
+  function go(c, s) {
+    ch = c; st = s;
+    var steps = CHAPTERS[ch].steps, m = steps[st].sim;
+    Object.assign(S, steps[st].set); sync();
+    begin(m[0], m[1] || 0); hold = m[2] || Infinity; rate = m[3] || 2.5;
+    activeInfo = null;
+    Object.keys(COMPONENTS).forEach(function (k) { COMPONENTS[k].btn.classList.remove('on'); });
+    Array.prototype.forEach.call(menu.children, function (b, i) { b.classList.toggle('on', i === ch); });
+    renderCaption(); setHighlights(steps[st].hl);
+    var last = ch === CHAPTERS.length - 1 && st === steps.length - 1;
+    $('prev').disabled = ch === 0 && st === 0;
+    $('next').disabled = last;
+    $('navLbl').textContent = last ? '' : (st < steps.length - 1 ? 'Next' : 'Next: ' + CHAPTERS[ch + 1].name);
+  }
+  function step(dir) {
+    var n = CHAPTERS[ch].steps.length;
+    if (dir > 0) { if (st < n - 1) go(ch, st + 1); else if (ch < CHAPTERS.length - 1) go(ch + 1, 0); }
+    else { if (st > 0) go(ch, st - 1); else if (ch > 0) go(ch - 1, CHAPTERS[ch - 1].steps.length - 1); }
+  }
+  $('next').onclick = function () { step(1); };
+  $('prev').onclick = function () { step(-1); };
+  addEventListener('keydown', function (e) {
+    if (e.target.type === 'range') return;           // arrows move the slider there
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') step(1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') step(-1);
+  });
+
+  // ---- render ----
+  var spin = 0;
+  function verdict() {
+    if (x.surge) return ['Surge', 'Gas flows back through the slowing impellers because the anti-surge valve is closed.'];
+    if (x.phase === 'run') return ['Running normally', 'The compressor drives its own seal gas.'];
+    if (x.v < MODEL.vMin) {
+      if (S.back === 2 && S.ext <= x.ps + .05) return ['No clean gas to the seals', 'The other source is below the pressure in the casing: its check valve stays closed.'];
+      if (S.back === 2) return ['Too little clean gas to the seals', 'The other source is not far enough above the pressure in the casing.'];
+      if (S.back === 1) return ['Booster is starting', 'The labyrinth velocity is low for a moment.'];
+      return ['No clean gas to the seals', 'Discharge and sealing pressure are too close, and there is no back-up. Process gas moves towards the seals.'];
+    }
+    if (x.phase === 'start') return [x.t < 6 ? 'Ready to start' : x.as > 0 ? 'Starting' : 'Running normally', x.bOn || x.ext ? 'The back-up supply still feeds the seals.' : 'The compressor drives the seal gas again.'];
+    if (x.n > 0) return ['Compressor is stopping', x.bOn || x.ext ? 'The back-up supply keeps clean gas flowing.' : 'There is still enough pressure difference for the seal gas.'];
+    return ['Pressurised standstill', 'The seals hold ' + x.ps.toFixed(1) + ' barg and clean gas keeps flowing.'];
+  }
+  function valve(id, tid, o) { $(id).firstChild.setAttribute('fill', rgb(mix([208, 50, 29], [47, 163, 92], o))); var t = o > .98 ? 'open' : o < .02 ? 'closed' : 'moving'; $(tid).textContent = t; $(tid).setAttribute('fill', o > .5 ? '#1f7a43' : '#b3261e'); }
+  function render(dt) {
+    spin = (spin + dt * 200 * x.n) % 30; $('shaftSpin').setAttribute('transform', 'translate(0 ' + (-spin).toFixed(1) + ')');
+    var cs = pcol(x.ps), cd = pcol(x.pd), d = x.pd - x.ps, lab = x.ps.toFixed(1) + ' barg';
+    ['pRecS', 'pSuc', 'pBal'].forEach(function (k) { $(k).setAttribute('stroke', cs); }); ['pRecD', 'pDis'].forEach(function (k) { $(k).setAttribute('stroke', cd); });
+    $('pInUp').setAttribute('stroke', pcol(S.ps)); $('pOutDn').setAttribute('stroke', pcol(S.ps + S.rise));
+    [0, .33, .66, 1, 0].forEach(function (k, i) { $('z' + i).setAttribute('fill', pcol(x.ps + d * k)); });
+    var c = rgb(light(cav())), on = rgb(light(SEAL)), off = '#e4e8eb', head = x.q > .02 ? rgb(light(sg())) : '#efe6c4';
+    ['cavL', 'cavR', 'zCav', 'zGap', 'zFilm'].forEach(function (k) { $(k).setAttribute('fill', c); }); $('zGap').setAttribute('fill', x.v < 0 ? rgb(light(mix(sg(), PROC, .3 + .7 * x.foul))) : c);
+    $('sA').setAttribute('stroke', on); $('sB').setAttribute('stroke', S.back === 1 ? on : off); $('sX').setAttribute('stroke', S.back === 2 ? rgb(light(EXT)) : off); $('sH').setAttribute('stroke', head);
+    $('bo').setAttribute('fill', S.back !== 1 ? '#f2f4f5' : x.bOn ? '#bfe8cd' : '#fff'); $('boR').setAttribute('fill', x.bOn ? '#2fa35c' : '#c3cad0'); $('boT').textContent = S.back !== 1 ? 'booster: none' : x.bOn ? 'booster: running' : 'booster: ready';
+    $('exT').textContent = S.back !== 2 ? 'other source: none' : 'other source: ' + S.ext + ' barg';
+    var g = 1 + 5 * Math.min(1, x.n * 4); $('zFilm').setAttribute('width', g + 1); $('zFilm').setAttribute('x', 1199 - g); $('zBlue').setAttribute('x', 1166 - g);
+    valve('vIn', 'tIn', x.vin); valve('vOut', 'tOut', x.vout); valve('vAs', 'tAs', x.as);
+    $('rN').textContent = Math.round(x.n * MODEL.rpm / 10) * 10 + ' rpm'; $('rPs').textContent = lab; $('rPd').textContent = x.pd.toFixed(1) + ' barg'; $('rL').textContent = lab; $('rR').textContent = lab;
+    $('rQ').textContent = Math.round(x.q * 100) + ' %'; $('rQ').classList.toggle('alarm', x.v < MODEL.vMin);
+    var bad = x.v < MODEL.vMin; $('zVel').textContent = x.v < 0 ? 'flow towards the seal' : x.v.toFixed(1) + ' m/s';
+    $('zMsg').textContent = x.v < 0 ? 'Process gas moves towards the seal' : bad ? 'Too slow to hold process gas back' : x.foul > .25 ? 'Clean gas is flushing the seal' : 'Process gas held back'; $('zMsg').setAttribute('fill', bad ? '#d0321d' : '#1f7a43');
+    $('aD').className = 'tile' + (d < 5 ? ' warn' : ''); $('aQ').className = 'tile' + (bad ? ' trip' : ''); $('aS').className = 'tile' + (x.surge ? ' trip' : ''); $('aB').className = 'tile' + (x.bOn || x.ext ? ' ok' : '');
+    $('clock').textContent = x.phase === 'run' ? '' : '· ' + Math.floor(x.t + .001) + ' s after the ' + (x.phase === 'stop' ? 'trip' : 'start command');
+    $('mR').classList.toggle('on', x.phase === 'run'); $('mS').classList.toggle('on', x.phase === 'stop'); $('mT').classList.toggle('on', x.phase === 'start');
+    var w = verdict(), h = '<b>' + w[0] + '</b>' + w[1]; if (render.h !== h) { $('read').innerHTML = h; render.h = h; }
+    drawStreams(dt); drawTrends();
+  }
+  function run(dt) { var d = dt * rate; if (x.phase !== 'run' && x.t + d > hold) d = Math.max(0, hold - x.t); if (d > 0) tick(d); }
+
+  // ---- loop ----
+  var last = performance.now();
+  function frame(t) {
+    var dt = Math.max(0, Math.min(0.05, (t - last) / 1000)); last = t;
+    if (!paused) { dt *= speed; run(dt); render(dt); }
+    requestAnimationFrame(frame);
+  }
+  // optional deep link: ?ch=2&st=1  (chapter / step, 0-based); warm=5 skips ahead 5 s
+  var q = new URLSearchParams(location.search);
+  var qc = Math.min(CHAPTERS.length - 1, Math.max(0, +q.get('ch') || 0));
+  go(qc, Math.min(CHAPTERS[qc].steps.length - 1, Math.max(0, +q.get('st') || 0)));
+  for (var w = +q.get('warm') || 0; w > 0; w -= 0.05) { run(0.05); drawStreams(0.05); }
+  render(0);
+  requestAnimationFrame(frame);
+
+  // ---- player bridge API (see assets/anim-bridge.js) ----
+  window.AnimAPI = {
+    width: W, height: H,
+    pause: function () { paused = true; },
+    play: function () { paused = false; last = performance.now(); },
+    setSpeed: function (s) { speed = s; },
+    goTo: function (c, s) { go(c, s || 0); }
+  };
+})();
+</script>
+</body>
+</html>

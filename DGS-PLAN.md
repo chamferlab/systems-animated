@@ -22,7 +22,7 @@ Suggested order, from a read-through of the whole deck (2026-12-30).
 | 6 | Why the gap stays at 3 µm | Opening and closing force curves with a live gap | 56–73 | first version, to review |
 | 7 | Double seal (Gaspac D) and its failures (`dgs-gaspac-d`) | Barrier gas flow, P2–P1 trip, failure on either side | 94–96, 228–233, 311–317 | first version, to review |
 | 8 | Pressurised standstill (`dgs-standstill`) | Stop, valves close, anti-surge valve opens, settle out, back-up seal gas, restart | 36–38, 270–272 | first version, to review |
-| 9 | Separation seals | Labyrinth, contacting ring and CIRCPAC lift-off: gas use and wear | 108–132 | |
+| 9 | Separation seals (`dgs-separation-seals`) | Labyrinth, contacting ring, CIRCPAC and CIRCPAC LO: gap, gas use and wear | 108–132 | first version, to review |
 | 10 | Contamination and hang-up | What gets in, where it collects, what the seal does | 329–363 | |
 | 11 | Cleanpac | Droplets through mesh pad, vanes, cyclone, coalescing filter | 244–256 | |
 | 12 | Misalignment and swash | Dynamic sealing element rubbing on every turn | 364–368 | |
@@ -46,3 +46,6 @@ Overlap: "Dry Gas Seal" (`dgs-gas-film`) already shows lift-off, vibration and h
 - Slides 323 and 328: the text says process leakage can enter the secondary seal, but the pressure row still shows P2 < P3. That flow needs P2 > P3, which is what the animation shows.
 - Slide 221: alarm 2.5 times and trip 5 to 10 times normal leakage. The animation applies this to the total primary vent flow; the low flow (50 %), P2 (2 barg) and PX (0.1 barg) limits are own examples.
 - Slide 37: the recorded stop (50.8 / 62.3 barg, settling at about 53 barg) was read from the chart by eye. The gas volume share of 20 % is calculated from it. Pressure needed for full seal gas flow (3 bar), booster pressure rise (5 bar) and the restart timing in `dgs-standstill` are own examples.
+- Slides 124 and 128: the pressure axis says barg but starts at 1.0 with zero consumption. `dgs-separation-seals` reads it as bar absolute (0 to 0.6 barg), which also fits slide 115.
+- Slides 115 and 124 disagree on the standstill consumption of the standard carbon ring: about 2 against 6.2 at 0.6 barg, while the running value is 0.9 in both. The animation uses slide 124.
+- `dgs-separation-seals`: labyrinth curves are read by eye from slide 115 (standstill above 0.45 barg is extended). Working pressures (0.05 and 0.3 barg), 10 m/s at those pressures, shaft growth of 0.02 mm and the wear of the contacting ring are own examples.

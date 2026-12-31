@@ -513,6 +513,56 @@ window.CATALOG = /*CATALOG-START*/
     "added": "2026-12-31"
   },
   {
+    "id": "dgs-separation-seals",
+    "title": "Separation Seals",
+    "subtitle": "Labyrinth, contacting ring and CIRCPAC",
+    "category": "dgs",
+    "summary": "The seal between the dry gas seal and the bearing. Compare a labyrinth, a contacting carbon ring, CIRCPAC and CIRCPAC LO on gap, gas use and wear.",
+    "description": [
+      "A separation seal keeps bearing oil out of the dry gas seal and leakage gas out of the bearing housing. Separation gas enters in the middle and must flow to both sides at 5 m/s or more.",
+      "Switch between four designs and see how the gap changes when the shaft warms up, cools down or runs off centre, and what that does to the gas consumption.",
+      "This animation is built in SVG and JavaScript. The consumption curves of the labyrinth, CIRCPAC and CIRCPAC LO follow the training charts in relative numbers; gaps, velocities and wear are simplified examples, not design data."
+    ],
+    "keyPoints": [
+      "Two streams of separation gas, at least 5 m/s each: one to the vent, one to the bearing.",
+      "Separation gas on before the lube oil pump starts.",
+      "Labyrinth: wide fixed gap, no wear, highest gas consumption.",
+      "Contacting ring: little gas when new, then wear, carbon dust and a changing gap.",
+      "CIRCPAC: fixed bore without contact, uses more gas when the shaft is cold.",
+      "CIRCPAC LO: floats on a thin gas film, almost the same consumption running and at standstill."
+    ],
+    "chapters": [
+      "Overview",
+      "Two Streams",
+      "Labyrinth",
+      "Contacting Ring",
+      "CIRCPAC",
+      "CIRCPAC LO",
+      "Try It",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through and the menu on the right to switch chapters. The four designs at the top, the sliders and the switches work in every chapter. Click the (i) buttons for details of a part.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "dry gas seal",
+      "DGS",
+      "separation seal",
+      "separation gas",
+      "labyrinth",
+      "carbon ring",
+      "CIRCPAC",
+      "CIRCPAC LO",
+      "lift-off",
+      "bearing",
+      "oil mist",
+      "nitrogen",
+      "gas consumption",
+      "wear"
+    ],
+    "added": "2026-12-31"
+  },
+  {
     "id": "dgs-panel-troubleshooting",
     "title": "Gas Panel Troubleshooting",
     "subtitle": "Read the vents and alarms, find the cause",

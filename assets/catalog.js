@@ -375,6 +375,58 @@ window.CATALOG = /*CATALOG-START*/
     ]
   },
   {
+    "id": "plan-72-75-76",
+    "title": "Plans 72, 75 and 76",
+    "subtitle": "Containment seal with buffer gas, collector and vent",
+    "category": "api682",
+    "summary": "A dry-running containment seal behind the liquid seal. See how nitrogen sweeps the leakage, how vapour goes to the flare and liquid to a collector, and what pressure, flow and level tell you.",
+    "description": [
+      "A containment seal is the dry-running back-up behind the liquid seal of a pump (arrangement 2). Plan 76 takes vapour leakage through an orifice to the flare, Plan 75 collects liquid leakage in a vessel below the seal, and Plan 72 supplies clean nitrogen as buffer gas.",
+      "Switch each plan on or off, choose a product that turns to vapour or stays liquid, damage either seal, and stop the nitrogen, the vent or the drain. The section, the readings and the trend respond together.",
+      "This animation is built in SVG and JavaScript. Components follow the training slides; pressures, flows, alarms and times are simplified examples, not design data."
+    ],
+    "keyPoints": [
+      "The pressure between the seals stays far below the pump pressure: nitrogen is a buffer gas and does not stop the leakage.",
+      "Plan 76: rising pressure shows vapour from the inner seal, or a closed vent.",
+      "Plan 75: rising level shows liquid from the inner seal. The collector must stand below the seal.",
+      "Plan 72: high nitrogen flow points to the containment seal or the regulator.",
+      "Liquid leakage needs a drain. Plans 72 and 76 alone cannot remove it."
+    ],
+    "chapters": [
+      "Overview",
+      "Three Plans, Three Jobs",
+      "Plan 76: Vapour",
+      "Plan 75: Liquid",
+      "Plan 72: Nitrogen",
+      "Which Plan?",
+      "Find the Fault",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through, the menu on the right to switch chapters and the (i) icons for component details. Switch the plans on and off in the panel, and use sliders and buttons to create faults. In \"Find the Fault\" compare pressure, nitrogen flow and level and choose the cause.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "Plan 72",
+      "Plan 75",
+      "Plan 76",
+      "containment seal",
+      "buffer gas",
+      "nitrogen",
+      "collector",
+      "vent",
+      "flare",
+      "orifice",
+      "arrangement 2",
+      "dual unpressurized",
+      "dry running",
+      "leakage",
+      "troubleshooting",
+      "exercise",
+      "Plan 74"
+    ],
+    "added": "2026-12-31"
+  },
+  {
     "id": "dgs-seal-gas-control",
     "title": "Seal Gas Control",
     "subtitle": "Flow control vs differential pressure control",

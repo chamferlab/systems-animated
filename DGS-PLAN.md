@@ -39,7 +39,7 @@ Piping plans come first, as decided on 2026-12-31.
 | # | Topic | What it shows | Slides | Status |
 |---|---|---|---|---|
 | P1 | Plan 52 (`plan-52`) | Dual seal with buffer liquid; leakage seen as pressure or level, vent, cooling, comparison with 53A; find-the-fault exercise | Lesson 3: 57–61; lesson 4: 15–20 | first version, to review |
-| P2 | Plans 72, 75 and 76 | Buffer gas, liquid collector and vent of a containment seal, on one page | Lesson 3: 84–87, 92–99 | next |
+| P2 | Plans 72, 75 and 76 (`plan-72-75-76`) | Buffer gas, liquid collector and vent of a containment seal, on one page; plans can be switched on and off; find-the-fault exercise | Lesson 3: 84–87, 92–99 | first version, to review |
 | P3 | Plan 74 | Pressurized barrier gas for a dual gas seal | Lesson 3: 88–91 | next |
 | – | Plans 31 and 41, 62 and 65, 32 and 54 | Cyclone, quench and leakage detection, external sources | Lesson 3: 39–55, 78–82 | later |
 | – | How a mechanical seal is built, balance and film, face deformation, types and arrangements, air in the seal chamber | Basics | Lessons 2 and 4, balance deck, vortex video | later |
@@ -100,3 +100,7 @@ Overlap: "Dry Gas Seal" (`dgs-gas-film`) already shows lift-off, vibration and h
 - `plan-52`: the dual seal is traced from lesson 4, slide 18. That section shows no pumping ring; the page adds one on the spring holder of the outer seal. The connections follow lesson 3, slide 58 (outlet at the top, inlet at the bottom).
 - `plan-52`: slide 58 of lesson 3 calls item D a temperature indicator. It sits next to the pressure gauge on the block and bleed valve, so the page shows a pressure transmitter there.
 - Film thickness: 0.5 µm in lesson 2, slide 42, but "3 µm or less" in the leakage video.
+- `plan-72-75-76`: the slides give the components, but no working values. The notes of lesson 3, slide 97 mention an orifice of 0.8 mm; the page gives no bore. Pressure after the regulator (0.5 barg), alarms (0.7 barg, 45 NL/min, 60 %), flows, vapour share and all times are own examples.
+- `plan-72-75-76`: the slides (84 and 85) show the flow instruments in a different order and only slide 85 has an orifice and a check valve in the panel. The page follows slide 85.
+- `plan-72-75-76`: the seal is the one of `plan-52` without pumping ring; the vent, drain and nitrogen connections follow slide 84. The narrow bushing between vent and nitrogen connection is an own reading of slide 85. The check valve in the Plan 76 vent comes from the notes ("flare pressure and NRV").
+- `plan-72-75-76`: with Plans 75 and 76 together, both vents are assumed to share the flow equally, so that the alarm works in the same way.

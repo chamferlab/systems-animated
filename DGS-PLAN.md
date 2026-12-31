@@ -24,7 +24,7 @@ Suggested order, from a read-through of the whole deck (2026-12-30).
 | 8 | Pressurised standstill (`dgs-standstill`) | Stop, valves close, anti-surge valve opens, settle out, back-up seal gas, restart | 36–38, 270–272 | first version, to review |
 | 9 | Separation seals (`dgs-separation-seals`) | Labyrinth, contacting ring, CIRCPAC and CIRCPAC LO: gap, gas use and wear | 108–132 | first version, to review |
 | 10 | Contamination and hang-up (`dgs-contamination`) | Liquid, solids and a stuck ring; eight sources and their traces; find-the-source exercise | 329–363 | first version, to review |
-| 11 | Cleanpac | Droplets through mesh pad, vanes, cyclone, coalescing filter | 244–256 | |
+| 11 | Cleanpac (`dgs-cleanpac`) | D, F, F Cyclone and DL duplex: droplets through mesh pad, vanes, cyclone, coalescing filter; changeover; which-one exercise | 244–256, 390 | first version, to review |
 | 12 | Misalignment and swash | Dynamic sealing element rubbing on every turn | 364–368 | |
 | 13 | Low pressure applications | Keeping the pressure order with almost no suction pressure | 374–378 | |
 
@@ -52,3 +52,7 @@ Overlap: "Dry Gas Seal" (`dgs-gas-film`) already shows lift-off, vibration and h
 - Slide 353: the title says "Outboard Seal - Upstream", but the text and slides 352 and 354 describe the downstream side. `dgs-contamination` uses downstream.
 - Slide 347: the title says "Outboard Seal", but the text and slide 348 describe the inner side of the inboard seal and the primary vent port. The animation shows the powder there.
 - `dgs-contamination`: the slides give no numbers for hang-up. Gap of 3 µm as in `dgs-film-stiffness`, alarm at 2.5 and trip at 5 times normal leakage as on slide 221; axial movement, sticking, face temperatures (60 °C clean, wear from 90 °C) and wear rates are own examples, with time shortened. Draining the secondary vent line and protecting its outlet from rain is own advice, not from slide 354.
+- Slide 255: Cleanpac DC is given as 350 bar but 3626 psi, which is 250 bar. The page leaves out the design pressure of the DC.
+- Slide 255 gives an efficiency for one size per type (D 15 µm, F and DL 0.3 µm, F Cyclone 0.5 and 0.3 µm). All other bars in the `dgs-cleanpac` chart are own examples.
+- `dgs-cleanpac`: the slides have no section drawing of the DL, only a photo (slide 254). Its inside, and filling the standby filter before the changeover, are own additions. The coarse and fine layers of the mesh pad were asked for; slide 246 shows a single pad. Alarm at 1 bar pressure drop is an own example.
+- `dgs-cleanpac`: the F Cyclone is drawn with a cone that gets narrower downwards, like a Plan 31 cyclone separator, as asked for in the review. The section on slides 250–251 shows a short cone that opens downwards into the lower chamber.

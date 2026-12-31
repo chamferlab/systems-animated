@@ -615,6 +615,58 @@ window.CATALOG = /*CATALOG-START*/
     "added": "2026-12-31"
   },
   {
+    "id": "dgs-cleanpac",
+    "title": "Cleanpac",
+    "subtitle": "How seal gas filters remove liquid and dirt",
+    "category": "dgs",
+    "summary": "Look inside the Cleanpac D, F, F Cyclone and DL duplex filter. See how mesh, vanes, cyclone and coalescing filter catch drops of different size.",
+    "description": [
+      "Cleanpac filters protect the dry gas seal from liquid and dirt in the seal gas. This page compares four types in one place: the D demister with coarse and fine mesh, the F with vane pack and coalescing filter, the F Cyclone, and the DL duplex filter.",
+      "A close-up shows how each stage works. Big drops are too heavy to follow the gas and hit the surface, fine mist needs a coalescing filter. A chart shows what is left after each stage for four droplet sizes. On the duplex filter you can change over to the standby filter while the gas flows.",
+      "This animation is built in SVG and JavaScript. Efficiencies and limits in the data sheets come from the training slides; the other values are simplified examples, not design data."
+    ],
+    "keyPoints": [
+      "Remove bulk liquid first, then fine mist.",
+      "Cleanpac D: plate, coarse and fine mesh. A pre-filter for drops of 15 µm and larger.",
+      "Cleanpac F: vane pack, then coalescing filter from the inside to the outside, 99.9 % at 0.3 µm.",
+      "F Cyclone: a conical cyclone spins heavy drops and solids to the wall before the coalescing filter, 99.95 % at 0.3 µm.",
+      "DL: two filters, fill the standby filter first, then change over without a stop.",
+      "Watch the liquid level and the pressure drop across the element."
+    ],
+    "chapters": [
+      "Overview",
+      "Cleanpac D",
+      "Cleanpac F",
+      "F Cyclone",
+      "Duplex Filter",
+      "Problems",
+      "Which One?",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through and the menu on the right to switch chapters. Choose a type with the buttons at the top and a stage with the tabs above the close-up. Change liquid, dust and gas flow with the sliders. In \"Which One?\" the type buttons are the answers.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "dry gas seal",
+      "DGS",
+      "seal gas",
+      "filter",
+      "Cleanpac",
+      "demister",
+      "mesh pad",
+      "vane pack",
+      "cyclone",
+      "coalescing filter",
+      "duplex filter",
+      "changeover",
+      "liquid",
+      "knock-out",
+      "differential pressure",
+      "exercise"
+    ],
+    "added": "2026-12-31"
+  },
+  {
     "id": "dgs-panel-troubleshooting",
     "title": "Gas Panel Troubleshooting",
     "subtitle": "Read the vents and alarms, find the cause",

@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cleanpac seal gas filters</title>
+<!-- Hand-built SVG + JavaScript. Wording and example values: CONTENT block of the <script>. -->
+<style>
+  :root {
+    --info-bg: #d3ebf8; --info-title: #0a86c8; --text: #1c2630; --muted: #8f9aa4;
+    --metal: #9aa1a8; --metal-dark: #6b737b; --metal-light: #d6dade; --accent: #0a86c8;
+  }
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  body { font-family: "Fira Sans", "Segoe UI", system-ui, -apple-system, Ubuntu, sans-serif; color: var(--text); }
+  #stage {
+    position: absolute; left: 50%; top: 50%; width: 1980px; height: 1080px;
+    transform-origin: 0 0; user-select: none;
+  }
+  #art { position: absolute; inset: 0; width: 1980px; height: 1080px; }
+  .title { position: absolute; left: 40px; top: 26px; font-size: 40px; font-weight: 600; font-style: italic; color: var(--info-title); }
+  .title small { display: block; font-size: 20px; font-weight: 500; color: var(--text); font-style: italic; margin-top: -2px; }
+
+  /* seal chamber readout */
+  .card {
+    box-sizing: border-box; position: absolute; left: 1150px; top: 130px; width: 390px; padding: 12px 14px 12px;
+    background: #f4f7f9; border: 1px solid #dfe5ea; border-radius: 10px; font-size: 14px;
+  }
+  .card .lbl { color: #5b6875; font-size: 13px; }
+  .card .big { font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .bar { position: relative; height: 10px; border-radius: 5px; margin: 10px 0 4px;
+    background: linear-gradient(90deg, #2f7fd8 15%, #d6e2ec 30%, #f1a03c 50%, #e2412b 80%); }
+  .bar .tsat { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #1c2630; }
+  .bar .dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+    background: #fff; border: 3px solid #1c2630; transition: left .1s linear; }
+  .scale { margin-top: 8px; display: flex; justify-content: space-between; font-size: 11px; color: #5b6875; }
+  .margin { margin-top: 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .margin.bad { color: #d0321d; }
+  .note { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* chapter menu */
+  .menu { position: absolute; left: 1580px; top: 130px; border-left: 3px solid #c9cfd4; padding-left: 16px; }
+  .menu button {
+    display: block; background: none; border: 0; padding: 7px 0; font: inherit; font-size: 21px; font-weight: 600;
+    color: var(--muted); cursor: pointer; text-align: left;
+  }
+  .menu button:hover { color: #4f5a64; }
+  .menu button.on { color: var(--text); }
+
+  /* caption / info box */
+  .caption {
+    box-sizing: border-box; position: absolute; left: 1560px; top: 420px; width: 380px; min-height: 280px; padding: 16px 18px 18px;
+    background: var(--info-bg); border-radius: 12px; font-size: 16px; line-height: 1.45;
+  }
+  .caption h3 { margin: 0 0 8px; color: var(--info-title); font-size: 19px; }
+  .caption p { margin: 0 0 8px; }
+  .caption .close { position: absolute; right: 10px; top: 8px; border: 0; background: none; font-size: 22px; cursor: pointer; color: #4f5a64; }
+  .caption .stepno { font-size: 12px; color: #4f6f86; margin-bottom: 2px; }
+  .nav { position: absolute; left: 1560px; top: 980px; width: 380px; display: flex; justify-content: space-between; align-items: center; }
+  .nav button {
+    width: 60px; height: 60px; border-radius: 50%; border: 4px solid #1c2630; background: #fff; cursor: pointer;
+    display: grid; place-items: center; box-shadow: 0 2px 0 #9aa1a8;
+  }
+  .nav button:disabled { opacity: .25; cursor: default; }
+  .tri { width: 0; height: 0; border-top: 12px solid transparent; border-bottom: 12px solid transparent; }
+  .tri.r { border-left: 19px solid #1c2630; margin-left: 5px; }
+  .tri.l { border-right: 19px solid #1c2630; margin-right: 5px; }
+  .nav .lbl { font-size: 15px; color: var(--muted); font-weight: 600; }
+
+  /* (i) buttons */
+  .info {
+    position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+    border: 2.5px solid var(--accent); background: #fff; color: var(--accent); font: italic 700 18px Georgia, serif;
+    cursor: pointer; display: grid; place-items: center; padding: 0; transition: transform .12s;
+  }
+  .info:hover { transform: scale(1.15); }
+  .info.on { background: var(--accent); color: #fff; }
+
+  .tag { position: absolute; font-size: 14px; color: #5b6875; font-weight: 600; pointer-events: none; }
+  .ro { fill: #5cff7a; font: 600 20px ui-monospace, "DejaVu Sans Mono", monospace; font-variant-numeric: tabular-nums; pointer-events: none; }
+  .ro.alarm { fill: #ff6b57; }
+  .gas-label { font-size: 14px; font-weight: 700; fill: #5b6875; }
+
+  @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: .85; } }
+  .hl { animation: pulse 1.4s ease-in-out infinite; pointer-events: none; }
+  .card .row { display: flex; justify-content: space-between; align-items: baseline; margin: 3px 0; }
+  .card .row b { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .card input[type=range] { width: 100%; margin: 4px 0 2px; accent-color: var(--accent); }
+  .slab { display: flex; justify-content: space-between; font-size: 13px; color: #5b6875; margin-top: 9px; }
+  .slab b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .mode { position: absolute; left: 690px; top: 36px; display: flex; border: 2px solid var(--accent); border-radius: 22px; overflow: hidden; }
+  .mode button { border: 0; background: #fff; color: var(--accent); font: inherit; font-size: 17px; font-weight: 600; padding: 9px 20px; cursor: pointer; }
+  .mode button.on { background: var(--accent); color: #fff; }
+  .sig { fill: none; stroke: #0a86c8; stroke-width: 2.5; stroke-dasharray: 9 6; }
+  .imp { fill: none; stroke: #5b6875; stroke-width: 3; }
+  .bub { fill: #fff; stroke: #1c2630; stroke-width: 2.5; }
+  .bt { font-size: 15px; font-weight: 700; text-anchor: middle; fill: #1c2630; }
+  .sm { font-size: 14px; font-weight: 600; fill: #5b6875; }
+  .mode { left: 640px; top: 30px; }
+  .mode button { font-size: 16px; padding: 8px 16px; }
+  .px { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #5b6875; margin-top: 10px; }
+  .px button { border: 1.5px solid var(--accent); background: #fff; color: var(--accent); font: inherit; font-weight: 600; border-radius: 12px; padding: 2px 12px; cursor: pointer; }
+  .px button.on { background: var(--accent); color: #fff; }
+  .panel { box-sizing: border-box; position: absolute; left: 1150px; top: 560px; width: 390px; padding: 12px 14px; background: #f4f7f9; border: 1px solid #dfe5ea; border-radius: 10px; }
+  .panel h4 { margin: 0 0 8px; font-size: 14px; color: #1c2630; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tile { border-radius: 6px; background: #dfe5ea; color: #7c8791; font-size: 13px; font-weight: 600; text-align: center; padding: 9px 4px; line-height: 1.25; }
+  .tile.warn { background: #ffb02e; color: #1c2630; } .tile.trip { background: #d0321d; color: #fff; }
+  .read { margin-top: 10px; font-size: 14.5px; line-height: 1.4; min-height: 82px; }
+  .read b { display: block; font-size: 16px; }
+  .pt path { stroke: #1c2630; stroke-width: 1.3; vector-effect: non-scaling-stroke; } .pt .crk { fill: none; stroke: #8a0f00; stroke-width: 3; stroke-linejoin: round; }
+  .menu { top: 116px; } .menu button { font-size: 20px; padding: 5px 0; }
+  .px { margin-top: 7px; } .slab { margin-top: 7px; }
+  .ax { font-size: 12px; fill: #5b6875; }
+  .card { padding: 8px 14px 9px; } .card input[type=range] { margin: 2px 0 0; } .slab { margin-top: 5px; } .px { margin-top: 6px; } .px button { padding: 2px 10px; }
+  .panel { top: 500px; height: 236px; } .panel h4 span { font-weight: 500; color: #5b6875; } .tile { padding: 6px 4px; } .tile.ok { background: #bfe8cd; color: #1c2630; } .read { margin-top: 8px; min-height: 0; }
+  .menu button { padding: 4px 0; } .caption { top: 440px; }
+  .panel { top: 448px; height: 292px; } .panel .score { float: right; font-weight: 500; color: #5b6875; }
+  .fnd { font-size: 14px; line-height: 1.35; margin-bottom: 7px; } .fnd b { display: block; color: #5b6875; font-size: 12.5px; } .fnd ul { margin: 0; padding-left: 17px; } .fnd.hint { margin-top: 14px; font-size: 15px; }
+  .newc { position: absolute; right: 14px; bottom: 10px; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font: inherit; font-size: 14px; font-weight: 600; padding: 5px 16px; cursor: pointer; }
+  .srcs { box-sizing: border-box; position: absolute; left: 1150px; top: 752px; width: 390px; height: 304px; padding: 10px 14px; background: #f4f7f9; border: 1px solid #dfe5ea; border-radius: 10px; } .srcs h4 { margin: 0 0 7px; font-size: 14px; }
+  .srcs button { display: block; width: 100%; margin-bottom: 4px; height: 28px; text-align: left; border: 1.5px solid #c9d3db; border-radius: 6px; background: #fff; color: var(--text); font: inherit; font-size: 14px; font-weight: 600; padding: 0 10px; cursor: pointer; }
+  .srcs button:hover { border-color: var(--accent); } .srcs button.on { background: var(--accent); border-color: var(--accent); color: #fff; } .srcs button.no { background: #f6dcd8; border-color: #d0321d; color: #8a2a1c; text-decoration: line-through; }
+  .card.off { opacity: .35; pointer-events: none; }
+  .tabs { position: absolute; left: 620px; top: 114px; display: flex; gap: 6px; } .tabs button { border: 1.5px solid #c9d3db; background: #fff; color: #5b6875; font: inherit; font-size: 14px; font-weight: 600; border-radius: 7px; padding: 4px 14px; cursor: pointer; } .tabs button.on { background: #1c2630; border-color: #1c2630; color: #fff; }
+  .sp { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding: 6px 0; border-bottom: 1px solid #dfe5ea; } .sp span { color: #5b6875; } .sp b { text-align: right; }
+</style>
+<script src="../assets/anim-bridge.js"></script>
+</head>
+<body>
+<div id="stage">
+<svg id="art" viewBox="0 0 1980 1080" xmlns="http://www.w3.org/2000/svg" aria-label="Section of a Cleanpac seal gas filter with a close-up of the separation stage">
+  <defs>
+    <linearGradient id="gW" x1="0" x2="1"><stop offset="0" stop-color="#8d959c"/><stop offset=".5" stop-color="#c9ced2"/><stop offset="1" stop-color="#8d959c"/></linearGradient>
+    <pattern id="pHat" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#b9bfc5"/><path d="M0 0V9" stroke="#7a838b" stroke-width="2"/></pattern>
+    <pattern id="pCo" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#eef1f3"/><path d="M0 0L14 14M14 0L0 14" stroke="#5b6670" stroke-width="1.6"/></pattern>
+    <pattern id="pFi" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#dfe4e8"/><path d="M0 0L6 6M6 0L0 6" stroke="#46515b" stroke-width="1.1"/></pattern>
+    <pattern id="pEl" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="8" height="8" fill="#f3dc6b"/><path d="M0 0V8" stroke="#b99a1e" stroke-width="1.6"/></pattern>
+    <pattern id="pVa" width="11" height="10" patternUnits="userSpaceOnUse"><rect width="11" height="10" fill="#edf0f2"/><path d="M3 0V10" stroke="#4f5a64" stroke-width="3"/></pattern>
+    <clipPath id="cZ"><rect x="620" y="150" width="490" height="440" rx="10"/></clipPath>
+  </defs>
+  <g id="ves"></g><g id="dots"></g><g id="vtop"></g>
+  <g clip-path="url(#cZ)"><g transform="translate(620 150)"><rect id="zBg" width="490" height="440" fill="#fff8dc"/><g id="zS"></g><g id="zP"></g><g id="zT"></g></g></g>
+  <rect x="620" y="150" width="490" height="440" rx="10" fill="none" stroke="#c9cfd4" stroke-width="2"/>
+  <rect x="620" y="606" width="490" height="450" rx="10" fill="#f7f9fb" stroke="#e3e8ec" stroke-width="1.5"/>
+  <text x="636" y="632" font-size="16" font-weight="700" fill="#1c2630">What is still in the gas</text><g id="gC"></g>
+  <g id="highlights"></g>
+</svg>
+
+<div class="title">Cleanpac<small>How seal gas filters remove liquid and dirt</small></div>
+<div class="mode" id="types"></div>
+<div class="tabs" id="tabs"></div>
+<div class="card" id="card">
+  <div class="slab"><label for="s_liq">Liquid in the gas</label><b id="t_liq">-</b></div>
+  <input type="range" id="s_liq" min="0" max="10" step="0.5">
+  <div class="slab"><label for="s_dirt">Dust in the gas</label><b id="t_dirt">-</b></div>
+  <input type="range" id="s_dirt" min="0" max="100" step="5">
+  <div class="slab"><label for="s_flow">Gas flow</label><b id="t_flow">-</b></div>
+  <input type="range" id="s_flow" min="20" max="140" step="5">
+  <div class="px"><span>Drains</span><button id="bDr">-</button></div>
+  <div class="px" id="rEl"><span>Filter element</span><button id="bEl">fit a new element</button></div>
+  <div class="px" id="rFi"><span>Standby filter</span><button id="bFi">-</button></div>
+  <div class="px" id="rSw"><span>Changeover handle</span><button id="bSw">-</button></div>
+  <div class="note">Simplified model. Example values, not design data.</div>
+</div>
+<div class="panel" id="panel"></div>
+<div class="srcs" id="spec"></div>
+
+<div class="menu" id="menu"></div>
+<div class="caption" id="caption"></div>
+<div class="nav">
+  <button id="prev" aria-label="Back"><i class="tri l"></i></button>
+  <span class="lbl" id="navLbl"></span>
+  <button id="next" aria-label="Next"><i class="tri r"></i></button>
+</div>
+</div>
+
+<script>
+/* =========================================================================
+   CONTENT - edit wording and example values here
+   Source: Compressor Seal & Systems Training, slides 243-256; filter changeover: slide 390
+   ========================================================================= */
+var SIZES = ["100 µm", "15 µm", "3 µm", "0.3 µm"];
+/* rem: % of each size still in the gas after each stage. From slide 255: D 15 µm (99 %), F and DL 0.3 µm (99.9 %),
+   F Cyclone 0.3 µm (99.95 %). Everything else is an example. */
+var TYPES = {
+  D: { name: "Cleanpac D", view: "mesh", max: 37, stages: ["plate", "coarse mesh", "fine mesh"],
+    rem: [[12, 90, 100, 100], [.5, 35, 92, 100], [.05, 1, 60, 98]],
+    spec: [["Job", "Large particles, liquid slugs, coalescing"], ["Efficiency", "99 % at 15 µm"], ["Max. flow", "37 am³/h (22 acfm)"], ["Design pressure", "up to 250 bar"], ["Design temperature", "-48 to 300 °C"], ["Compact version DC", "12 am³/h (7 acfm)"]] },
+  F: { name: "Cleanpac F", view: "vane", max: 37, stages: ["vane pack", "coalescing filter"],
+    rem: [[2, 15, 75, 99], [.02, .02, .05, .1]],
+    spec: [["Job", "Fine particles, bulk liquid, coalescing"], ["Efficiency", "99.9 % at 0.3 µm"], ["Max. flow", "37 am³/h (22 acfm)"], ["Design pressure", "up to 350 bar"], ["Design temperature", "-48 to 300 °C"]] },
+  C: { name: "F Cyclone", view: "cyc", max: 37, stages: ["cyclone", "coalescing filter"],
+    rem: [[.1, .3, 1, 12], [.01, .01, .02, .05]],
+    spec: [["Job", "Fine particles, liquid, coalescing"], ["Cyclone alone", "98.5 % at 0.5 µm"], ["Efficiency", "99.95 % at 0.3 µm"], ["Max. flow", "37 am³/h (22 acfm)"], ["Design pressure", "up to 350 bar"], ["Design temperature", "-48 to 300 °C"]] },
+  DL: { name: "DL Duplex", view: "coal", max: 17, stages: ["coalescing filter"],
+    rem: [[.02, .02, .05, .1]],
+    spec: [["Job", "Fine particles, fine liquid mist"], ["Efficiency", "99.9 % at 0.3 µm"], ["Max. flow", "17 am³/h (10 acfm)"], ["Design pressure", "200 to 550 bar"], ["Design temperature", "-48 to 300 °C"]] }
+};
+var VIEWS = { mesh: "Mesh pad", vane: "Vane pack", cyc: "Cyclone, from above", coal: "Coalescing filter" };
+var HAS = { D: ["mesh"], F: ["vane", "coal"], C: ["cyc", "coal"], DL: ["coal"] };
+var MODEL = {
+  dp0: .15, dpAlarm: 1,    // pressure drop of a clean element at full flow, alarm, bar (examples)
+  load: .05,               // speed of blocking (time shortened)
+  fill: .045               // speed at which a closed vessel fills up (time shortened)
+};
+var CASES = [
+  { q: "Large liquid slugs come with the gas. Fine filters already sit behind it. It should need almost no maintenance.", ok: ["D"], why: "The D takes out bulk liquid and has no filter element. It is only serviced at plant turnaround, about every 5 years." },
+  { q: "One vessel must remove bulk liquid and fine mist. There is no other filter. 99.9 % at 0.3 µm is enough.", ok: ["F", "C"], why: "The F does both jobs in one vessel. The F Cyclone would do it too." },
+  { q: "The gas brings heavy solids and liquid. The customer asks for 99.95 % at 0.3 µm.", ok: ["C"], why: "The cyclone throws out heavy solids and liquid first. Only this type reaches 99.95 %." },
+  { q: "The gas is dry with a little fine mist, 15 am³/h. The compressor must keep running when a filter is changed.", ok: ["DL"], why: "Two filters side by side: one works, the other can be changed." }
+];
+
+var BASE = { type: "F", view: null, liq: 4, dirt: 20, flow: 80, drain: 1, load: 0, loadB: 0, lvl: .25, quiz: 0 };
+var B = function (type, x) { return Object.assign({}, BASE, { type: type }, x || {}); };
+/* Each step:  title, text[], hl: parts to highlight, set: conditions. liq in % by volume, load in % */
+var CHAPTERS = [
+  { name: "Overview", steps: [
+    { title: "Clean and dry seal gas", set: B("F"), hl: ["ves"],
+      text: ["A dry gas seal needs clean and dry gas. Cleanpac filters remove up to 10 % liquid by volume, and particles down to 0.3 µm.",
+             "The work is done in stages: first the bulk liquid, then the fine mist."] },
+    { title: "Size decides", set: B("F"), hl: ["zoom", "chart"],
+      text: ["Big drops are heavy. They cannot follow the gas around a corner and hit the wall. This is easy to use.",
+             "Fine mist follows the gas everywhere. It needs a fine filter.",
+             "The chart shows what is left after each stage, for four sizes."] }
+  ]},
+  { name: "Cleanpac D", steps: [
+    { title: "Knock out the bulk liquid", set: B("D", { liq: 8 }), hl: ["plate", "low"],
+      text: ["Wet gas enters the vessel and hits a plate. It must turn sharply. The big drops cannot turn and fall to the bottom.",
+             "The liquid collects there and is drained."] },
+    { title: "Coarse and fine mesh", set: B("D"), hl: ["mesh", "zoom"],
+      text: ["The gas rises through a mesh pad, first coarse, then fine. Drops hit the strands, join and grow, and then fall down.",
+             "Thick strands catch the larger drops. Thin strands also catch smaller ones, because the gas turns more sharply around them."] },
+    { title: "What it cannot do", set: B("D"), hl: ["chart"],
+      text: ["The smallest droplets flow around the strands with the gas. The D stops 99 % at 15 µm, but not the fine mist.",
+             "So it is a pre-filter. It has no element to change and is usually serviced only at plant turnaround, about every 5 years."] }
+  ]},
+  { name: "Cleanpac F", steps: [
+    { title: "Stage 1: vane pack", set: B("F", { view: "vane", liq: 7 }), hl: ["vane", "zoom"],
+      text: ["The gas flows between bent plates and changes direction many times. Drops go straight on, hit the plates and stick.",
+             "More drops arrive at the same place and join. When they are heavy enough, they run down."] },
+    { title: "Stage 2: coalescing filter", set: B("F", { view: "coal" }), hl: ["elem", "zoom"],
+      text: ["Now only fine mist is left. The gas flows through the element from the inside to the outside.",
+             "Mist collects on the fine fibres and joins into larger drops. The outer layer lets them run down. Clean, dry gas leaves at the top."] },
+    { title: "Two separate drains", set: B("F", { liq: 8 }), hl: ["up", "low"],
+      text: ["Bulk liquid from the vanes goes to the lower chamber. Liquid from the filter goes to the upper chamber.",
+             "Each chamber has its own drain. So liquid that is already separated cannot get back into the gas."] }
+  ]},
+  { name: "F Cyclone", steps: [
+    { title: "Stage 1: cyclone", set: B("C", { view: "cyc", liq: 7, dirt: 60 }), hl: ["cyc", "zoom"],
+      text: ["The gas enters at the side and starts to spin. Heavy drops and solids are thrown to the wall. They run down the cone and fall through the small opening at its tip.",
+             "The cone gets narrower, so the gas keeps spinning fast. Near the tip the lighter gas turns around and leaves up through the tube in the middle."] },
+    { title: "Stage 2: coalescing filter", set: B("C", { view: "coal" }), hl: ["elem", "chart"],
+      text: ["The same filter as in the F, but the cyclone sends it much less liquid and dust. The element lives longer.",
+             "Together they stop 99.95 % at 0.3 µm."] },
+    { title: "Two halves, two products", set: B("C"), hl: ["ves"],
+      text: ["The lower housing can be used alone as an in-line cyclone. The upper housing can be used alone as an F filter."] }
+  ]},
+  { name: "Duplex Filter", steps: [
+    { title: "Two filters, one works", set: B("DL", { liq: 1.5 }), hl: ["ves"],
+      text: ["The DL has two equal filters. One is in service, the other waits on standby.",
+             "It is made for fine mist and fine particles, not for bulk liquid."] },
+    { title: "The element fills up", set: B("DL", { liq: 1.5, dirt: 100, load: 60 }), hl: ["zoom", "panel"],
+      text: ["Dust stays in the fibres. The gas finds less and less space, and the pressure drop across the filter rises.",
+             "The differential pressure alarm tells you when it is time to change over."] },
+    { title: "Change over while running", set: B("DL", { liq: 1.5, dirt: 40, load: 100 }), hl: ["card"],
+      text: ["First fill the standby filter, so that both sides have the same pressure. Then turn the handle.",
+             "One handle moves the valves at the bottom and at the top together. The gas flow does not stop.",
+             "Then vent the dirty filter and fit a new element."] }
+  ]},
+  { name: "Problems", steps: [
+    { title: "Drain blocked", set: B("F", { liq: 10, drain: 0, lvl: .6 }), hl: ["low", "panel"],
+      text: ["The liquid cannot leave and the level rises. When it reaches the vanes, the gas takes the liquid along again.",
+             "A full vessel does not protect the seal. Watch the level and keep the drains working."] },
+    { title: "Too much or too little flow", set: B("D", { flow: 135, liq: 7 }), hl: ["card", "chart"],
+      text: ["Too much gas tears collected drops off the mesh and carries them out at the top.",
+             "Too little gas is also bad: drops are then too slow to hit the mesh, the vanes or the cyclone wall. Move the slider and compare."] }
+  ]},
+  { name: "Which One?", steps: [
+    { title: "Your turn", set: B("D", { quiz: 1 }), hl: ["types", "panel"],
+      text: ["Read the case in the box. Choose the best type with the buttons at the top.",
+             "The data sheet and the chart show the selected type."] }
+  ]},
+  { name: "Summary", steps: [
+    { title: "What to remember", set: B("C"), hl: [],
+      text: ["Remove bulk liquid first, then fine mist.",
+             "D: plate and mesh, a pre-filter for 15 µm and larger. F: vane pack plus coalescing filter. F Cyclone: cyclone plus coalescing filter.",
+             "DL: two coalescing filters, change over without a stop.",
+             "Watch the liquid level and the pressure drop.",
+             "A filter only removes liquid that is already there. Vapour passes and can condense later."] }
+  ]}
+];
+
+/* =========================================================================
+   ENGINE
+   ========================================================================= */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = $('stage'), W = 1980, H = 1080;
+  function fit() {
+    var s = Math.min(innerWidth / W, innerHeight / H);
+    stage.style.transform = 'scale(' + s + ') translate(-50%, -50%)';
+  }
+  addEventListener('resize', fit); fit();
+  function el(tag, attrs, parent, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); }, R = Math.random;
+  function rnd(s) { return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+
+  // ---- model ----
+  var S = Object.assign({}, BASE), M = MODEL, X, paused = false, speed = 1, clk = 0;
+  function start() { X = { lvl: S.lvl, lvu: .2, load: [S.load / 100, S.loadB / 100], use: 0, full: [1, 0], turn: 0, dip: 0 }; }
+  function remaining() {                 // % left after each stage, with the effect of flow and level
+    var f = S.flow / 100, over = Math.max(0, f - 1), slow = Math.max(0, .5 - f) / .3, flood = clamp((X.lvl - .95) / .1, 0, 1), t = TYPES[S.type];
+    var out = t.rem.map(function (r, i) {
+      var coal = /coal/.test(t.stages[i]);
+      return r.map(function (v, k) {
+        if (coal) return S.type === 'DL' ? v : v + (k < 2 ? flood * 25 : 0);
+        var add = [over * 90, over * 70, over * 15, 0][k] + slow * [3, 40, 25, 1][k] * (S.type === 'C' ? 1.3 : 1) + flood * [70, 50, 10, 0][k];
+        return Math.min(100, v + add * (S.type === 'D' && i === 0 ? .3 : 1));
+      });
+    });
+    for (var i = 1; i < out.length; i++) out[i] = out[i].map(function (v, k) { return Math.min(v, out[i - 1][k]); });   // never more than before the stage
+    return out;
+  }
+  function dp() { if (S.type === 'D') return 0; return (M.dp0 + 1.4 * Math.pow(X.load[X.use], 2)) * Math.pow(S.flow / 100, 1.5); }
+  function advance(dt) {
+    clk += dt; var q = S.liq / 10 * S.flow / 100, dl = S.type === 'DL', cl = function (v, r) { return S.drain ? v + (.22 - v) * Math.min(1, dt / 2) : Math.min(1.1, v + dt * M.fill * r); };
+    X.lvl = cl(X.lvl, q * (dl ? 2 : 1)); X.lvu = cl(X.lvu, q * .35); X.rem = remaining();
+    if (S.type !== 'D') { var pre = dl ? 1 : (X.rem[0][2] + X.rem[0][3]) / 200; X.load[X.use] = Math.min(1.1, X.load[X.use] + dt * M.load * S.dirt / 100 * pre * S.flow / 100); }
+    X.turn += (X.use - X.turn) * Math.min(1, dt / .35); X.dip = Math.max(0, X.dip - dt / 5);
+    if (S.type === 'DL' && X.filling) { X.full[1 - X.use] = Math.min(1, X.full[1 - X.use] + dt / 2); if (X.full[1 - X.use] >= 1) X.filling = 0; }
+    X.dp = dp();
+  }
+
+  // ---- vessel drawing ----
+  var CX = 320, ST = '#1c2630', V = $('ves'), VT = $('vtop'), GAS = '#fff3c4', DRY = '#e9f7ff', LIQ = '#4a9be0';
+  function nozzle(side, y, label, col, lx) {
+    var s = side, x0 = CX + s * 97, x1 = CX + s * 192, g = V;
+    el('path', { d: 'M' + (CX + s * 116) + ' ' + (y - 19) + 'L' + (CX + s * 150) + ' ' + (y - 17) + 'L' + (CX + s * 180) + ' ' + (y - 28) + 'V' + (y + 28) + 'L' + (CX + s * 150) + ' ' + (y + 17) + 'L' + (CX + s * 116) + ' ' + (y + 19) + 'Z', fill: '#b4bbc1', stroke: ST }, g);
+    el('rect', { x: Math.min(CX + s * 178, x1), y: y - 42, width: 14, height: 84, rx: 2, fill: '#9aa3aa', stroke: ST }, g);
+    el('rect', { x: Math.min(x0, x1), y: y - 11, width: 95, height: 22, fill: col }, g); el('path', { d: 'M' + (CX + s * 95) + ' ' + (y - 11) + 'H' + x1 + 'M' + (CX + s * 95) + ' ' + (y + 11) + 'H' + x1, stroke: ST }, g);
+    el('text', { x: lx || CX + s * 185, y: y - 52, 'text-anchor': 'middle', 'class': 'sm' }, g, label);
+  }
+  function shell(bot, foot) {              // vessel with top flange; interior x 225..415, y 182..bot
+    el('path', { d: 'M203 215 H437 V' + bot + (foot ? ' Q437 ' + (bot + 38) + ' 320 ' + (bot + 40) + ' Q203 ' + (bot + 38) + ' 203 ' + bot : ' H203') + ' Z', fill: 'url(#gW)', stroke: ST, 'stroke-width': 1.5 }, V);
+    el('path', { d: 'M180 150 H460 V190 L437 218 H203 L180 190 Z', fill: '#aab1b8', stroke: ST, 'stroke-width': 1.5 }, V); el('rect', { x: 180, y: 128, width: 280, height: 24, fill: '#c3c9ce', stroke: ST, 'stroke-width': 1.5 }, V);
+    [196, 232, 392, 428].forEach(function (x) { el('rect', { x: x, y: 118, width: 16, height: 11, fill: '#7c858d', stroke: ST }, V); }); el('circle', { cx: CX, cy: 118, r: 9, fill: 'none', stroke: '#7c858d', 'stroke-width': 5 }, V);
+    el('path', { d: 'M225 182 H415 V' + (bot - 6) + (foot ? ' Q415 ' + (bot + 16) + ' 320 ' + (bot + 18) + ' Q225 ' + (bot + 16) + ' 225 ' + (bot - 6) : ' H225') + ' Z', fill: GAS, stroke: ST, 'stroke-width': 1.3 }, V);
+    if (foot) { el('path', { d: 'M214 ' + (bot + 28) + ' Q250 ' + (bot + 70) + ' 216 ' + (bot + 128) + ' H424 Q390 ' + (bot + 70) + ' 426 ' + (bot + 28), fill: '#dfe3e6', stroke: ST, 'stroke-width': 1.3 }, V); el('rect', { x: 150, y: bot + 128, width: 340, height: 12, fill: '#9aa3aa', stroke: ST }, V);
+      el('path', { d: 'M320 ' + (bot + 16) + ' V' + (bot + 62) + ' Q320 ' + (bot + 80) + ' ' + (320 + foot * 20) + ' ' + (bot + 80) + ' H' + (320 + foot * 192), fill: 'none', stroke: ST, 'stroke-width': 18 }, V); el('path', { d: 'M320 ' + (bot + 14) + ' V' + (bot + 62) + ' Q320 ' + (bot + 80) + ' ' + (320 + foot * 20) + ' ' + (bot + 80) + ' H' + (320 + foot * 192), fill: 'none', stroke: '#bfe0f7', 'stroke-width': 14 }, V);
+      el('rect', { x: 320 + foot * 192 - 7, y: bot + 44, width: 14, height: 72, rx: 2, fill: '#9aa3aa', stroke: ST }, V); el('text', { x: 320 + foot * 200, y: bot + 34, 'text-anchor': 'middle', 'class': 'sm' }, V, 'drain'); }
+  }
+  var note = function (x, y, t, a, col) { el('text', { x: x, y: y, 'text-anchor': a || 'middle', 'font-size': 14, 'font-weight': 700, fill: col || ST, style: 'paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round' }, VT, t); };
+  function element(cx, y0, y1, ro, ri) {
+    el('rect', { x: cx - ri, y: y0, width: 2 * ri, height: y1 - y0, fill: GAS }, V);
+    [-1, 1].forEach(function (s) { var x = s < 0 ? cx - ro : cx + ri; el('rect', { x: x, y: y0, width: ro - ri, height: y1 - y0, fill: 'url(#pEl)', stroke: ST }, V); el('rect', { 'class': 'eld', 'data-v': cx > 400 ? 1 : 0, x: x, y: y0, width: ro - ri, height: y1 - y0, fill: '#5a3a1a', opacity: 0 }, V); });
+    el('rect', { x: cx - ro - 3, y: y0 - 9, width: 2 * ro + 6, height: 10, fill: '#59636c', stroke: ST }, V); el('path', { d: 'M' + (cx - ro - 3) + ' ' + (y1 + 5) + 'H' + (cx - ri) + 'M' + (cx + ri) + ' ' + (y1 + 5) + 'H' + (cx + ro + 3), stroke: '#59636c', 'stroke-width': 10 }, V);
+  }
+  var lvl = null, lvu = null, hand = null, tagA, tagB;
+  function level(x, w, yb, h, shape) { var r = el('rect', { x: x, width: w, fill: LIQ, opacity: .75 }, V); r.yb = yb; r.h = h; return r; }
+  function setLevel(r, v) { if (!r) return; var h = Math.max(2, r.h * Math.min(v, 1.05)); r.setAttribute('y', r.yb - h); r.setAttribute('height', h); }
+  function drawVessel() {
+    V.innerHTML = VT.innerHTML = ''; lvl = lvu = hand = null; var t = S.type;
+    if (t === 'D') {
+      shell(900, -1); lvl = level(226, 188, 896, 196); el('path', { d: 'M226 894 Q230 914 320 916 Q410 914 414 894 Z', fill: LIQ, opacity: .75 }, V);
+      nozzle(-1, 560, 'wet gas in', GAS); nozzle(1, 262, 'dry gas out', DRY); el('rect', { x: 226, y: 183, width: 188, height: 164, fill: DRY }, V);
+      el('rect', { x: 313, y: 200, width: 14, height: 482, fill: '#aeb6bd', stroke: ST }, V);
+      el('rect', { x: 226, y: 347, width: 188, height: 52, fill: 'url(#pFi)', stroke: ST, 'stroke-width': 1.5 }, V); el('rect', { x: 226, y: 405, width: 188, height: 58, fill: 'url(#pCo)', stroke: ST, 'stroke-width': 1.5 }, V);
+      el('path', { d: 'M228 516 L372 640', stroke: ST, 'stroke-width': 9 }, V); el('path', { d: 'M229 517 L371 639', stroke: '#9aa3aa', 'stroke-width': 6 }, V);
+      el('path', { d: 'M238 688 H300 M340 688 H402', stroke: '#59636c', 'stroke-width': 10 }, V);
+      note(320, 379, 'fine mesh'); note(320, 440, 'coarse mesh'); note(330, 545, 'plate'); note(320, 880, 'liquid', 'middle', '#0d4f8a');
+    }
+    if (t === 'F') {
+      shell(900, 1); lvl = level(226, 188, 896, 156); el('path', { d: 'M226 894 Q230 914 320 916 Q410 914 414 894 Z', fill: LIQ, opacity: .75 }, V);
+      el('rect', { x: 226, y: 183, width: 188, height: 417, fill: DRY }, V); lvu = level(226, 188, 600, 60);
+      nozzle(-1, 688, 'wet gas in', GAS); nozzle(1, 250, 'dry gas out', DRY); nozzle(1, 572, 'upper drain', '#bfe0f7');
+      el('rect', { x: 292, y: 436, width: 56, height: 206, fill: GAS, stroke: ST, 'stroke-width': 1.3 }, V);
+      element(CX, 212, 430, 62, 27); el('path', { d: 'M226 441 H250 M390 441 H414 M262 441 H290 M350 441 H378', stroke: '#59636c', 'stroke-width': 8 }, V);
+      el('path', { d: 'M226 606 H290 M350 606 H414', stroke: '#59636c', 'stroke-width': 12 }, V);
+      el('rect', { x: 250, y: 642, width: 140, height: 94, fill: 'url(#pVa)', stroke: ST, 'stroke-width': 1.5 }, V); el('rect', { x: 296, y: 642, width: 48, height: 92, fill: GAS, opacity: .8 }, V);
+      el('path', { d: 'M238 742 H300 M340 742 H402', stroke: '#59636c', 'stroke-width': 9 }, V);
+      note(320, 460, 'coalescing filter'); note(320, 729, 'vane pack'); note(320, 880, 'liquid', 'middle', '#0d4f8a');
+    }
+    if (t === 'C') {
+      shell(925, 0); el('rect', { x: 226, y: 183, width: 188, height: 377, fill: DRY }, V); lvu = level(226, 188, 560, 60);
+      nozzle(-1, 690, 'wet gas in', GAS); nozzle(1, 250, 'dry gas out', DRY); nozzle(1, 530, 'upper drain', '#bfe0f7'); nozzle(1, 898, 'lower drain', '#bfe0f7');
+      [[185, 562, 270, 34], [185, 614, 270, 34], [180, 925, 280, 44]].forEach(function (r) { el('rect', { x: r[0], y: r[1], width: r[2], height: r[3], fill: '#aab1b8', stroke: ST, 'stroke-width': 1.4 }, V); });
+      [[190, 552], [432, 552], [190, 648], [432, 648], [190, 969], [260, 969], [364, 969], [432, 969]].forEach(function (p) { el('rect', { x: p[0], y: p[1], width: 18, height: 11, fill: '#7c858d', stroke: ST }, V); });
+      el('path', { d: 'M225 560 H415 V650 H225 Z', fill: 'url(#pHat)', stroke: ST, 'stroke-width': 1.4 }, V);
+      el('path', { d: 'M225 650 H250 V722 L307 846 V858 H225 Z M415 650 H390 V722 L333 846 V858 H415 Z', fill: 'url(#pHat)', stroke: ST, 'stroke-width': 1.6 }, V); el('rect', { x: 200, y: 679, width: 52, height: 22, fill: GAS, stroke: ST }, V); el('path', { d: 'M251 680 V700', stroke: GAS, 'stroke-width': 4 }, V);
+      lvl = level(226, 188, 918, 58);
+      el('rect', { x: 294, y: 480, width: 52, height: 254, fill: '#aeb6bd', stroke: ST, 'stroke-width': 1.3 }, V); el('rect', { x: 304, y: 470, width: 32, height: 265, fill: GAS, stroke: ST }, V);
+      element(CX, 212, 470, 62, 27); note(320, 505, 'coalescing filter'); note(376, 830, 'cyclone'); note(320, 914, 'liquid', 'middle', '#0d4f8a');
+    }
+    if (t === 'DL') {
+      [150, 490].forEach(function (cx, i) {
+        el('path', { d: 'M' + (i ? cx - 60 : cx + 60) + ' 272 H320 V312 H' + (i ? cx - 60 : cx + 60) + ' Z M' + (i ? cx - 60 : cx + 60) + ' 790 H320 V830 H' + (i ? cx - 60 : cx + 60) + ' Z', fill: '#b4bbc1', stroke: ST }, V);
+        el('rect', { x: cx - 74, y: 228, width: 148, height: 640, fill: 'url(#gW)', stroke: ST, 'stroke-width': 1.5 }, V); el('rect', { x: cx - 84, y: 200, width: 168, height: 34, fill: '#c3c9ce', stroke: ST, 'stroke-width': 1.5 }, V); el('rect', { x: cx - 84, y: 862, width: 168, height: 30, fill: '#c3c9ce', stroke: ST, 'stroke-width': 1.5 }, V); el('circle', { cx: cx, cy: 192, r: 8, fill: 'none', stroke: '#7c858d', 'stroke-width': 5 }, V);
+        el('rect', { x: cx - 54, y: 240, width: 108, height: 616, fill: DRY, stroke: ST, 'stroke-width': 1.3 }, V); element(cx, 282, 750, 36, 15);
+        el('path', { d: i ? 'M320 800 H475 V750 H505 V820 H320 Z' : 'M320 800 H165 V750 H135 V820 H320 Z', fill: GAS, stroke: 'none' }, V); el('path', { d: i ? 'M320 800 H475 V750 M320 820 H505 V750' : 'M320 800 H165 V750 M320 820 H135 V750', fill: 'none', stroke: ST, 'stroke-width': 1.3 }, V);
+        el('rect', { x: i ? 320 : cx + 53, y: 282, width: i ? cx - 53 - 320 : 320 - cx - 53, height: 20, fill: DRY }, V); el('path', { d: 'M' + (i ? cx - 54 : cx + 54) + ' 282 H320 M' + (i ? cx - 54 : cx + 54) + ' 302 H320', stroke: ST }, V);
+        el('path', { d: 'M' + (cx - 7) + ' 892 V930 H' + (cx + 7) + ' V892', fill: '#bfe0f7', stroke: ST }, V); note(cx, 948, 'drain', 'middle', '#5b6875'); el('rect', { 'class': 'vac', 'data-v': i, x: cx - 54, y: 240, width: 108, height: 616, fill: '#fff', opacity: 0 }, V);
+      });
+      el('rect', { x: 309, y: 150, width: 22, height: 110, fill: DRY, stroke: ST }, V); el('rect', { x: 309, y: 850, width: 22, height: 110, fill: GAS, stroke: ST }, V); el('rect', { x: 300, y: 150, width: 40, height: 12, fill: '#9aa3aa', stroke: ST }, V); el('rect', { x: 300, y: 950, width: 40, height: 12, fill: '#9aa3aa', stroke: ST }, V);
+      [292, 810].forEach(function (y) { el('rect', { x: 274, y: y - 42, width: 92, height: 84, rx: 4, fill: '#c3c9ce', stroke: ST, 'stroke-width': 1.5 }, V); el('circle', { cx: 320, cy: y, r: 30, fill: '#8d959c', stroke: ST }, V); el('path', { 'class': 'plug', d: y < 500 ? 'M282 292 H320 V256' : 'M282 810 H320 V846', fill: 'none', stroke: y < 500 ? DRY : GAS, 'stroke-width': 18, 'stroke-linejoin': 'round' }, V); });
+      el('rect', { x: 313, y: 334, width: 14, height: 434, fill: '#aeb6bd', stroke: ST }, V); hand = el('g', {}, V); el('path', { d: 'M320 552 H212', stroke: ST, 'stroke-width': 13, 'stroke-linecap': 'round' }, hand); el('path', { d: 'M320 552 H212', stroke: '#d9743a', 'stroke-width': 10, 'stroke-linecap': 'round' }, hand); el('circle', { cx: 206, cy: 552, r: 12, fill: '#d9743a', stroke: ST }, hand);
+      note(320, 142, 'dry gas out', 'middle', '#5b6875'); note(320, 984, 'wet gas in', 'middle', '#5b6875'); note(320, 594, 'handle'); note(150, 184, 'filter A'); note(490, 184, 'filter B'); tagA = el('text', { x: 150, y: 978, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700 }, VT); tagB = el('text', { x: 490, y: 978, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700 }, VT);
+    }
+  }
+
+  // ---- particles in the vessel: k 0..3 droplet size, 4 dust, 5 gas ----
+  var COL = ['#1e78c8', '#2f8fdc', '#58aee8', '#8fcdf3', '#7a4e22', '#ffcf3a'], RAD = [5.4, 3.8, 2.7, 1.9, 2.4, 3], ps = [];
+  var coneR = function (y) { return y < 722 ? 66 : Math.max(9, 66 - (y - 722) * .46); };   // inside radius of the cyclone
+  function route(k) {                       // [x, y, stage passed at this point]
+    var o = R() * 2 - 1, s = R() < .5 ? -1 : 1, p, i, y;
+    if (S.type === 'D') return [[128, 560 + o * 7], [246, 560 + o * 8], [262 + o * 8, 578 + o * 6], [352, 662 + o * 8], [384 + o * 12, 650, 1], [386 + o * 14, 590], [320 + o * 80, 480], [320 + o * 82, 434, 2], [320 + o * 84, 372, 3], [320 + o * 80, 325], [400, 262 + o * 8], [512, 262 + o * 8]];
+    if (S.type === 'DL') { var cx = X.use ? 490 : 150, d = X.use ? 1 : -1; y = 310 + R() * 420; return [[320 + o * 6, 950], [320 + o * 6, 815], [cx, 810 + o * 6], [cx + o * 8, 750], [cx + o * 9, y], [cx + s * 25, y, 1], [cx + s * 45, y - 6], [cx + s * 45, 262], [cx, 256], [cx - d * 45, 262], [cx - d * 50, 292 + o * 6], [320, 292 + o * 5], [320 + o * 6, 160]]; }
+    y = 230 + R() * (S.type === 'C' ? 220 : 180); var out = [[320 + o * 16, y + 30], [320 + s * 27, y], [320 + s * 45, y, S.type === 'C' ? 2 : 2], [320 + s * 80, y - 4]].concat(s < 0 ? [[238, 196], [402, 196]] : []).concat([[404, 250 + o * 7], [512, 250 + o * 7]]);
+    if (S.type === 'F') return [[128, 688 + o * 7], [232, 688 + o * 10], [240, 690 + o * 36], [262, 692 + o * 34], [272, 684 + o * 34], [282, 692 + o * 34, 1], [302, 686 + o * 26], [320 + o * 12, 640], [320 + o * 16, 445]].concat(out);
+    p = [[128, 690 + o * 7], [252, 690 + o * 7]]; var h = 0, n = k < 5 && k !== 3 ? 44 : 31 + Math.floor(R() * 12), rr;
+    for (i = 0; i <= n; i++) { h = Math.PI + i * .5; y = 690 + i * 3.2; rr = coneR(y) - (k === 5 ? 7 : 3); p.push([320 + rr * Math.cos(h), y + rr * .1 * Math.sin(h), i === 28 ? 1 : 0, Math.sin(h) < 0 ? .45 : 1]); }
+    p.push([320 + o * 5, y - 8]); var sw = p.length; p = p.concat([[320 + o * 9, 738], [320 + o * 11, 480]], out); p.sw = sw; return p;
+  }
+  function drip(p, n) {                     // way of a caught drop to the sump
+    var low = function (r) { return r.yb - r.h * Math.min(X.lvl, 1); }, up = function (r) { return r.yb - r.h * Math.min(X.lvu, 1); }, x = p.x, t = S.type;
+    if (t === 'D') return n === 1 ? [[388, 676], [392, Math.max(700, low(lvl))]] : [[x + 4, 470], [x, 512 + (x - 228) * .86], [380, 646], [392, Math.max(700, low(lvl))]];
+    if (t === 'DL') return [[p.cx + (x < p.cx ? -42 : 42), p.y + 10], [p.cx + (x < p.cx ? -44 : 44), 850], [p.cx, 853], [p.cx, 928]];
+    if (n === 2) return [[320 + (x < 320 ? -68 : 68), p.y + 12], [320 + (x < 320 ? -70 : 70), up(lvu)]];
+    return t === 'F' ? [[x, 736], [x < 320 ? 232 : 408, 746], [x < 320 ? 234 : 406, Math.max(752, low(lvl))]] : [[x < 320 ? 323 - coneR(p.y + 10) : 317 + coneR(p.y + 10), p.y + 10], [x < 320 ? 312 : 328, 846], [x < 320 ? 313 : 327, Math.max(859, low(lvl))]];
+  }
+  for (var i = 0; i < 150; i++) { var k = i < 50 ? 5 : i < 130 ? (i % 8 < 1 ? 0 : i % 8 < 3 ? 1 : i % 8 < 5 ? 2 : 3) : 4; ps.push({ k: k, n: R(), el: el('circle', { r: RAD[k], fill: COL[k], stroke: k === 5 ? '#b58a10' : ST, 'stroke-width': .6 }, $('dots')) }); }
+  function spawn(p, anywhere) {
+    p.path = route(p.k); p.i = 0; p.x = p.path[0][0]; p.y = p.path[0][1]; p.st = 0; p.drip = 0; p.o = 1; p.f = 1; p.cx = X.use ? 490 : 150;
+    p.on = p.k === 5 ? 1 : p.k === 4 ? p.n < S.dirt / 100 : p.n < .08 + S.liq / 10 * .95 && S.liq > 0; p.wait = anywhere ? R() * 9 : R() * .6;
+  }
+  function moveVessel(dt) {
+    var v = 60 + 1.5 * S.flow;
+    ps.forEach(function (p) {
+      if (!p.path || p.type !== S.type) { p.type = S.type; spawn(p, 1); }
+      if (p.wait > 0) { p.wait -= dt; p.el.setAttribute('opacity', 0); return; }
+      var d = (p.drip ? 95 : S.type === 'C' && p.i > 1 && p.i < (p.path.sw || 0) ? v * 1.5 : v) * dt;
+      while (d > 0) {
+        var q = p.path[p.i + 1]; if (!q) { spawn(p); break; }
+        var L = Math.hypot(q[0] - p.x, q[1] - p.y);
+        if (L > d) { p.x += (q[0] - p.x) * d / L; p.y += (q[1] - p.y) * d / L; break; }
+        d -= L; p.x = q[0]; p.y = q[1]; p.i++; p.o = q[3] || 1;
+        if (q[2] && !p.drip && p.k < 5) { var a = X.rem[q[2] - 1], b = q[2] > 1 ? X.rem[q[2] - 2] : null, c = p.k === 4 ? 2 : p.k; if (R() > (a[c] / (b ? Math.max(b[c], .001) : 100))) { if (p.k === 4 && /coal/.test(TYPES[S.type].stages[q[2] - 1])) { spawn(p); break; } p.path = [[p.x, p.y]].concat(drip(p, q[2])); p.i = 0; p.drip = 1; p.f = p.k === 4 ? 1 : 1.35; } }
+      }
+      p.el.setAttribute('opacity', p.on && !p.wait || p.on && p.wait <= 0 ? p.o : 0); p.el.setAttribute('cx', p.x.toFixed(1)); p.el.setAttribute('cy', p.y.toFixed(1)); if (p.lf !== p.f) { p.lf = p.f; p.el.setAttribute('r', RAD[p.k] * p.f); }
+    });
+  }
+
+  // ---- close-up: drops with inertia in the gas flow. tau: time a drop needs to follow the gas (s) ----
+  var ZS = $('zS'), ZP = $('zP'), ZT = $('zT'), zp = [], strands = [], runs = [], TAU = [.55, .16, .035, .004, .1, 0], ZR = [9, 5.5, 3.6, 2.4, 3, 2.6], fibD = [];
+  var tri = function (y) { var u = ((y / 220) % 1 + 1) % 1; return 38 * (u < .5 ? 4 * u - 1 : 3 - 4 * u); }, triS = function (y) { return -31 * Math.cos(y / 220 * 2 * Math.PI) * 1; }, dtriS = function (y) { return 31 * 2 * Math.PI / 220 * Math.sin(y / 220 * 2 * Math.PI); };
+  function lab(x, y, t, a, c) { el('text', { x: x, y: y, 'text-anchor': a || 'start', 'font-size': 14.5, 'font-weight': 700, fill: c || ST, style: 'paint-order:stroke;stroke:#fff8dc;stroke-width:4px;stroke-linejoin:round' }, ZT, t); }
+  function view() { return S.view && HAS[S.type].indexOf(S.view) >= 0 ? S.view : TYPES[S.type].view; }
+  function drawZoom() {
+    ZS.innerHTML = ZT.innerHTML = ZP.innerHTML = ''; zp = []; strands = []; runs = []; fibD = []; var v = view(), i, j, r = rnd(9);
+    if (v === 'mesh') {
+      el('rect', { y: 0, width: 490, height: 232, fill: '#fdf3cc' }, ZS);
+      [[372, 0], [305, 48]].forEach(function (q) { for (i = -1; i < 6; i++) strands.push({ x: i * 97 + q[1] + 24, y: q[0], r: 19, a: 0 }); });
+      [198, 162, 126, 90].forEach(function (y, n) { for (i = -1; i < 11; i++) strands.push({ x: i * 49 + (n % 2 ? 24 : 0) + 12, y: y, r: 7.5, a: 0 }); });
+      strands.forEach(function (s) { el('circle', { cx: s.x, cy: s.y, r: s.r, fill: '#7fa9b5', stroke: '#2c4a55', 'stroke-width': 1.4 }, ZS); s.el = el('ellipse', { cx: s.x, fill: '#2f8fdc', stroke: '#0d4f8a', 'stroke-width': .8 }, ZS); });
+      lab(12, 60, 'fine mesh: thin strands'); lab(12, 258, 'coarse mesh: thick strands'); lab(478, 24, 'gas flows up', 'end', '#8a6a00');
+    }
+    if (v === 'vane') { for (i = -1; i < 6; i++) { var d = ''; for (j = -30; j <= 480; j += 5) d += (d ? 'L' : 'M') + (i * 105 + 35 + tri(j)).toFixed(1) + ' ' + j; el('path', { d: d, fill: 'none', stroke: '#2f3a44', 'stroke-width': 8, 'stroke-linejoin': 'round' }, ZS); el('path', { d: d, fill: 'none', stroke: '#aeb6bd', 'stroke-width': 5, 'stroke-linejoin': 'round' }, ZS); } lab(478, 24, 'gas flows up', 'end', '#8a6a00'); lab(12, 24, 'bent plates'); }
+    if (v === 'cyc') {
+      el('rect', { width: 490, height: 440, fill: '#c3c9ce' }, ZS); el('circle', { cx: 245, cy: 228, r: 178, fill: '#fff8dc', stroke: ST, 'stroke-width': 2 }, ZS); el('path', { d: 'M0 50 H245 V106 H0 Z', fill: '#fff8dc' }, ZS); el('path', { d: 'M0 50 H245 M0 106 H116', stroke: ST, 'stroke-width': 2 }, ZS);
+      [[150, '#fbf0c6'], [122, '#f7e9b4'], [94, '#f2e1a1'], [68, '#ecd88f']].forEach(function (c) { el('circle', { cx: 245, cy: 228, r: c[0], fill: c[1], stroke: '#d9c67c', 'stroke-width': 1 }, ZS); });
+      el('circle', { cx: 245, cy: 228, r: 50, fill: '#fdf3cc', stroke: '#6b737b', 'stroke-width': 7 }, ZS); lab(10, 40, 'wet gas in'); lab(245, 224, 'gas', 'middle'); lab(245, 241, 'goes up', 'middle'); lab(478, 428, 'the cone gets narrower downwards', 'end');
+    }
+    if (v === 'coal') {
+      el('rect', { x: 345, width: 145, height: 440, fill: '#e9f7ff' }, ZS); el('rect', { x: 122, width: 178, height: 440, fill: '#f7e9a6' }, ZS); var g = el('g', { stroke: '#c2a73a', fill: 'none', 'stroke-width': 1.8 }, ZS);
+      for (i = 0; i < 120; i++) { var x = 126 + r() * 166, y = r() * 440, a = r() * 6.28; el('path', { d: 'M' + x.toFixed(0) + ' ' + y.toFixed(0) + 'q' + (30 * Math.cos(a)).toFixed(0) + ' ' + (30 * Math.sin(a)).toFixed(0) + ' ' + (44 * Math.cos(a + .5)).toFixed(0) + ' ' + (44 * Math.sin(a + .5)).toFixed(0) }, g); }
+      el('rect', { x: 0, width: 110, height: 440, fill: '#fff8dc' }, ZS); el('rect', { x: 300, width: 190, height: 440, fill: '#e9f7ff' }, ZS);
+      var dg = el('g', { fill: '#6b4420' }, ZS); for (i = 0; i < 260; i++) fibD.push(el('circle', { cx: (124 + 172 * r() * Math.sqrt(r())).toFixed(0), cy: (r() * 440).toFixed(0), r: (1.6 + r() * 2.4).toFixed(1), opacity: 0 }, dg));
+      el('path', { d: 'M116 0V440', stroke: '#6b737b', 'stroke-width': 11, 'stroke-dasharray': '20 9' }, ZS); el('path', { d: 'M306 0V440', stroke: '#6b737b', 'stroke-width': 11, 'stroke-dasharray': '20 9' }, ZS); el('rect', { x: 313, width: 32, height: 440, fill: '#fff', stroke: '#9aa3aa', opacity: .8 }, ZS);
+      lab(10, 24, 'inside'); lab(210, 24, 'fine fibres', 'middle'); lab(354, 24, 'outside'); lab(354, 410, 'drainage layer:'); lab(354, 428, 'drops run down');
+    }
+    for (i = 0; i < 128; i++) { var k = i < 40 ? 5 : i < 114 ? (i % 9 < 1 ? 0 : i % 9 < 3 ? 1 : i % 9 < 6 ? 2 : 3) : 4; zp.push({ k: k, n: R(), w: R() * 6, el: el('circle', { r: ZR[k], fill: COL[k], stroke: k === 5 ? '#b58a10' : ST, 'stroke-width': .6, opacity: 0 }, ZP) }); }
+    $('tabs').innerHTML = ''; HAS[S.type].forEach(function (n) { var b = document.createElement('button'); b.textContent = VIEWS[n]; b.className = n === v ? 'on' : ''; b.onclick = function () { S.view = n; drawZoom(); }; $('tabs').appendChild(b); });
+  }
+  var hide = function (p, w) { p.m = ''; p.w = w == null ? R() * .5 : w; p.el.setAttribute('opacity', 0); };
+  function put(p, r, o) { p.el.setAttribute('cx', p.x.toFixed(1)); p.el.setAttribute('cy', p.y.toFixed(1)); p.el.setAttribute('r', r.toFixed(1)); p.el.setAttribute('opacity', o == null ? 1 : o); }
+  function moveZoom(dt) {
+    var v = view(), f = S.flow / 100, U = 105 * f, load = X.load[X.use];
+    var on = function (p) { if (v === 'coal' && S.type !== 'DL' && p.k < 2) return p.n < .15 * S.liq / 10; return p.k === 5 || (p.k === 4 ? p.n < S.dirt / 100 : S.liq > 0 && p.n < .1 + S.liq / 10); };
+    if (v === 'coal') fibD.forEach(function (c, i) { c.setAttribute('opacity', i / fibD.length < load ? .85 : 0); });
+    zp.forEach(function (p) {
+      if (!p.m) { p.w -= dt; if (p.w > 0 || !on(p)) return; p.m = 'g'; p.g = 1; p.vx = 0; p.vy = -U; p.x = R() * 490; p.y = 452; if (v === 'vane') { p.c = Math.floor(R() * 6) - 1; p.x = p.c * 105 + 35 + tri(452) + 16 + R() * 73; } if (v === 'cyc') { p.x = -8; p.y = 58 + R() * 40; } if (v === 'coal') { p.x = -8; p.y = R() * 420; p.s = 130 + 150 * Math.pow(R(), p.k < 2 ? 3 : 1.2); p.ph = R() * 6; } }
+      var r = ZR[p.k], a = dt / (TAU[p.k] + dt), i, ux, uy, dx, dy;
+      if (p.m === 'fall') { p.vy = Math.min(240, p.vy + 300 * dt); p.y += p.vy * dt; put(p, r * p.g); if (p.y > 455) hide(p); return; }
+      if (v === 'mesh') {
+        ux = 0; uy = -U; for (i = 0; i < strands.length; i++) { var s = strands[i]; dx = p.x - s.x; dy = p.y - s.y; var q = dx * dx + dy * dy; if (q > 90 * 90) continue; if (p.k < 4 && q < (s.r + r) * (s.r + r) && dy > -s.r * .5 && (f <= 1.05 || R() > (f - 1) * 1.2)) { s.a += r * r; hide(p); if (s.a > (s.r > 10 ? 190 : 70)) { s.a = 0; p.m = 'fall'; p.g = (s.r > 10 ? 9 : 6) / r; p.x = s.x; p.y = s.y + s.r + 4; p.vy = 0; } return; } var c = s.r * s.r / Math.max(q * q, 1); ux += 2 * U * c * dx * dy; uy += -U * c * (dx * dx - dy * dy); }
+        p.vx += (ux - p.vx) * a; p.vy += (uy - p.vy) * a; p.x += p.vx * dt; p.y += p.vy * dt;
+        strands.forEach(function (s) { dx = p.x - s.x; dy = p.y - s.y; var l = Math.hypot(dx, dy), m = s.r + 1.5; if (l < m) { p.x = s.x + (dx || .5) / (l || 1) * m; p.y = s.y + dy / (l || 1) * m; } });
+        put(p, r); if (p.y < -10 || p.x < -20 || p.x > 510) hide(p); return;
+      }
+      if (v === 'vane') {
+        if (p.m === 'run') { p.vy = 12 + 6 * r * p.g; p.y += p.vy * dt; p.x = p.wl * 105 + 35 + tri(p.y) + p.sd * (4 + r * p.g * .7); put(p, r * p.g); runs.forEach(function (o) { if (o !== p && o.m === 'run' && o.wl === p.wl && o.sd === p.sd && Math.abs(o.y - p.y) < 11 && o.g * ZR[o.k] <= p.g * r) { p.g = Math.min(11 / r, Math.sqrt(p.g * p.g + Math.pow(o.g * ZR[o.k] / r, 2))); hide(o); } }); if (p.y > 455) hide(p); return; }
+        uy = -U; ux = dtriS(p.y) * uy; p.vx += (ux - p.vx) * a; p.vy += (uy - p.vy) * a; p.x += p.vx * dt; p.y += p.vy * dt; var x = p.x - (p.c * 105 + 35 + tri(p.y)), L = 5 + r * .8;
+        if (x < L || x > 105 - L) { if (p.k < 4 && p.k !== 3 && (f <= 1.05 || R() > (f - 1) * 1.5)) { p.m = 'run'; p.g = 1; p.wl = x < L ? p.c : p.c + 1; p.sd = x < L ? 1 : -1; if (runs.indexOf(p) < 0) runs.push(p); } else p.x += x < L ? L - x : 105 - L - x; }
+        put(p, r); if (p.y < -10) hide(p); return;
+      }
+      if (v === 'cyc') {
+        var VT_ = 260 * f;
+        if (p.m === 'g') { p.x += VT_ * dt; put(p, r); if (p.x > 245) { p.m = 'sp'; p.rr = 228 - p.y; p.th = -Math.PI / 2; p.l = 0; } return; }
+        if (p.m === 'wall') { p.l += dt; var wr = 172 - r - 34 * p.l; p.th += dt * 260 / wr * f; p.x = 245 + wr * Math.cos(p.th); p.y = 228 + wr * Math.sin(p.th); put(p, r * (1 - p.l * .1)); if (p.l > 3.1) hide(p); return; }
+        p.th += VT_ / Math.max(p.rr, 60) * dt; p.rr += (-24 * f + [.5, .2, .1, .012, .3, 0][p.k] * VT_ * VT_ / Math.max(p.rr, 60)) * dt; p.x = 245 + p.rr * Math.cos(p.th); p.y = 228 + p.rr * Math.sin(p.th); put(p, r, p.rr < 50 ? .4 : 1);
+        if (p.rr > 172 - r && p.k < 5) { p.m = 'wall'; p.l = 0; } if (p.rr > 172) p.rr = 172; if (p.rr < 26) hide(p); return;
+      }
+      if (p.m === 'fib') { p.g = Math.min(8 / r, p.g + dt * .5); p.x += dt * 26 * f; put(p, r * p.g); if (p.x > 328) { p.x = 329; p.m = 'fall'; p.vy = 20; } return; }
+      var inm = p.x > 122 && p.x < 300; p.ph += dt * 5; p.x += U * .9 * dt * (inm ? .7 : 1); p.y += inm ? Math.sin(p.ph) * 34 * dt : 0; put(p, r);
+      if (p.k < 4 && p.x > p.s) { p.m = 'fib'; p.g = 1; } if (p.k === 4 && p.x > p.s) hide(p); if (p.x > 500) hide(p);
+    });
+    if (v === 'mesh') strands.forEach(function (s) { var q = Math.sqrt(s.a) * .62; s.el.setAttribute('cy', s.y + s.r + q * .3); s.el.setAttribute('rx', q); s.el.setAttribute('ry', q * .85); });
+  }
+
+  // ---- chart: what is left after each stage ----
+  var bars = [], SC = ['#c7ccd1', '#8fc3ea', '#4a9be0', '#0a6fb5'];
+  function drawChart() {
+    var g = $('gC'); g.innerHTML = ''; bars = []; var n = TYPES[S.type].stages.length + 1, bh = Math.min(19, 66 / n);
+    ['gas in'].concat(TYPES[S.type].stages).forEach(function (t, i) { var x = [636, 716, 826, 972][i]; if (S.type !== 'D' && i > 0) x = [0, 716, 846][i]; el('rect', { x: x, y: 646, width: 13, height: 13, fill: SC[S.type === 'D' ? i : i ? i + 1 : 0] }, g); el('text', { x: x + 18, y: 658, 'font-size': 13.5, fill: ST }, g, (i ? 'after ' : '') + t); });
+    SIZES.forEach(function (s, k) { var y = 682 + k * 90; el('text', { x: 636, y: y + 38, 'font-size': 15, 'font-weight': 700, fill: ST }, g, s); el('circle', { cx: 645, cy: y + 54, r: RAD[k], fill: COL[k], stroke: ST, 'stroke-width': .6 }, g);
+      for (var i = 0; i < n; i++) { var c = SC[S.type === 'D' ? i : i ? i + 1 : 0], b = el('rect', { x: 706, y: y + 6 + i * (bh + 1), height: bh, fill: c, rx: 2, width: 0 }, g), t = el('text', { y: y + 6 + i * (bh + 1) + bh - 3.5, 'font-size': 13, 'font-weight': 700, fill: ST }, g); bars.push({ b: b, t: t, i: i, k: k, v: 100 }); } });
+  }
+  function drawBars(dt) { bars.forEach(function (q) { var v = q.i ? X.rem[q.i - 1][q.k] : 100; q.v += (v - q.v) * Math.min(1, dt * 4 + .001); var w = Math.max(1.5, q.v / 100 * 330); q.b.setAttribute('width', w.toFixed(1)); q.t.setAttribute('x', 706 + w + 6); var s = v >= 10 ? Math.round(v) : v >= 1 ? +v.toFixed(1) : v >= .1 ? +v.toFixed(1) : v === .05 && S.type === 'C' && q.k === 3 ? v : '< 0.1'; if (q.s !== s) { q.s = s; q.t.textContent = s + ' %'; } }); }
+
+  // ---- panel ----
+  var quiz = { i: 0, pick: null, ok: 0, first: true, done: 0 };
+  function dirty() { var r = X.rem[X.rem.length - 1]; return S.liq > 0 && (r[0] > 2 || r[1] > 4) ? 2 : S.liq > 0 && r[3] > 5 ? 1 : 0; }
+  function verdict() {
+    var a = X.dp > M.dpAlarm, d = dirty(), t = S.type;
+    if (X.dip > 0) return ['Seal gas pressure dropped', 'The standby filter was empty and took gas from the seal. Fill it before you turn the handle.'];
+    if (X.lvl > .95) return ['The vessel is full', 'The gas carries liquid along. Open the drain now.'];
+    if (X.lvl > .75) return ['Liquid level high', 'Find out why the liquid does not drain.'];
+    if (a) return ['Filter element blocked', t === 'DL' ? 'Fill the standby filter, then turn the handle.' : 'Change the element. A single vessel must be taken out of service for this.'];
+    if (t === 'DL' && S.liq > 3) return ['Too much liquid for a DL', 'It is made for fine mist. Put a D or a cyclone in front of it.'];
+    if (S.flow > 105) return ['Too much flow', t === 'DL' ? 'The pressure drop is higher than planned.' : 'Collected drops are torn off and carried along.'];
+    if (S.flow < 45 && t !== 'DL') return ['Too little flow', 'The drops are too slow to hit the surfaces.'];
+    if (d === 1) return ['Good pre-filter', 'Bulk liquid is gone. Fine mist needs a coalescing filter behind it.'];
+    return ['Clean and dry gas', 'Liquid and dust are held back.'];
+  }
+  function drawPanel() {
+    var h, c = CASES[quiz.i];
+    if (S.quiz) {
+      var good = quiz.pick && c.ok.indexOf(quiz.pick) >= 0;
+      h = '<h4>Case ' + (quiz.i + 1) + ' of ' + CASES.length + '<span class="score">right at the first try: ' + quiz.ok + '</span></h4><div class="fnd" style="font-size:16px">' + esc(c.q) + '</div>' + (good ? '<div class="fnd hint"><b style="color:#1f7a43;font-size:16px">Right: ' + esc(TYPES[quiz.pick].name) + '</b>' + esc(c.why) + '</div><button class="newc" id="newc">' + (quiz.i < CASES.length - 1 ? 'Next case' : 'Start again') + '</button>' : '<div class="fnd hint">' + (quiz.pick ? '<b style="color:#d0321d;font-size:16px">Not the best choice: ' + esc(TYPES[quiz.pick].name) + '</b>Compare the data sheets and try again.' : 'Choose a type at the top.') + '</div>');
+    } else {
+      var d = dirty(), w = verdict(), a = X.dp > M.dpAlarm, t = [['Seal gas', d === 2 ? 'liquid gets through' : d ? 'fine mist left' : 'clean', d === 2 ? 'trip' : d ? 'warn' : 'ok'], ['Liquid level', X.lvl > .75 ? 'HIGH' : 'normal', X.lvl > .95 ? 'trip' : X.lvl > .75 ? 'warn' : ''],
+        ['Pressure drop, element', S.type === 'D' ? 'no element' : X.dp.toFixed(2) + ' bar' + (a ? ' ALARM' : ''), a ? 'trip' : ''], ['Gas flow', S.flow > 105 ? 'too high' : S.flow < 45 && S.type !== 'DL' ? 'too low' : 'fine', S.flow > 105 || S.flow < 45 && S.type !== 'DL' ? 'warn' : '']];
+      h = '<h4>State of the filter</h4><div class="tiles">' + t.map(function (q) { return '<div class="tile ' + q[2] + '">' + q[0] + '<br>' + q[1] + '</div>'; }).join('') + '</div><div class="read"><b>' + w[0] + '</b>' + w[1] + '</div>';
+    }
+    if (drawPanel.h !== h) { drawPanel.h = h; $('panel').innerHTML = h; if ($('newc')) $('newc').onclick = function () { if (quiz.i === CASES.length - 1) quiz = { i: 0, pick: null, ok: 0, first: true }; else { quiz.i++; quiz.pick = null; quiz.first = true; } drawPanel(); }; }
+  }
+
+  // ---- controls ----
+  var SL = { liq: function (v) { return (+v).toFixed(1) + ' % by volume'; }, dirt: function (v) { return v + ' %'; }, flow: function (v) { return (v / 100 * TYPES[S.type].max).toFixed(0) + ' am³/h (' + v + ' % of max.)'; } };
+  Object.keys(TYPES).forEach(function (k) {
+    var b = document.createElement('button'); b.textContent = TYPES[k].name; TYPES[k].btn = b; $('types').appendChild(b);
+    b.onclick = function () { if (S.quiz) { var c = CASES[quiz.i]; if (!(quiz.pick && c.ok.indexOf(quiz.pick) >= 0)) { quiz.pick = k; if (c.ok.indexOf(k) >= 0) { if (quiz.first) quiz.ok++; } quiz.first = false; } } S.type = k; S.view = null; S.load = 0; S.lvl = .25; if (k === 'DL' && S.liq > 3) S.liq = 1.5; start(); X.rem = remaining(); X.dp = dp(); rebuild(); if (!S.quiz) setHighlights([]); };
+  });
+  function sync() {
+    Object.keys(SL).forEach(function (k) { $('s_' + k).value = S[k]; $('t_' + k).textContent = SL[k](S[k]); });
+    Object.keys(TYPES).forEach(function (k) { TYPES[k].btn.classList.toggle('on', S.type === k && (!S.quiz || !!quiz.pick)); });
+    $('bDr').textContent = S.drain ? 'working' : 'blocked'; $('bDr').classList.toggle('on', !!S.drain);
+    var dl = S.type === 'DL'; $('rEl').style.display = S.type === 'D' ? 'none' : ''; $('rFi').style.display = $('rSw').style.display = dl ? '' : 'none'; $('bEl').textContent = dl ? 'renew standby element' : 'fit a new element';
+    dlSync();
+  }
+  function dlSync() { if (S.type !== 'DL') return; var o = 1 - X.use, s = X.full[o] >= 1 ? 'filled, ready' : X.filling ? 'filling ...' : 'fill now'; if ($('bFi').textContent !== s) $('bFi').textContent = s; $('bFi').classList.toggle('on', X.full[o] >= 1); s = X.use ? 'turn to filter A' : 'turn to filter B'; if ($('bSw').textContent !== s) $('bSw').textContent = s; }
+  function rebuild() { drawVessel(); drawZoom(); drawChart(); $('spec').innerHTML = '<h4>Data sheet: ' + esc(TYPES[S.type].name) + '</h4>' + TYPES[S.type].spec.map(function (r) { return '<div class="sp"><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('') + '<div class="note">Materials: 316 stainless steel, carbon steel available</div>'; sync(); }
+  Object.keys(SL).forEach(function (k) { $('s_' + k).oninput = function () { S[k] = +this.value; sync(); }; });
+  $('bDr').onclick = function () { S.drain = S.drain ? 0 : 1; sync(); };
+  $('bEl').onclick = function () { if (S.type === 'DL') { var o = 1 - X.use; X.load[o] = 0; X.full[o] = 0; X.filling = 0; } else X.load[0] = 0; sync(); };
+  $('bFi').onclick = function () { if (X.full[1 - X.use] < 1) X.filling = 1; sync(); };
+  $('bSw').onclick = function () { if (X.full[1 - X.use] < .95) { X.dip = 1; X.full[1 - X.use] = 1; } X.filling = 0; X.use = 1 - X.use; ps.forEach(function (p) { if (!p.drip) spawn(p, 0); }); sync(); };
+
+  // ---- highlights ----
+  var HL = { zoom: [612, 142, 506, 456], chart: [612, 598, 506, 466], ves: [92, 104, 460, 950], types: [0, 22, 0, 58], card: [1142, 122, 406, 0], panel: [1142, 440, 406, 308], plate: [218, 500, 204, 170], mesh: [218, 338, 204, 134], low: [218, 690, 204, 232], up: [218, 520, 310, 98], vane: [218, 632, 204, 116], elem: [244, 196, 152, 260], cyc: [218, 644, 204, 218] };
+  function setHighlights(list) {
+    var g = $('highlights'); g.innerHTML = ''; HL.ves = S.type === 'DL' ? [56, 122, 528, 872] : [92, 104, 460, 950]; HL.card[3] = $('card').offsetHeight + 16; HL.types[0] = $('types').offsetLeft - 7; HL.types[2] = $('types').offsetWidth + 14;
+    (list || []).forEach(function (k) { var r = HL[k]; el('rect', { x: r[0], y: r[1], width: r[2], height: r[3], rx: 10, fill: 'none', stroke: '#0a86c8', 'stroke-width': 5, 'class': 'hl' }, g); });
+  }
+
+  // ---- chapters / steps ----
+  var ch = 0, st = 0, menu = $('menu');
+  CHAPTERS.forEach(function (c, i) {
+    var b = document.createElement('button'); b.textContent = c.name;
+    b.onclick = function () { go(i, 0); }; menu.appendChild(b);
+  });
+  function renderCaption() {
+    var s = CHAPTERS[ch].steps[st], n = CHAPTERS[ch].steps.length;
+    $('caption').innerHTML = (n > 1 ? '<div class="stepno">' + esc(CHAPTERS[ch].name) + ' · ' + (st + 1) + ' / ' + n + '</div>' : '') + '<h3>' + esc(s.title) + '</h3>' + s.text.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('');
+  }
+  function go(c, s) {
+    ch = c; st = s;
+    var steps = CHAPTERS[ch].steps;
+    Object.assign(S, steps[st].set); quiz = { i: 0, pick: null, ok: 0, first: true }; start(); X.rem = remaining(); X.dp = dp(); rebuild();
+    Array.prototype.forEach.call(menu.children, function (b, i) { b.classList.toggle('on', i === ch); });
+    renderCaption(); drawPanel(); setHighlights(steps[st].hl);
+    var last = ch === CHAPTERS.length - 1 && st === steps.length - 1;
+    $('prev').disabled = ch === 0 && st === 0;
+    $('next').disabled = last;
+    $('navLbl').textContent = last ? '' : (st < steps.length - 1 ? 'Next' : 'Next: ' + CHAPTERS[ch + 1].name);
+  }
+  function step(dir) {
+    var n = CHAPTERS[ch].steps.length;
+    if (dir > 0) { if (st < n - 1) go(ch, st + 1); else if (ch < CHAPTERS.length - 1) go(ch + 1, 0); }
+    else { if (st > 0) go(ch, st - 1); else if (ch > 0) go(ch - 1, CHAPTERS[ch - 1].steps.length - 1); }
+  }
+  $('next').onclick = function () { step(1); };
+  $('prev').onclick = function () { step(-1); };
+  addEventListener('keydown', function (e) {
+    if (e.target.type === 'range') return;           // arrows move the slider there
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') step(1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') step(-1);
+  });
+
+  // ---- render ----
+  function render(dt) {
+    setLevel(lvl, X.lvl); setLevel(lvu, X.lvu);
+    Array.prototype.forEach.call(document.querySelectorAll('.eld'), function (e) { e.setAttribute('opacity', (clamp(X.load[S.type === 'DL' ? +e.dataset.v : 0], 0, 1) * .7).toFixed(2)); });
+    if (S.type === 'DL') {
+      hand.setAttribute('transform', 'translate(' + (320 * 2 * X.turn).toFixed(1) + ' 0) scale(' + (1 - 2 * X.turn).toFixed(3) + ' 1)'); Array.prototype.forEach.call(document.querySelectorAll('.plug'), function (p) { p.setAttribute('transform', X.turn > .5 ? 'matrix(-1 0 0 1 640 0)' : ''); });
+      Array.prototype.forEach.call(document.querySelectorAll('.vac'), function (e) { e.setAttribute('opacity', +e.dataset.v === X.use ? 0 : (.72 - .3 * X.full[+e.dataset.v]).toFixed(2)); });
+      [tagA, tagB].forEach(function (t, i) { t.textContent = i === X.use ? 'in service' : X.full[i] >= 1 ? 'standby, filled' : 'standby, empty'; t.setAttribute('fill', i === X.use ? '#1f7a43' : '#5b6875'); }); dlSync();
+    }
+    moveVessel(dt); moveZoom(dt); drawBars(dt); drawPanel();
+  }
+
+  // ---- loop ----
+  var last = performance.now();
+  function frame(t) {
+    var dt = Math.max(0, Math.min(0.05, (t - last) / 1000)); last = t;
+    if (!paused) { dt *= speed; for (var n = Math.ceil(dt / .02) || 1, i = 0; i < n; i++) { advance(dt / n); if (i < n - 1) { moveVessel(dt / n); moveZoom(dt / n); } } render(dt / n); }
+    requestAnimationFrame(frame);
+  }
+  // optional deep link: ?ch=2&st=1  (chapter / step, 0-based); warm=5 skips ahead 5 s
+  var q = new URLSearchParams(location.search);
+  var qc = Math.min(CHAPTERS.length - 1, Math.max(0, +q.get('ch') || 0));
+  go(qc, Math.min(CHAPTERS[qc].steps.length - 1, Math.max(0, +q.get('st') || 0)));
+  for (var w = +q.get('warm') || 0; w > 0; w -= 0.02) { advance(0.02); render(0.02); }
+  advance(0); render(0);
+  requestAnimationFrame(frame);
+
+  // ---- player bridge API (see assets/anim-bridge.js) ----
+  window.AnimAPI = {
+    width: W, height: H,
+    pause: function () { paused = true; },
+    play: function () { paused = false; last = performance.now(); },
+    setSpeed: function (s) { speed = s; },
+    goTo: function (c, s) { go(c, s || 0); }
+  };
+})();
+</script>
+</body>
+</html>

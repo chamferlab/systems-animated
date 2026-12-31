@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wet compressor seal</title>
+<!-- Hand-built SVG + JavaScript. Wording and example values: CONTENT block of the <script>. -->
+<style>
+  :root {
+    --info-bg: #d3ebf8; --info-title: #0a86c8; --text: #1c2630; --muted: #8f9aa4;
+    --metal: #9aa1a8; --metal-dark: #6b737b; --metal-light: #d6dade; --accent: #0a86c8;
+  }
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  body { font-family: "Fira Sans", "Segoe UI", system-ui, -apple-system, Ubuntu, sans-serif; color: var(--text); }
+  #stage {
+    position: absolute; left: 50%; top: 50%; width: 1980px; height: 1080px;
+    transform-origin: 0 0; user-select: none;
+  }
+  #art { position: absolute; inset: 0; width: 1980px; height: 1080px; }
+  .title { position: absolute; left: 40px; top: 26px; font-size: 40px; font-weight: 600; font-style: italic; color: var(--info-title); }
+  .title small { display: block; font-size: 20px; font-weight: 500; color: var(--text); font-style: italic; margin-top: -2px; }
+
+  /* seal chamber readout */
+  .card {
+    box-sizing: border-box; position: absolute; left: 1150px; top: 130px; width: 390px; padding: 12px 14px 12px;
+    background: #f4f7f9; border: 1px solid #dfe5ea; border-radius: 10px; font-size: 14px;
+  }
+  .card .lbl { color: #5b6875; font-size: 13px; }
+  .card .big { font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .bar { position: relative; height: 10px; border-radius: 5px; margin: 10px 0 4px;
+    background: linear-gradient(90deg, #2f7fd8 15%, #d6e2ec 30%, #f1a03c 50%, #e2412b 80%); }
+  .bar .tsat { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #1c2630; }
+  .bar .dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+    background: #fff; border: 3px solid #1c2630; transition: left .1s linear; }
+  .scale { margin-top: 8px; display: flex; justify-content: space-between; font-size: 11px; color: #5b6875; }
+  .margin { margin-top: 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .margin.bad { color: #d0321d; }
+  .note { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* chapter menu */
+  .menu { position: absolute; left: 1580px; top: 130px; border-left: 3px solid #c9cfd4; padding-left: 16px; }
+  .menu button {
+    display: block; background: none; border: 0; padding: 7px 0; font: inherit; font-size: 21px; font-weight: 600;
+    color: var(--muted); cursor: pointer; text-align: left;
+  }
+  .menu button:hover { color: #4f5a64; }
+  .menu button.on { color: var(--text); }
+
+  /* caption / info box */
+  .caption {
+    box-sizing: border-box; position: absolute; left: 1560px; top: 420px; width: 380px; min-height: 280px; padding: 16px 18px 18px;
+    background: var(--info-bg); border-radius: 12px; font-size: 16px; line-height: 1.45;
+  }
+  .caption h3 { margin: 0 0 8px; color: var(--info-title); font-size: 19px; }
+  .caption p { margin: 0 0 8px; }
+  .caption .close { position: absolute; right: 10px; top: 8px; border: 0; background: none; font-size: 22px; cursor: pointer; color: #4f5a64; }
+  .caption .stepno { font-size: 12px; color: #4f6f86; margin-bottom: 2px; }
+  .nav { position: absolute; left: 1560px; top: 980px; width: 380px; display: flex; justify-content: space-between; align-items: center; }
+  .nav button {
+    width: 60px; height: 60px; border-radius: 50%; border: 4px solid #1c2630; background: #fff; cursor: pointer;
+    display: grid; place-items: center; box-shadow: 0 2px 0 #9aa1a8;
+  }
+  .nav button:disabled { opacity: .25; cursor: default; }
+  .tri { width: 0; height: 0; border-top: 12px solid transparent; border-bottom: 12px solid transparent; }
+  .tri.r { border-left: 19px solid #1c2630; margin-left: 5px; }
+  .tri.l { border-right: 19px solid #1c2630; margin-right: 5px; }
+  .nav .lbl { font-size: 15px; color: var(--muted); font-weight: 600; }
+
+  /* (i) buttons */
+  .info {
+    position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+    border: 2.5px solid var(--accent); background: #fff; color: var(--accent); font: italic 700 18px Georgia, serif;
+    cursor: pointer; display: grid; place-items: center; padding: 0; transition: transform .12s;
+  }
+  .info:hover { transform: scale(1.15); }
+  .info.on { background: var(--accent); color: #fff; }
+
+  .tag { position: absolute; font-size: 14px; color: #5b6875; font-weight: 600; pointer-events: none; }
+  .ro { fill: #5cff7a; font: 600 20px ui-monospace, "DejaVu Sans Mono", monospace; font-variant-numeric: tabular-nums; pointer-events: none; }
+  .ro.alarm { fill: #ff6b57; }
+  .gas-label { font-size: 14px; font-weight: 700; fill: #5b6875; }
+
+  @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: .85; } }
+  .hl { animation: pulse 1.4s ease-in-out infinite; pointer-events: none; }
+  .card .row { display: flex; justify-content: space-between; align-items: baseline; margin: 3px 0; }
+  .card .row b { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .card input[type=range] { width: 100%; margin: 4px 0 2px; accent-color: var(--accent); }
+  .slab { display: flex; justify-content: space-between; font-size: 13px; color: #5b6875; margin-top: 9px; }
+  .slab b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .mode { position: absolute; left: 690px; top: 36px; display: flex; border: 2px solid var(--accent); border-radius: 22px; overflow: hidden; }
+  .mode button { border: 0; background: #fff; color: var(--accent); font: inherit; font-size: 17px; font-weight: 600; padding: 9px 20px; cursor: pointer; }
+  .mode button.on { background: var(--accent); color: #fff; }
+  .sig { fill: none; stroke: #0a86c8; stroke-width: 2.5; stroke-dasharray: 9 6; }
+  .imp { fill: none; stroke: #5b6875; stroke-width: 3; }
+  .bub { fill: #fff; stroke: #1c2630; stroke-width: 2.5; }
+  .bt { font-size: 15px; font-weight: 700; text-anchor: middle; fill: #1c2630; }
+  .sm { font-size: 14px; font-weight: 600; fill: #5b6875; }
+  .mode { left: 640px; top: 30px; }
+  .mode button { font-size: 16px; padding: 8px 16px; }
+  .px { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #5b6875; margin-top: 10px; }
+  .px button { border: 1.5px solid var(--accent); background: #fff; color: var(--accent); font: inherit; font-weight: 600; border-radius: 12px; padding: 2px 12px; cursor: pointer; }
+  .px button.on { background: var(--accent); color: #fff; }
+  .panel { box-sizing: border-box; position: absolute; left: 1150px; top: 560px; width: 390px; padding: 12px 14px; background: #f4f7f9; border: 1px solid #dfe5ea; border-radius: 10px; }
+  .panel h4 { margin: 0 0 8px; font-size: 14px; color: #1c2630; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tile { border-radius: 6px; background: #dfe5ea; color: #7c8791; font-size: 13px; font-weight: 600; text-align: center; padding: 9px 4px; line-height: 1.25; }
+  .tile.warn { background: #ffb02e; color: #1c2630; } .tile.trip { background: #d0321d; color: #fff; }
+  .read { margin-top: 10px; font-size: 14.5px; line-height: 1.4; min-height: 82px; }
+  .read b { display: block; font-size: 16px; }
+  .pt path { stroke: #1c2630; stroke-width: 1.3; vector-effect: non-scaling-stroke; } .pt .crk { fill: none; stroke: #8a0f00; stroke-width: 3; stroke-linejoin: round; }
+  .menu { top: 116px; } .menu button { font-size: 20px; padding: 5px 0; }
+  .px { margin-top: 7px; } .slab { margin-top: 7px; }
+  .ax { font-size: 12px; fill: #5b6875; }
+  .card { padding: 8px 14px 9px; } .card input[type=range] { margin: 2px 0 0; } .slab { margin-top: 5px; } .px { margin-top: 6px; } .px button { padding: 2px 10px; }
+  .panel { top: 500px; height: 236px; } .panel h4 span { font-weight: 500; color: #5b6875; } .tile { padding: 6px 4px; } .tile.ok { background: #bfe8cd; color: #1c2630; } .read { margin-top: 8px; min-height: 0; }
+  .menu button { padding: 4px 0; } .caption { top: 440px; }
+  .panel { top: 448px; height: 292px; } .panel .score { float: right; font-weight: 500; color: #5b6875; }
+  .fnd { font-size: 14px; line-height: 1.35; margin-bottom: 7px; } .fnd b { display: block; color: #5b6875; font-size: 12.5px; } .fnd ul { margin: 0; padding-left: 17px; } .fnd.hint { margin-top: 14px; font-size: 15px; }
+  .newc { position: absolute; right: 14px; bottom: 10px; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font: inherit; font-size: 14px; font-weight: 600; padding: 5px 16px; cursor: pointer; }
+  .srcs { box-sizing: border-box; position: absolute; left: 1150px; top: 752px; width: 390px; height: 304px; padding: 10px 14px; background: #f4f7f9; border: 1px solid #dfe5ea; border-radius: 10px; } .srcs h4 { margin: 0 0 7px; font-size: 14px; }
+  .srcs button { display: block; width: 100%; margin-bottom: 4px; height: 28px; text-align: left; border: 1.5px solid #c9d3db; border-radius: 6px; background: #fff; color: var(--text); font: inherit; font-size: 14px; font-weight: 600; padding: 0 10px; cursor: pointer; }
+  .srcs button:hover { border-color: var(--accent); } .srcs button.on { background: var(--accent); border-color: var(--accent); color: #fff; } .srcs button.no { background: #f6dcd8; border-color: #d0321d; color: #8a2a1c; text-decoration: line-through; }
+  .card.off { opacity: .35; pointer-events: none; }
+  .mode { left: 640px; top: 28px; } .panel { top: 466px; height: 214px; } .srcs { top: 692px; height: 364px; } .tile { padding: 5px 4px; }
+  .srcs .rd { display: flex; justify-content: space-between; font-size: 13.5px; color: #5b6875; padding: 2px 0; } .srcs .rd b { color: var(--text); font-variant-numeric: tabular-nums; } .srcs button { height: 25px; margin-bottom: 3px; }
+  .card input[type=range] { margin: 1px 0 0; } .slab { margin-top: 4px; } .caption { top: 452px; } div.newc { user-select: none; }
+  .mode button { font-size: 15px; padding: 8px 14px; } .tabs { left: 56px; top: 688px; } .tabs button { font-size: 13.5px; padding: 5px 13px; } .card .slab { margin-top: 3px; }
+</style>
+<script src="../assets/anim-bridge.js"></script>
+</head>
+
+<body>
+<div id="stage">
+<svg id="art" viewBox="0 0 1980 1080" xmlns="http://www.w3.org/2000/svg" aria-label="Wet compressor seal: section of a Turbopac with its oil paths, double seal, oil bushing seal and seal oil system">
+  <defs>
+    <linearGradient id="gSh" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8b9197"/><stop offset="1" stop-color="#d9dde0"/></linearGradient>
+    <linearGradient id="gBlu" x1="0" x2="1"><stop offset="0" stop-color="#155a8c"/><stop offset=".4" stop-color="#3d93cc"/><stop offset="1" stop-color="#134f7b"/></linearGradient>
+    <clipPath id="cS"><rect x="100" y="126" width="1070" height="520"/></clipPath>
+    <clipPath id="cG"><rect x="16" y="64" width="568" height="262"/></clipPath>
+    <marker id="mA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#5b6875"/></marker>
+  </defs>
+
+  <!-- ===== seal sections, traced from slides 418 (single), 416 (double) and 447 (bushing); coordinates of slide 418 ===== -->
+  <g id="vSec" transform="translate(-60 4)"><g clip-path="url(#cS)"><g id="aS"></g><g id="aD"></g><g id="aB"></g><g id="sdots"></g></g><rect x="100" y="126" width="1070" height="520" fill="none" stroke="#4f5a64" stroke-width="1.500"/><g id="secT"></g></g>
+  <!-- ===== oil system, simplified after slide 471 ===== -->
+  <g id="vO"><g id="oArt"></g><g id="odots"></g><g id="oTop"></g></g>
+
+  <g id="cL" transform="translate(40 676)"><rect width="600" height="380" rx="10" fill="#f7f9fb" stroke="#e3e8ec" stroke-width="1.500"/><g id="gG"></g><g id="gH"></g><g id="gB"></g></g>
+  <g id="cT" transform="translate(656 676)"><rect width="454" height="380" rx="10" fill="#f7f9fb" stroke="#e3e8ec" stroke-width="1.500"/><g id="gT"></g></g>
+  <g id="highlights"></g>
+</svg>
+
+<div class="title">Wet Seal<small>A film of oil keeps the gas inside</small></div>
+<div class="mode" id="mode"><button data-v="S">Single seal</button><button data-v="D">Double seal</button><button data-v="B">Bushing seal</button><button data-v="O">Oil system</button></div>
+<div class="mode tabs" id="tabs"><button data-g="G">Between the faces</button><button data-g="H">Heat and oil flow</button><button data-g="B">Lost oil</button></div>
+<div class="card" id="card">
+  <div class="slab"><label for="s_n">Speed</label><b id="t_n">-</b></div>
+  <input type="range" id="s_n" min="0" max="13000" step="500">
+  <div class="slab"><label for="s_pg">Gas pressure at the seal</label><b id="t_pg">-</b></div>
+  <input type="range" id="s_pg" min="0" max="35" step="1">
+  <div class="slab"><label for="s_dp">Oil pressure above gas pressure</label><b id="t_dp">-</b></div>
+  <input type="range" id="s_dp" min="-6" max="10" step="0.5">
+  <div class="slab"><label for="s_q">Oil flow through the seal</label><b id="t_q">-</b></div>
+  <input type="range" id="s_q" min="10" max="80" step="1">
+  <div class="slab"><label for="s_t">Oil temperature at the inlet</label><b id="t_t">-</b></div>
+  <input type="range" id="s_t" min="10" max="70" step="1">
+  <div class="px"><span>Seal faces</span><button id="bN">fit new faces</button></div>
+  <div class="note">Simplified model. Example values, not design data.</div>
+</div>
+<div class="panel" id="panel"></div>
+<div class="srcs" id="srcs"></div>
+
+<div class="menu" id="menu"></div>
+<div class="caption" id="caption"></div>
+<div class="nav">
+  <button id="prev" aria-label="Back"><i class="tri l"></i></button>
+  <span class="lbl" id="navLbl"></span>
+  <button id="next" aria-label="Next"><i class="tri r"></i></button>
+</div>
+</div>
+
+<script>
+/* =========================================================================
+   CONTENT - edit wording and example values here
+   Source: Compressor Seal & Systems Training, slides 43-46, 81-84, 411-423, 427-433, 438, 447-455, 470-484
+   Shaft 120 mm, oil ISO VG 32
+   ========================================================================= */
+var MODEL = {
+  power: [[0, 0], [4000, 3], [8000, 7.2], [10000, 10], [12400, 15], [14000, 19]], // speed, kW: shaft 120 mm, read from the chart on slide 417
+  heat: 34.9,                 // temperature rise of the oil = heat * kW / (l/min)
+  qMin: 25,                   // l/min, slide 417
+  dFace: .141,                // m, diameter at the faces, fits the 90 m/s line on slide 417
+  leak: 2.4,                  // l per day: middle of 1.2 to 3.6 for 91-130 mm (slide 455)
+  dpMin: 3, dpMax: 5,         // bar, slides 432 and 438
+  tCold: 30,                  // C, do not start with colder oil (slide 480)
+  tCoke: 150,                 // C, limit at the seal (slide 433)
+  tDry: 320,                  // C, faces without oil: more than 300 (slide 482)
+  film: 2.8                   // C per kW, how much hotter the faces are than the oil (example)
+};
+
+var COMPONENTS = {
+  sr: { v: "S", x: 410, y: 414, title: "Stationary ring", text: ["Does not turn. The springs push it against the rotating ring. It can move a little along the shaft and follows the rotating ring."] },
+  rr: { v: "S", x: 581, y: 512, title: "Rotating ring", text: ["Turns with the shaft. Both rings can be made of silicon carbide, which is very hard and carries heat away well."] },
+  fl: { v: "S", x: 772, y: 420, title: "Floating ring", text: ["Holds the oil pressure on the bearing side. It does not touch the shaft sleeve. A small gap lets a little oil through.", "It floats: it moves with the shaft when the shaft is not quite in the middle."] },
+  oin: { v: "S", x: 397, y: 176, title: "Oil inlet", text: ["Clean, cooled and filtered oil. Its pressure is always 3 to 5 bar higher than the gas pressure."] },
+  oout: { v: "S", x: 776, y: 176, title: "Oil outlet (bypass)", text: ["Most of the oil only passes by the faces and leaves here. It carries the heat away. This oil stays clean and goes back to the tank.", "On the Turbopac 378 this outlet is optional: it is needed when the flow under the floating ring is too low."] },
+  oring: { v: "S", x: 345, y: 482, title: "O-ring behind the stationary ring", text: ["Seals the stationary ring against its housing. It can move in its groove.", "When the pressure reverses, it moves to the other end. Then the gas pressure keeps the faces closed."] },
+  d2: { v: "D", x: 846, y: 414, title: "Second mechanical seal", text: ["Takes the place of the floating ring. It works against the full oil pressure, so it has the harder job.", "On the Turbopac 2100 this side has special wavy faces. They lift off and make less heat."] },
+  b1: { v: "B", x: 500, y: 440, title: "Bushing", text: ["A plain ring with a small gap to the shaft. Oil flows through the gap all the time, on both sides.", "The gap is much larger than the gap between two seal faces. So much more oil is lost to the gas."] },
+  tk: { v: "O", x: 178, y: 604, title: "Oil tank", text: ["Holds the clean oil. The oil can also be heated here before a cold start."] },
+  cv: { v: "O", x: 818, y: 556, title: "Pressure control", text: ["Compares the oil pressure with the gas pressure at the seal and keeps the difference constant.", "When the gas pressure rises, the oil pressure rises too."] },
+  tr: { v: "O", x: 706, y: 424, title: "Sour oil trap", text: ["Collects the oil that went to the gas side. Gas comes out of it at the top and goes to a vent or flare.", "The oil is full of gas. It must be degassed, or thrown away."] }
+};
+
+var BASE = { v: "S", g: "G", n: 11000, pg: 20, dp: 4, q: 40, t: 45, dep: 0, dmg: 0, quiz: 0 };
+var B = function (x) { return Object.assign({}, BASE, x || {}); };
+/* Each step:  title, text[], hl: parts to highlight, set: conditions, pre: conditions before the step starts (the change is then visible) */
+var CHAPTERS = [
+  { name: "Overview", steps: [
+    { title: "Oil instead of gas", set: B(), hl: ["faces"],
+      text: ["Before the dry gas seal, compressors were sealed with oil. Many wet seals are still running, for example in refineries and pipelines.",
+             "Two rings run against each other. A thin film of oil between them lubricates and seals. This one is a Turbopac."] },
+    { title: "The oil has more pressure", set: B(), hl: ["oil", "gas", "card"],
+      text: ["The oil pressure is 3 to 5 bar higher than the gas pressure. So a little oil leaks to the gas side.",
+             "The gas can not come out, because it can not flow against the oil."] }
+  ]},
+  { name: "Three Ways for the Oil", steps: [
+    { title: "Most of it: cooling", set: B({ g: "H" }), hl: ["oil", "out"],
+      text: ["Oil comes in at the top left, passes the faces and leaves through the outlet. It takes the heat with it.",
+             "It never touches the gas and stays clean. This is called sweet oil."] },
+    { title: "A part: under the floating ring", set: B(), hl: ["flo"],
+      text: ["On the bearing side, a floating ring holds the pressure. Some oil flows through the small gap under it.",
+             "This oil is clean too. It runs back to the tank together with the bearing oil."] },
+    { title: "A few drops: to the gas", set: B({ g: "B" }), hl: ["faces", "bars"],
+      text: ["Only a very small amount passes between the faces, some litres per day. It meets the gas and takes up gas. This is sour oil.",
+             "It can not simply go back to the tank."] }
+  ]},
+  { name: "Between the Faces", steps: [
+    { title: "Waves lift the faces", set: B(), pre: { n: 0 }, hl: ["left"],
+      text: ["The face has very small waves. At speed, they pull the oil into narrowing gaps. Pressure builds up and lifts the faces apart.",
+             "The faces do not touch any more. The inner edge stays flat: this is the sealing dam."] },
+    { title: "Oil under shear gets hot", set: B({ g: "H", q: 10 }), pre: { q: 40 }, hl: ["left", "trend"],
+      text: ["Shearing the oil makes heat. A shaft of 120 mm needs about 12 kW at this speed. The oil flow must carry it away.",
+             "The flow is too low now. The faces get hot. Above about 150 °C the oil turns to coke and sticks to the faces."] }
+  ]},
+  { name: "The Oil System", steps: [
+    { title: "Round and round", set: B({ v: "O", g: "H" }), hl: ["sup", "ret"],
+      text: ["A pump takes oil from the tank. The oil is cooled and filtered, and then goes to the seal. A second pump is ready to start.",
+             "The clean oil comes back to the tank."] },
+    { title: "The oil follows the gas", set: B({ v: "O", pg: 30 }), pre: { pg: 12 }, hl: ["ctl"],
+      text: ["The gas pressure is rising. The control valve opens, and the oil pressure rises with it.",
+             "The difference stays the same. This is the most important control on a wet seal."] },
+    { title: "Sour oil needs care", set: B({ v: "O", g: "B" }), hl: ["sour"],
+      text: ["The sour oil goes to a trap. The gas goes to a vent or flare, the oil to its own tank.",
+             "It is degassed, or thrown away and replaced with new oil. Less sour oil means less emission and less cost."] }
+  ]},
+  { name: "Types", steps: [
+    { title: "Single with floating ring", set: B({ g: "B" }), hl: ["flo"],
+      text: ["One mechanical seal on the gas side, one floating ring on the bearing side.",
+             "It needs little space and is easy to cool, because a lot of oil can flow."] },
+    { title: "Double, face to face", set: B({ v: "D", g: "B" }), hl: ["unit2"],
+      text: ["Two mechanical seals share one rotating ring. The oil is between them.",
+             "Now both sides have a very small gap, so little oil leaves on the bearing side too."] },
+    { title: "The old way: bushing seal", set: B({ v: "B", g: "B" }), hl: ["bush", "bars"],
+      text: ["Two plain rings with a small gap to the shaft. Much more oil flows to the gas side: hundreds of litres per day, or even more.",
+             "The oil can spoil catalysts and dirty the pipelines. These seals are often replaced with a mechanical seal."] }
+  ]},
+  { name: "Stop and Start", steps: [
+    { title: "Oil pressure lost at standstill", set: B({ n: 0, dp: -4, q: 10 }), pre: { dp: 4 }, hl: ["ori", "trend"],
+      text: ["The compressor stands still and the gas now has more pressure than the oil. The seal stays tight.",
+             "Watch the O-ring behind the stationary ring. It moves over, and now the gas presses the faces together."] },
+    { title: "Never turn like this", set: B({ dp: -3 }), pre: { dp: 4 }, hl: ["left", "trend"],
+      text: ["The same pressure while running: gas gets between the faces, and the oil film is gone.",
+             "The faces run dry and can get hotter than 300 °C. This damages them quickly."] },
+    { title: "Warm the oil first", set: B({ t: 18 }), pre: { t: 18, n: 0 }, hl: ["card", "left", "trend"],
+      text: ["This start came too early. Below 30 °C the oil is thick. It pulls small pieces out of the faces. This is called blistering.",
+             "Heat the oil first, then start."] }
+  ]},
+  { name: "Find the Fault", steps: [
+    { title: "Your turn", set: B({ v: "O", quiz: 1 }), hl: ["srcs"],
+      text: ["The operator reports a problem with a wet seal. The machine runs at normal speed.",
+             "Compare the readings with the normal values, then choose the cause from the list."] }
+  ]},
+  { name: "Summary", steps: [
+    { title: "What to remember", set: B(), hl: [],
+      text: ["A film of oil seals the gas and lubricates the faces.",
+             "The oil pressure must always stay above the gas pressure, normally 3 to 5 bar.",
+             "The oil also cools: too little flow means hot faces and coke.",
+             "Oil on the gas side becomes sour oil. A dry gas seal needs no seal oil at all. That is why it replaced the wet seal on many machines."] }
+  ]}
+];
+
+var FAULTS = { dp: "Oil pressure is not controlled", flow: "Too little oil flow", cool: "Oil cooler does not cool", cold: "Started with cold oil", dep: "Deposits on the seal faces" };
+var CASES = [
+  { ok: "flow", set: { q: 12 }, why: "The oil comes in at the right temperature, but leaves much too hot. Look for a blocked filter or a closed valve.", no: "Compare the oil at the inlet and at the outlet." },
+  { ok: "dep", set: { dep: .8 }, why: "Pressure, flow and temperatures are normal, only the leakage is high. This grows slowly over time.", no: "Which reading is the only one that is wrong?" },
+  { ok: "dp", set: { dp: -2 }, why: "The gas has more pressure than the oil. The faces run dry. Stop, and repair the pressure control.", no: "Look at the pressures first." },
+  { ok: "cool", set: { t: 66 }, why: "The oil is already too warm at the inlet. The flow is normal, so check the cooler.", no: "The flow is normal. Look at the inlet." },
+  { ok: "cold", set: { t: 20, dmg: .6 }, why: "Oil below 30 °C is too thick. The faces were damaged at the start, so the leakage is high from the beginning.", no: "Look at the temperature of the oil." }
+];
+
+/* =========================================================================
+   ENGINE
+   ========================================================================= */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = $('stage'), W = 1980, H = 1080;
+  function fit() {
+    var s = Math.min(innerWidth / W, innerHeight / H);
+    stage.style.transform = 'scale(' + s + ') translate(-50%, -50%)';
+  }
+  addEventListener('resize', fit); fit();
+  function el(tag, attrs, parent, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+  function set(e, k, v) { e = typeof e === 'string' ? $(e) : e; if (e.getAttribute(k) !== String(v)) e.setAttribute(k, v); }
+  function txt(e, v) { e = typeof e === 'string' ? $(e) : e; if (e.textContent !== v) e.textContent = v; }
+  function html(id, h) { if ($(id).h_ === h) return false; $(id).h_ = h; $(id).innerHTML = h; return true; }
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function paras(t) { return t.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join(''); }
+  var paused = false, speed = 1;
+  var INK = '#1c2630', M = MODEL, OIL = '#dcc08a', OILD = '#7a4a10', SOUR = '#8e2b6b', GAS = '#f3b1a8', GASD = '#d8402c', AIR = '#f3ecdc', HS = '#b4b6b8', CAS = '#d3d5d2', ROT = '#ffb01a', STA = '#0095ff';
+
+  // ---- model ----
+  var S = Object.assign({}, BASE), X = null, clk = 0, hist = [];
+  function visc(T) { return Math.pow(10, Math.pow(10, 9.529 - 3.746 * Math.log10(T + 273.15))) - .7; }      // ISO VG 32, mm2/s
+  function power(n) { var p = M.power, i = 1; while (i < p.length - 1 && p[i][0] < n) i++; return p[i - 1][1] + (p[i][1] - p[i - 1][1]) * (n - p[i - 1][0]) / (p[i][0] - p[i - 1][0]); }
+  function start() { X = { n: S.n, pg: S.pg, dp: S.dp, q: S.q, t: S.t, dep: S.dep, dmg: S.dmg, tf: S.t, L: 0, ring: S.dp < 0 ? 1 : 0, wave: 0, t_: 0 }; hist = []; }
+  function advance(dt) {                          // dt: seconds
+    for (var k = Math.max(1, Math.ceil(dt / .1)), h = dt / k; k--;) {
+      var g = function (a, b, tau) { return a + (b - a) * Math.min(1, h / tau); };
+      X.n = g(X.n, S.n, 1); if (X.n < 40 && S.n === 0) X.n = 0; X.pg = g(X.pg, S.pg, 2); X.dp = g(X.dp, S.dp, 1); X.q = g(X.q, S.q, .8); X.t = g(X.t, S.t, 2.5);
+      X.run = X.n > 300; X.rev = X.dp < 0; X.dry = X.run && X.dp < -.2; X.P = power(X.n); X.dT = M.heat * X.P / X.q; X.out = X.t + X.dT;
+      var tf = X.dry ? M.tDry : X.t + X.dT + M.film * X.P * Math.sqrt(40 / X.q) + 25 * X.dmg; X.tf = g(X.tf, tf, X.dry ? 5 : 2);
+      if (X.tf > M.tCoke && !X.dry) X.dep = g(X.dep, 1, 30);
+      if (X.dry && X.tf > 200) X.dmg = g(X.dmg, 1, 25); if (X.run && X.n > 2000 && X.t < M.tCold) X.dmg = g(X.dmg, .8, 14);
+      X.ring = g(X.ring, X.rev ? 1 : 0, .8); X.wave += X.n / 11000 * h; X.t_ += h;
+      var L = X.rev ? 0 : M.leak * Math.min(1, X.dp / 1.5) * (1 + .3 * (X.dp - 4) / 11) * Math.sqrt(visc(45) / visc(X.t)) * (X.run ? 1 : .15) * (1 + 6 * X.dep + 7 * X.dmg); X.L = g(X.L, L, .8);
+    }
+    hist.push([X.t_, X.L, X.tf]); while (hist.length && X.t_ - hist[0][0] > 61) hist.shift();
+  }
+  function settle(s) { var d = S.dep, m = S.dmg; for (var i = 0; i < s; i++) { advance(1); X.dep = d; X.dmg = m; } }   // quiet running before a step: no new damage
+  function vface() { return X.n / 60 * Math.PI * M.dFace; }
+
+  // ---- drawing helpers ----
+  function P_(g, d, f, w, o) { return el('path', Object.assign({ d: d, fill: f, stroke: INK, 'stroke-width': w === undefined ? 1.5 : w, 'stroke-linejoin': 'round' }, o || {}), g); }
+  function T_(g, x, y, s, a, o) { return el('text', Object.assign({ x: x, y: y, 'text-anchor': a || 'middle', 'class': 'sm', style: 'fill:#1c2630' }, o || {}), g, s); }
+  function spring(g, x0, x1, y0, y1, n, w) { var d = 'M' + x0 + ' ' + y1; for (var i = 1; i <= n * 2; i++) d += 'L' + (x0 + (x1 - x0) * i / (n * 2)).toFixed(1) + ' ' + (i % 2 ? y0 : y1); el('path', { d: d, fill: 'none', stroke: INK, 'stroke-width': w + 2, 'stroke-linejoin': 'round' }, g); el('path', { d: d, fill: 'none', stroke: '#eef1f3', 'stroke-width': w, 'stroke-linejoin': 'round' }, g); }
+  var orings = [];
+  function unit(g, side) {                        // stationary unit on the left of the rotating ring: housing, springs, ring, O-ring
+    P_(g, 'M234 307 H592 V344 H358 V471 H488 L496 475 V501 H240 L234 495 Z', HS); P_(g, 'M358 344 H592 V450 H586 V455 H470 V471 H358 Z', OIL, 0); P_(g, 'M272 370 H358 V422 H272 Z M306 443 H358 V465 H306 Z', OIL, 1.2); el('path', { d: 'M356 371 V421 M356 444 V464', stroke: OIL, 'stroke-width': 5 }, g);
+    el('path', { d: 'M358 370 V344 H592 M358 422 V443 M358 465 V471', fill: 'none', stroke: INK, 'stroke-width': 1.5 }, g);
+    el('rect', { x: 452, y: 439, width: 17, height: 32, fill: side ? AIR : GAS }, g); P_(g, 'M378 438 H468 M358 471 H488', 'none');
+    spring(g, 274, 378, 373, 419, 6, 4.5); var r = el('g', {}, g); spring(g, 308, 402, 446, 462, 8, 2.2); el('rect', { x: 402, y: 441, width: 7, height: 28, fill: '#8d959c', stroke: INK }, r); el('circle', { cx: 426, cy: 454.5, r: 16, fill: '#111' }, r); orings.push(r);
+    P_(g, 'M379 353 Q379 349 383 349 H510 V382 Q510 386 516 386 H552 Q558 386 559 392 L568 446 Q569 453 576 453 H586 V481 H574 Q568 481 568 487 V491 H520 V475 Q520 469 514 469 H468 V438 H383 Q379 438 379 434 Z', STA); P_(g, 'M400 344 H488 V370 Q488 375 483 375 H405 Q400 375 400 370 Z M400 348 L488 372 M400 372 L488 348', '#c3c7ca', 1.2);
+  }
+  function mirror(g) { return el('g', { transform: 'translate(1283 0) scale(-1 1)' }, g); }
+  function ringR(g) { P_(g, 'M586 450 H697 V487 A10 10.5 0 0 0 697 508 V538 H586 V508 A7 10.5 0 0 0 586 487 Z', ROT); }
+  function oring(g, x, y, w, h) { el('rect', { x: x, y: y, width: w, height: h, rx: 5, fill: '#fff', stroke: INK }, g); el('ellipse', { cx: x + w / 2, cy: y + h / 2, rx: w * .44, ry: h * .47, fill: '#111' }, g); }
+  function bolt(g, x0, x1, y0, y1) { P_(g, 'M' + x0 + ' ' + y0 + ' H' + x1 + ' V' + y1 + ' H' + x0 + ' Z', '#cfd4d8'); for (var x = x0 + 6; x < x1 - 3; x += 7) el('path', { d: 'M' + x + ' ' + y0 + ' L' + (x + 4) + ' ' + y1, stroke: '#8d959c' }, g); }
+  function sides(g) {                             // what is the same in all sections: gas on the left, casing, shaft
+    el('rect', { x: 100, y: 126, width: 1070, height: 520, fill: AIR }, g); el('rect', { x: 100, y: 300, width: 541, height: 300, fill: GAS }, g); P_(g, 'M100 120 H600 V307 H234 V440 H176 L170 496 L160 440 L150 440 L144 496 L134 440 H100 Z', CAS);
+  }
+  function shaft(g, d) { P_(g, d, 'url(#gSh)'); }
+
+  // single seal, slide 418
+  (function () {
+    var g = $('aS'); sides(g); P_(g, 'M590 120 H1021 V479 L1007 485 H712 V436 H592 V307 H590 Z', HS); bolt(g, 1021, 1062, 128, 252); P_(g, 'M905 142 H1021 V226 H905 Z', '#cfd4d8'); P_(g, 'M590 142 H613 V226 H590 Z', '#cfd4d8'); bolt(g, 490, 590, 146, 222);
+    P_(g, 'M371 120 H543 V346 H371 Z', OIL); unit(g); el('rect', { x: 372, y: 340, width: 170, height: 8, fill: OIL }, g);
+    P_(g, 'M781 120 H891 V301 H935 V410 H712 V301 H781 Z', OIL); P_(g, 'M592 434 L687 425 L712 410 L776 374 V462 H586 V449 H592 Z', OIL, 0); el('path', { d: 'M592 344 V434 L687 425 L712 411', fill: 'none', stroke: INK, 'stroke-width': 1.5 }, g);
+    oring(g, 892, 443, 23, 33); oring(g, 910, 302, 25, 15); oring(g, 300, 308, 25, 15);
+    P_(g, 'M516 522 L523 515 H543 L550 508 H586 V538 H697 V460 H835 V512 H941 L945 520 V601 H882 V579 H516 Z', HS); ringR(g); oring(g, 628, 538, 30, 21); oring(g, 753, 559, 32, 20);
+    el('rect', { x: 720, y: 455, width: 105, height: 5, fill: OIL }, g);
+    P_(g, 'M776 338 H803 L892 400 V485 H869 L850 453 A14 14 0 0 0 824 455 H720 V435 L787 397 A13 13 0 0 0 776 373 Z', '#7f96a8');
+    P_(g, 'M517 536 H541 V577 H517 Z M541 545 H618 L623 556 L618 566 H541 Z', '#cfd4d8', 1); shaft(g, 'M90 509 H500 V516 H514 V580 H822 V607 H882 V603 H963 V610 H1044 V622 H1180 V700 H90 Z'); P_(g, 'M822 579 H882 V607 H822 Z', '#8d959c', 1); P_(g, 'M826 582 L880 529 L896 534 L900 548 L845 601 L834 596 Z', '#cfd4d8', 1.2);
+  })();
+  // double seal, slide 416
+  (function () {
+    var g = $('aD'); sides(g); P_(g, 'M590 120 H1180 V440 H1049 V307 H590 Z', CAS); el('rect', { x: 586, y: 126, width: 10, height: 180, fill: CAS }, g); P_(g, 'M592 307 H691 V436 H592 Z', HS); P_(g, 'M371 120 H543 V346 H371 Z M740 120 H912 V346 H740 Z', OIL); var m = mirror(g); unit(g); unit(m, 1);
+    el('rect', { x: 372, y: 340, width: 170, height: 8, fill: OIL }, g); el('rect', { x: 741, y: 340, width: 170, height: 8, fill: OIL }, g); el('rect', { x: 586, y: 437, width: 111, height: 16, fill: OIL }, g); el('path', { d: 'M592 344 V436 H691 V344', fill: 'none', stroke: INK, 'stroke-width': 1.5 }, g);
+    P_(g, 'M516 522 L523 515 H543 L550 508 H733 L740 515 H1066 V580 H516 Z', HS); ringR(g); oring(g, 628, 538, 30, 21); oring(g, 753, 559, 32, 20); oring(g, 300, 308, 25, 15); oring(g, 958, 308, 25, 15);
+    P_(g, 'M517 536 H541 V577 H517 Z M541 545 H618 L623 556 L618 566 H541 Z', '#cfd4d8', 1); shaft(g, 'M90 509 H500 V516 H514 V580 H1066 V598 H1180 V700 H90 Z');
+  })();
+  // oil bushing seal, slide 447
+  (function () {
+    var g = $('aB'); sides(g); P_(g, 'M590 120 H1180 V440 H1049 V307 H590 Z', CAS); P_(g, 'M234 307 H1049 V430 L985 494 H815 V330 H468 V494 H298 L234 430 Z', HS); P_(g, 'M586 120 H697 V262 H740 V330 H815 V452 H468 V330 H543 V262 H586 Z', OIL); P_(g, 'M487 448 H796 V500 H487 Z', OIL, 0);
+    [[486, 1], [660, 0]].forEach(function (r) { P_(g, 'M' + r[0] + ' 342 Q' + r[0] + ' 334 ' + (r[0] + 8) + ' 334 H' + (r[0] + 129) + ' Q' + (r[0] + 137) + ' 334 ' + (r[0] + 137) + ' 342 V500 H' + r[0] + ' Z', '#7f96a8'); }); P_(g, 'M468 452 H486 V494 H468 Z M797 452 H815 V494 H797 Z', HS); P_(g, 'M660 366 H692 V408 H660 Z', OIL, 1.2); el('path', { d: 'M660 367 V407', stroke: OIL, 'stroke-width': 3 }, g); spring(g, 624, 691, 371, 403, 5, 3.5);
+    el('rect', { x: 468, y: 500, width: 347, height: 9, fill: OIL }, g); oring(g, 300, 308, 25, 15); oring(g, 958, 308, 25, 15); shaft(g, 'M90 509 H1180 V700 H90 Z');
+  })();
+  var secT = $('secT');
+  T_(secT, 112, 636, 'PROCESS SIDE', 'start', { style: 'fill:#5b6875' }); T_(secT, 1158, 636, 'BEARING SIDE', 'end', { style: 'fill:#5b6875' }); T_(secT, 112, 430, 'gas', 'start');
+  function tagBox(g, x, y, w, s) { var q = el('g', { transform: 'translate(' + x + ' ' + y + ')' }, g); el('rect', { width: w, height: 42, rx: 5, fill: INK }, q); el('text', { x: w / 2, y: 15, 'text-anchor': 'middle', fill: '#9fb4c4', 'font-size': 12, 'font-weight': 700 }, q, s); return el('text', { x: w / 2, y: 35, 'text-anchor': 'middle', 'class': 'ro', style: 'font-size:15px' }, q); }
+  var tg = { oil: tagBox(secT, 112, 138, 118, 'oil pressure'), gas: tagBox(secT, 112, 330, 118, 'gas pressure') }, onlyT = {};
+  function lab(v, x, y, s, a) { (onlyT[v] = onlyT[v] || []).push(T_(secT, x, y, s, a, { style: 'fill:#1c2630;paint-order:stroke;stroke:#fff;stroke-width:4px' })); }
+  lab('S', 457, 146, 'oil in'); lab('S', 836, 146, 'oil out'); lab('D', 457, 146, 'oil in'); lab('D', 826, 146, 'oil out'); lab('B', 641, 146, 'oil in'); lab('S', 1032, 470, 'clean oil', 'start'); lab('D', 1100, 480, 'clean oil'); lab('B', 1110, 478, 'clean oil');
+  var lSour = T_(secT, 392, 530, 'sour oil', 'start');
+
+  // ---- oil system ----
+  var op = {};
+  (function () {
+    var g = $('oArt'), t = $('oTop');
+    function pipe(d, c, w) { P_(g, d, 'none', (w || 10) + 4); el('path', { d: d, fill: 'none', stroke: c, 'stroke-width': w || 10, 'stroke-linejoin': 'round' }, g); }
+    pipe('M300 610 H1098 V140 H930 V186', OIL); pipe('M360 610 V566 H440 V610', OIL); pipe('M985 350 V500 H200 V560', OIL); el('path', { d: 'M1052 350 V500 H988', fill: 'none', stroke: INK, 'stroke-width': 14 }, g); el('path', { d: 'M1052 350 V500 H984', fill: 'none', stroke: OIL, 'stroke-width': 10 }, g); pipe('M840 350 V376 H656 V400', '#d9a6c4', 8); pipe('M600 456 H510', '#d9a6c4', 8); pipe('M622 400 V230', GAS, 7);
+    el('path', { d: 'M622 232 V190', stroke: '#5b6875', 'stroke-width': 2.5, 'marker-end': 'url(#mA)' }, g); T_(g, 622, 180, 'gas to vent or flare'); T_(g, 740, 366, 'sour oil');
+    // compressor end with the seal
+    P_(g, 'M770 180 H1080 V346 H770 Z', HS); P_(g, 'M770 214 H862 V300 H770 Z', GAS, 1); P_(g, 'M870 180 H1000 V300 H870 Z', OIL, 1); P_(g, 'M1012 214 H1080 V300 H1012 Z', AIR, 1); P_(g, 'M890 226 H930 V292 H890 Z', STA, 1); P_(g, 'M930 220 H956 V300 H930 Z', ROT, 1); P_(g, 'M966 240 H996 V296 H966 Z', '#7f96a8', 1); spring(g, 872, 890, 244, 262, 2, 2.5); P_(g, 'M770 326 H1080 V356 H770 Z', HS); shaft(t, 'M750 300 H1090 V327 H750 Z');
+    el('path', { d: 'M840 326 V358', stroke: '#d9a6c4', 'stroke-width': 10 }, g); el('path', { d: 'M985 326 V358 M1052 326 V358', stroke: OIL, 'stroke-width': 10 }, g);
+    T_(g, 816, 240, 'gas'); T_(g, 1046, 240, 'bearing'); T_(g, 910, 170, 'seal', 'end');
+    // tank, pumps, cooler, filters, valve
+    P_(g, 'M60 540 H300 V648 H60 Z', '#e8edf1'); P_(g, 'M61 572 H299 V647 H61 Z', OIL, 0); T_(t, 76, 632, 'oil tank', 'start'); el('path', { d: 'M200 536 V588', stroke: INK, 'stroke-width': 14 }, g); el('path', { d: 'M200 530 V587', stroke: OIL, 'stroke-width': 10 }, g);
+    [[400, 610], [400, 566]].forEach(function (p, i) { el('circle', { cx: p[0], cy: p[1], r: 19, fill: i ? '#e8edf1' : '#fff', stroke: INK, 'stroke-width': 2 }, g); P_(g, 'M' + (p[0] - 8) + ' ' + (p[1] - 12) + ' L' + (p[0] + 18) + ' ' + p[1] + ' L' + (p[0] - 8) + ' ' + (p[1] + 12), 'none', 2); }); T_(g, 400, 648, 'pumps');
+    el('circle', { cx: 516, cy: 610, r: 23, fill: '#cfe6f7', stroke: INK, 'stroke-width': 2 }, g); P_(g, 'M516 648 V624 L506 616 L526 606 L516 598 V574', 'none', 2); T_(g, 548, 648, 'cooler', 'start');
+    P_(g, 'M618 588 H662 V624 Q662 642 640 642 Q618 642 618 624 Z', 'url(#gBlu)'); P_(g, 'M612 580 H668 V596 H612 Z', '#1d5f91'); el('path', { d: 'M625 604 H655 V628 H625 Z', fill: '#f3e9c8', stroke: INK }, g); T_(g, 674, 648, 'filter', 'start');
+    P_(g, 'M760 594 V626 L800 594 V626 Z', '#fff', 2); P_(g, 'M780 610 V588 M764 588 A16 13 0 0 1 796 588 Z', '#53b7c8', 2); el('path', { d: 'M806 356 V540 H780 V574', 'class': 'sig' }, g); T_(g, 806, 648, 'control valve', 'start');
+    P_(g, 'M606 400 H674 V460 Q674 474 640 474 Q606 474 606 460 Z', '#e8edf1'); P_(g, 'M607 440 H673 V460 Q673 473 640 473 Q607 473 607 460 Z', '#c98bb0', 0); T_(g, 690, 462, 'trap', 'start');
+    P_(g, 'M330 400 H510 V474 H330 Z', '#e8edf1'); P_(g, 'M331 440 H509 V473 H331 Z', '#c98bb0', 0); T_(g, 344, 426, 'sour oil tank', 'start'); T_(g, 214, 524, 'clean oil back to the tank', 'start');
+    op.gas = tagBox(t, 60, 130, 150, 'gas pressure'); op.oil = tagBox(t, 60, 182, 150, 'oil pressure'); op.dif = tagBox(t, 60, 234, 150, 'difference'); op.tin = tagBox(t, 230, 130, 150, 'oil in'); op.out = tagBox(t, 230, 182, 150, 'oil out'); op.sour = tagBox(t, 230, 234, 150, 'sour oil');
+  })();
+
+  // ---- moving oil and gas: points along fixed ways. k: s clean oil, d sour oil, g gas ----
+  function way(p) { var l = [0]; p.forEach(function (q, i) { if (i) l.push(l[i - 1] + Math.max(.5, Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]))); }); return { p: p, L: l, T: l[l.length - 1] }; }
+  function at(w, l) { var i = 1; while (i < w.L.length - 1 && w.L[i] < l) i++; var a = w.p[i - 1], b = w.p[i], k = (l - w.L[i - 1]) / (w.L[i] - w.L[i - 1]), d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return { x: a[0] + (b[0] - a[0]) * k, y: a[1] + (b[1] - a[1]) * k, nx: -(b[1] - a[1]) / d, ny: (b[0] - a[0]) / d, w: a[2] === undefined ? 5 : a[2] }; }
+  var IN = [[520, 126, 16], [520, 330, 14], [545, 357, 8], [577, 372, 7], [580, 436, 5], [606, 442, 4]], FACE = [[520, 126, 16], [520, 330, 14], [545, 357, 8], [577, 372, 7], [579, 452, 1], [586, 456, .6], [586, 494, 3, 1], [560, 501, 4], [505, 504, 2], [400, 505, 2], [250, 505, 2], [205, 478, 12], [120, 470, 12]];
+  var flip = function (w) { return w.map(function (q) { return [1283 - q[0], q[1], q[2]]; }); };
+  var WAYS = {
+    S: [{ k: 's', n: 60, w: IN.concat([[690, 440, 5], [738, 408, 7], [744, 335, 14], [800, 318, 8], [836, 300, 26], [836, 126, 26]]) }, { k: 's', n: 22, f: 1, w: IN.concat([[706, 442, 3], [712, 457, 1], [724, 458, 1], [828, 458, 6], [846, 492, 6], [940, 498, 9], [985, 530, 26], [1010, 640, 26]]) }, { k: 'd', n: 9, w: FACE }],
+    D: [{ k: 's', n: 60, w: IN.concat([[680, 442, 4], [703, 436, 5], [706, 372, 7], [738, 357, 8], [790, 330, 26], [826, 300, 34], [826, 126, 34]]) }, { k: 'd', n: 9, w: FACE }, { k: 's', n: 9, f: 1, w: IN.concat([[688, 442, 3], [704, 452, 1], [697, 456, .6], [697, 494, 3], [723, 501, 4], [780, 504, 3], [1080, 504, 3], [1110, 540, 20], [1120, 640, 20]]) }],
+    B: [{ k: 'd', n: 60, w: [[628, 126, 14], [628, 270, 14], [638, 350, 5], [638, 480, 8], [634, 504, 2], [470, 504, 2, 1], [270, 503, 4], [205, 478, 14], [120, 470, 14]] }, { k: 's', n: 60, f: 1, w: [[655, 126, 14], [655, 270, 14], [646, 350, 5], [646, 480, 8], [650, 504, 2], [815, 504, 2], [1010, 502, 5], [1080, 540, 26], [1100, 640, 26]] }],
+    O: [{ k: 's', n: 70, w: [[240, 610, 3], [1098, 610, 3], [1098, 140, 3], [930, 140, 3], [930, 200, 3], [962, 214, 3], [962, 236, 2], [985, 310, 2], [985, 500, 3], [200, 500, 3], [200, 590, 3]] }, { k: 's', n: 14, f: 1, w: [[1000, 288, 1], [1030, 280, 4], [1052, 300, 2], [1052, 500, 3], [985, 500, 3], [200, 500, 3], [200, 590, 3]] }, { k: 'd', n: 9, w: [[928, 230, .5, 1], [926, 288, .5], [870, 292, 1], [840, 296, 2], [840, 376, 2], [656, 376, 2], [656, 445, 4]] }, { k: 'd', n: 4, w: [[610, 456, 2], [505, 456, 2], [480, 458, 4]] }, { k: 'g', n: 8, w: [[630, 430, 8], [622, 390, 2], [622, 215, 2]] }]
+  };
+  WAYS.gin = [{ k: 'g', n: 14, w: [[150, 470, 12], [250, 505, 2], [480, 505, 2], [560, 500, 4], [586, 492, 2], [586, 456, .6], [579, 448, 2], [600, 440, 4], [690, 440, 5], [738, 408, 7], [744, 335, 14], [836, 300, 26], [836, 126, 26]] }];
+  WAYS.gas = [{ k: 'g', n: 22, still: 1, w: [[108, 470, 24], [240, 470, 24]] }];
+  Object.keys(WAYS).forEach(function (v) { var g = el('g', {}, $(v === 'O' ? 'odots' : 'sdots')); WAYS[v].g = g; WAYS[v].forEach(function (r) { r.c = way(r.w); r.sw = 0; r.w.forEach(function (q, i) { if (q[3]) r.sw = r.c.L[i]; }); r.d = []; for (var i = 0; i < r.n; i++) r.d.push({ l: r.c.T * (i + .4 * Math.random()) / r.n, o: Math.random() * 2 - 1, el: el('circle', { r: r.k === 's' ? 3.4 : 3.8, fill: r.k === 's' ? OILD : r.k === 'd' ? SOUR : GASD, stroke: '#fff', 'stroke-width': .6 }, g) }); }); });
+  function moveDots(v, dt) {
+    WAYS[v].forEach(function (r) {
+      var sp = r.still ? 14 : r.k === 'd' ? 46 : r.k === 'g' ? 60 : r.f ? 70 : 40 + 2.2 * X.q, on = 1; if (r.k === 's' && X.rev && !X.run) sp = 0; if (r.k !== 'g' && X.rev && (r.k === 'd' || r.f)) on = 0; if (v === 'O' && r.k !== 's') on = X.L > .05 ? 1 : 0; if (v === 'O' && r.f && X.rev) on = 1;
+      r.d.forEach(function (p, i) { p.l = (p.l + sp * dt) % r.c.T; var q = at(r.c, p.l), few = r.k === 'd' && v !== 'B' ? i < 3 + X.L * .7 : 1; set(p.el, 'opacity', on && few ? 1 : 0); if (r.k === 'd') set(p.el, 'fill', p.l < r.sw ? OILD : SOUR); p.el.setAttribute('cx', (q.x + q.nx * p.o * q.w).toFixed(1)); p.el.setAttribute('cy', (q.y + q.ny * p.o * q.w).toFixed(1)); });
+    });
+  }
+  function drawMain(dt) {
+    if (S.v === 'O') { moveDots('O', dt); txt(op.gas, X.pg.toFixed(1) + ' barg'); txt(op.oil, Math.max(0, X.pg + X.dp).toFixed(1) + ' barg'); txt(op.dif, X.dp.toFixed(1) + ' bar'); txt(op.tin, Math.round(X.t) + ' °C'); txt(op.out, Math.round(X.out) + ' °C'); txt(op.sour, X.L.toFixed(1) + ' l/day'); op.dif.classList.toggle('alarm', X.dp < M.dpMin - .3); op.sour.classList.toggle('alarm', X.L > 6); op.tin.classList.toggle('alarm', X.t < M.tCold || X.t > 55); op.out.classList.toggle('alarm', X.out > 72); return; }
+    moveDots(S.v, dt); moveDots('gas', dt); var gi = S.v === 'S' && X.dry; set(WAYS.gin.g, 'display', gi ? '' : 'none'); if (gi) moveDots('gin', dt);
+    orings.forEach(function (o, i) { set(o, 'transform', 'translate(' + (i < 2 ? (10 - 22 * X.ring).toFixed(1) : 10) + ' 0)'); });
+    txt(tg.oil, Math.max(0, X.pg + X.dp).toFixed(1) + ' barg'); txt(tg.gas, X.pg.toFixed(1) + ' barg'); tg.oil.classList.toggle('alarm', X.dp < 0); set(lSour, 'opacity', X.rev ? 0 : 1);
+  }
+
+  // ---- lower left: gap, heat, lost oil ----
+  var gg = {}, HX = function (n) { return 56 + n / 14000 * 520; }, HY = function (k) { return 326 - k / 20 * 252; }, BX = function (l) { return 170 + Math.log10(l) / 4 * 400; };
+  (function () {
+    var g = $('gG'), c = el('g', { 'clip-path': 'url(#cG)' }, g); el('rect', { x: 16, y: 64, width: 568, height: 262, fill: OIL }, c); gg.dry = el('rect', { x: 16, y: 64, width: 568, height: 262, fill: GAS, opacity: 0 }, c); gg.hot = el('path', { fill: '#b8671a', opacity: .5 }, c); gg.d = el('g', {}, c); gg.sta = P_(c, 'M0 40 H600 V150 H0 Z', STA, 2); gg.dep = el('g', {}, c); gg.rot = P_(c, '', ROT, 2);
+    for (var i = 0; i < 34; i++) el('circle', { r: 3.6, stroke: '#fff', 'stroke-width': .6 }, gg.d); for (i = 0; i < 16; i++) el('ellipse', { cx: 30 + i * 37 + (i * 17) % 11, cy: 152, rx: 9 + i % 4 * 2, ry: 6 + i % 3 * 2, fill: '#2a211a' }, gg.dep);
+    el('rect', { x: 16, y: 64, width: 568, height: 262, rx: 4, fill: 'none', stroke: '#c9d3db', 'stroke-width': 2 }, g); T_(g, 30, 90, 'stationary ring', 'start', { style: 'fill:#fff' }); T_(g, 30, 312, 'rotating ring', 'start'); el('path', { d: 'M150 307 H214', stroke: INK, 'stroke-width': 2, 'marker-end': 'url(#mA)' }, g); gg.t = T_(g, 570, 312, '', 'end', { style: 'fill:#1c2630;font-size:16px' }); el('text', { x: 16, y: 350, 'class': 'ax' }, g, 'Seen along the edge of the faces. Waves and gap are drawn very much enlarged.');
+    g = $('gH'); [0, 5, 10, 15, 20].forEach(function (k) { el('path', { d: 'M56 ' + HY(k) + 'H576', stroke: '#dfe5ea' }, g); el('text', { x: 49, y: HY(k) + 4, 'text-anchor': 'end', 'class': 'ax' }, g, k); }); [0, 2, 4, 6, 8, 10, 12, 14].forEach(function (n) { el('text', { x: HX(n * 1000), y: 344, 'text-anchor': 'middle', 'class': 'ax' }, g, n); }); el('text', { x: 56, y: 66, 'class': 'ax' }, g, 'heat in kW'); el('text', { x: 576, y: 362, 'text-anchor': 'end', 'class': 'ax' }, g, 'speed in 1000 rpm, shaft 120 mm');
+    var d = ''; for (i = 0; i <= 28; i++) d += (i ? 'L' : 'M') + HX(i * 500).toFixed(1) + ' ' + HY(power(i * 500)).toFixed(1); el('path', { d: d, fill: 'none', stroke: '#c0392b', 'stroke-width': 4 }, g); var n9 = 90 / Math.PI / M.dFace * 60; el('path', { d: 'M' + HX(n9) + ' 74V326', stroke: '#d0321d', 'stroke-width': 1.5, 'stroke-dasharray': '6 5' }, g); el('text', { x: HX(n9) - 6, y: 88, 'text-anchor': 'end', 'font-size': 13, 'font-weight': 700, fill: '#d0321d' }, g, 'limit 90 m/s');
+    gg.ql = el('path', { stroke: '#0a86c8', 'stroke-width': 2.5, 'stroke-dasharray': '9 5' }, g); gg.qt = el('text', { x: 66, 'font-size': 13.5, 'font-weight': 700, fill: '#0a86c8' }, g); gg.p = el('circle', { r: 8, stroke: INK, 'stroke-width': 2 }, g); gg.pt = el('text', { 'font-size': 15, 'font-weight': 700, 'text-anchor': 'end', fill: INK }, g);
+    g = $('gB'); [1, 10, 100, 1000, 10000].forEach(function (l) { el('path', { d: 'M' + BX(l) + ' 74V312', stroke: '#dfe5ea' }, g); el('text', { x: BX(l), y: 330, 'text-anchor': 'middle', 'class': 'ax' }, g, l); }); el('text', { x: 570, y: 352, 'text-anchor': 'end', 'class': 'ax' }, g, 'sour oil in litres per day. Each line is ten times more.');
+    [['Turbopac', 2, 10, '#2fa35c', '2 to 10', 'SD'], ['Contact seal', 20, 60, '#ffb02e', '20 to 60', ''], ['Bushing seal', 240, 5000, '#d0321d', '240 to 5000', 'B']].forEach(function (b, i) { var y = 92 + i * 74; T_(g, 158, y + 27, b[0], 'end', { style: 'fill:#1c2630;font-size:15px' }); el('rect', { x: BX(b[1]), y: y, width: BX(b[2]) - BX(b[1]), height: 42, rx: 4, fill: b[3] }, g); T_(g, i === 2 ? BX(b[1]) - 8 : BX(b[2]) + 8, y + 27, b[4], i === 2 ? 'end' : 'start'); });
+  })();
+  function drawGap() {
+    var dry = X.dry, lift = X.run ? clamp(X.n / 6000, 0, 1) * (dry ? .25 : 1) : 0, amp = 11, h = 4 + 34 * lift + 5 * X.dmg, base = 150 + h + amp, ph = X.wave * 150, d = 'M-10 340', wed = '', x, y = function (x) { return base + amp * Math.sin((x - ph) / 190 * 2 * Math.PI); };
+    for (x = -10; x <= 610; x += 10) { d += 'L' + x + ' ' + y(x).toFixed(1); } gg.rot.setAttribute('d', d + 'L610 340Z');
+    if (lift > .1 && !dry) { for (var k = -1; k < 5; k++) { var c = (ph % 190) + k * 190 + 142; wed += 'M' + (c - 5).toFixed(0) + ' 150'; for (x = c - 5; x <= c + 62; x += 8) wed += 'L' + x.toFixed(0) + ' ' + y(x).toFixed(1); wed += 'V150Z'; } } gg.hot.setAttribute('d', wed || 'M0 0'); set(gg.dry, 'opacity', dry ? 1 : 0);
+    Array.prototype.forEach.call(gg.d.childNodes, function (e, i) { var u = (i * 18.4 + X.wave * 75) % 625 - 10, lo = 153, hi = y(u) - 3; set(e, 'fill', dry && i % 4 ? GASD : OILD); set(e, 'opacity', hi - lo < 4 || X.rev && !X.run ? 0 : 1); e.setAttribute('cx', u.toFixed(1)); e.setAttribute('cy', (lo + (hi - lo) * ((i * .618 + .1) % 1)).toFixed(1)); });
+    set(gg.dep, 'opacity', clamp(X.dep * 1.6, 0, 1).toFixed(2)); set(gg.rot, 'fill', X.tf > 200 ? '#e8501e' : ROT); txt(gg.t, dry ? 'gas between the faces: dry running' : !X.run ? (X.rev ? 'closed, held by the gas pressure' : 'standing still, faces closed') : X.dmg > .25 ? 'damaged faces' : X.dep > .2 ? 'coke on the faces' : lift > .7 ? 'faces lifted, no contact' : 'low speed, small gap');
+  }
+  function drawHeat() { set(gg.p, 'cx', HX(X.n).toFixed(1)); set(gg.p, 'cy', HY(X.P).toFixed(1)); var need = Math.max(M.qMin, X.P * 3.33), lowq = X.n > 300 && X.q < need * .8; set(gg.p, 'fill', lowq ? '#d0321d' : '#2fa35c'); set(gg.pt, 'x', (HX(X.n) - 14).toFixed(1)); set(gg.pt, 'y', (HY(X.P) - 10).toFixed(1)); txt(gg.pt, X.n < 2500 ? '' : X.P.toFixed(0) + ' kW, needs ' + Math.round(need) + ' l/min'); var qy = HY(clamp(X.q / 3.33, 0, 20)); set(gg.ql, 'd', 'M56 ' + qy.toFixed(1) + 'H576'); set(gg.qt, 'y', (qy + (qy < 100 ? 18 : -7)).toFixed(1)); txt(gg.qt, 'oil flow now ' + Math.round(X.q) + ' l/min'); }
+
+  // ---- lower right: trend ----
+  var TX = function (t) { return 400 - (X.t_ - t) / 60 * 352; }, LY = function (l) { return 320 - clamp(l, 0, 20) / 20 * 262; }, FY = function (t) { return 320 - clamp(t, 0, 400) / 400 * 262; }, tr = {};
+  (function () {
+    var g = $('gT'); el('text', { x: 14, y: 25, 'font-size': 15, 'font-weight': 700, fill: SOUR }, g, 'Sour oil, litres per day'); el('text', { x: 440, y: 25, 'text-anchor': 'end', 'font-size': 15, 'font-weight': 700, fill: '#c0392b' }, g, 'Face temperature, °C');
+    [0, 5, 10, 15, 20].forEach(function (l) { el('path', { d: 'M48 ' + LY(l) + 'H400', stroke: '#dfe5ea' }, g); el('text', { x: 41, y: LY(l) + 4, 'text-anchor': 'end', 'class': 'ax' }, g, l); el('text', { x: 407, y: LY(l) + 4, 'class': 'ax' }, g, l * 20); });
+    el('path', { d: 'M48 ' + FY(M.tCoke) + 'H400', stroke: '#c0392b', 'stroke-width': 1.6, 'stroke-dasharray': '7 5' }, g); el('text', { x: 54, y: FY(M.tCoke) - 6, 'font-size': 13, 'font-weight': 700, fill: '#c0392b' }, g, 'coke forms'); el('text', { x: 48, y: 340, 'class': 'ax' }, g, '60 s ago'); el('text', { x: 400, y: 340, 'text-anchor': 'end', 'class': 'ax' }, g, 'now');
+    tr.f = el('path', { fill: 'none', stroke: '#c0392b', 'stroke-width': 3 }, g); tr.l = el('path', { fill: 'none', stroke: SOUR, 'stroke-width': 3.5 }, g);
+  })();
+  function drawTrend() { if (hist.length < 2) return; var s = Math.max(1, Math.floor(hist.length / 300)), a = hist.filter(function (h, i) { return i % s === 0 || i === hist.length - 1; }), f = function (Y, k) { return a.map(function (h, i) { return (i ? 'L' : 'M') + Math.max(48, TX(h[0])).toFixed(1) + ' ' + Y(h[k]).toFixed(1); }).join(''); }; tr.l.setAttribute('d', f(LY, 1)); tr.f.setAttribute('d', f(FY, 2)); }
+
+  // ---- panel, readings and exercise ----
+  var quiz = { i: 0, pick: null, ok: 0, first: true, no: {} };
+  function solved() { return quiz.pick === CASES[quiz.i].ok; }
+  function verdict() {
+    if (S.v === 'B' && X.rev) return ['Gas can come out', 'The gas has more pressure than the oil. Plain rings can not hold it back.'];
+    if (S.v === 'B') return ['Much oil goes to the gas', 'See the bars. The readings below are for the Turbopac.'];
+    if (X.dry) return ['The faces run dry', 'Gas flows between the faces. Stop the machine.'];
+    if (X.rev) return ['Tight at standstill', 'The gas pressure keeps the faces closed. Do not start before the oil pressure is back.'];
+    if (X.run && X.t < M.tCold) return ['Oil too cold', 'Thick oil damages the faces. Heat it to 30 °C or more before the start.'];
+    if (X.dmg > .1) return ['Damaged faces', 'The leakage stays high. Fit new faces.'];
+    if (X.tf > M.tCoke) return ['Faces too hot', 'Coke builds up on the faces. More oil flow or colder oil is needed.'];
+    if (X.dep > .1) return ['Deposits on the faces', 'The leakage stays high. Clean or replace the faces.'];
+    if (vface() > 90) return ['Very fast', 'Above 90 m/s this seal type is only used after a check by the supplier.'];
+    if (X.dp < M.dpMin - .3) return ['Little reserve', 'The oil pressure is less than 3 bar above the gas pressure.'];
+    if (X.dp > M.dpMax + .3) return ['More pressure than needed', 'Normal is 3 to 5 bar. The seal leaks a little more.'];
+    if (X.run && X.q < M.qMin) return ['Low oil flow', 'At least 25 l/min are needed for cooling.'];
+    if (X.t > 55) return ['Oil too warm', 'Normal is 45 °C at the inlet. Check the cooler.'];
+    return X.run ? ['Seal works well', 'The oil film separates the faces, and the gas stays inside.'] : ['Standing still', 'The springs and the oil pressure keep the faces closed.'];
+  }
+  function drawPanel() {
+    var w = verdict(), c = function (a, b) { return a ? 'trip' : b ? 'warn' : 'ok'; }, hid = S.quiz && !solved(), t = [['Oil above gas', X.dp.toFixed(1) + ' bar', c(X.dp < 0, X.dp < 2.7 || X.dp > 5.3)], ['Oil film', X.dry ? 'gone' : X.run ? 'good' : 'closed', X.dry ? 'trip' : X.run ? 'ok' : ''], ['Face temperature', Math.round(X.tf) + ' °C', c(X.tf > M.tCoke, X.tf > 125)], ['Sour oil', X.L.toFixed(1) + ' l/day', c(X.L > 10, X.L > 4.5)]];
+    if (S.v === 'B') t = [t[0], ['Seal faces', 'none', ''], ['Gap to the shaft', 'large', 'warn'], X.rev ? ['Gas', 'flows out', 'trip'] : ['Sour oil', 'very high', 'trip']];
+    if (hid) { w = ['Something is wrong', 'Which part is the reason?']; t = t.map(function (q) { return [q[0], '?', '']; }); }
+    html('panel', '<h4>State of the seal</h4><div class="tiles">' + t.map(function (q) { return '<div class="tile ' + q[2] + '">' + q[0] + '<br>' + q[1] + '</div>'; }).join('') + '</div><div class="read"><b>' + w[0] + '</b>' + w[1] + '</div>');
+    if (html('srcs', side()) && S.quiz) wire();
+  }
+  function row(a, b) { return '<div class="rd"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  function side() {
+    var q = S.quiz, r = row('Oil pressure above gas' + (q ? ' (4 bar)' : ''), X.dp.toFixed(1) + ' bar') + row('Oil flow' + (q ? ' (40 l/min)' : ''), (X.rev && !X.run ? 0 : Math.round(X.q)) + ' l/min') + row('Oil at the inlet' + (q ? ' (45 °C)' : ''), Math.round(X.t) + ' °C') + row('Oil at the outlet' + (q ? ' (56 °C)' : ''), Math.round(X.out) + ' °C') + row('Sour oil' + (q ? ' (2.4 l/day)' : ''), X.L.toFixed(1) + ' l/day'), c = CASES[quiz.i];
+    if (!q) return '<h4>Readings' + (S.v === 'B' ? ' (Turbopac)' : '') + '</h4>' + r + row('Gas pressure', X.pg.toFixed(1) + ' barg') + row('Oil pressure', Math.max(0, X.pg + X.dp).toFixed(1) + ' barg') + row('Speed at the faces', Math.round(vface()) + ' m/s') + row('Heat from the oil film', X.dry ? 'no film' : X.P.toFixed(1) + ' kW') + row('Thickness of the oil (viscosity)', Math.round(visc(X.t)) + ' mm²/s');
+    var good = solved(); return '<h4>Case ' + (quiz.i + 1) + ' of ' + CASES.length + ' <span style="font-weight:500;color:#5b6875">(normal value)</span><span style="float:right;font-weight:500;color:#5b6875">first try right: ' + quiz.ok + '</span></h4>' + r + '<div style="height:6px"></div>' + Object.keys(FAULTS).map(function (k) { return '<button data-k="' + k + '" class="' + (good && k === c.ok ? 'on' : quiz.no[k] ? 'no' : '') + '">' + FAULTS[k] + '</button>'; }).join('') + '<div class="fnd" style="margin-top:5px">' + (good ? esc(c.why) : quiz.pick ? 'Not this one. ' + esc(c.no) : '') + '</div>' + (good ? '<div class="newc" id="newc" role="button" tabindex="0">' + (quiz.i < CASES.length - 1 ? 'Next case' : 'Start again') + '</div>' : '');
+  }
+  function wire() {
+    var c = CASES[quiz.i]; Array.prototype.forEach.call($('srcs').querySelectorAll('button'), function (b) { b.onclick = function () { if (solved()) return; var k = b.dataset.k; quiz.pick = k; if (k === c.ok) { if (quiz.first) quiz.ok++; } else quiz.no[k] = 1; quiz.first = false; sync(); }; });
+    if ($('newc')) $('newc').onclick = function () { quiz = quiz.i === CASES.length - 1 ? { i: 0, pick: null, ok: 0, first: true, no: {} } : { i: quiz.i + 1, pick: null, ok: quiz.ok, first: true, no: {} }; load(); };
+  }
+  function load() { Object.assign(S, B(Object.assign({ quiz: 1, v: "O" }, CASES[quiz.i].set))); start(); settle(62); sync(); }
+
+  // ---- card ----
+  var SL = { n: function (v) { return v ? v + ' rpm' : 'stopped'; }, pg: function (v) { return v + ' barg'; }, dp: function (v) { return (v > 0 ? '+' : '') + v + ' bar'; }, q: function (v) { return v + ' l/min'; }, t: function (v) { return v + ' °C'; } };
+  var MB = document.querySelectorAll('#mode button'), TB = document.querySelectorAll('#tabs button');
+  function sync() {
+    Object.keys(SL).forEach(function (k) { $('s_' + k).value = S[k]; $('t_' + k).textContent = SL[k](S[k]); });
+    $('card').classList.toggle('off', !!S.quiz); MB.forEach(function (b) { b.classList.toggle('on', b.dataset.v === S.v); }); TB.forEach(function (b) { b.classList.toggle('on', b.dataset.g === S.g); });
+    set('vO', 'display', S.v === 'O' ? '' : 'none'); set('vSec', 'display', S.v === 'O' ? 'none' : ''); ['S', 'D', 'B'].forEach(function (v) { set('a' + v, 'display', v === S.v ? '' : 'none'); set(WAYS[v].g, 'display', v === S.v ? '' : 'none'); onlyT[v].forEach(function (t) { set(t, 'display', v === S.v ? '' : 'none'); }); }); set('gG', 'display', S.g === 'G' ? '' : 'none'); set('gH', 'display', S.g === 'H' ? '' : 'none'); set('gB', 'display', S.g === 'B' ? '' : 'none');
+    Object.keys(COMPONENTS).forEach(function (k) { COMPONENTS[k].btn.style.display = COMPONENTS[k].v === S.v ? '' : 'none'; });
+    drawPanel(); if (HLnow.length) setHighlights(HLnow);
+  }
+  Object.keys(SL).forEach(function (k) { $('s_' + k).oninput = function () { S[k] = +this.value; sync(); }; });
+  $('bN').onclick = function () { S.dep = S.dmg = X.dep = X.dmg = 0; sync(); };
+  MB.forEach(function (b) { b.onclick = function () { S.v = b.dataset.v; if (activeInfo) showInfo(null); setHighlights([]); sync(); }; }); TB.forEach(function (b) { b.onclick = function () { S.g = b.dataset.g; sync(); }; });
+
+  // ---- (i) buttons and highlights ----
+  var activeInfo = null, HLnow = [];
+  Object.keys(COMPONENTS).forEach(function (k) {
+    var c = COMPONENTS[k], b = document.createElement('button');
+    b.className = 'info'; b.textContent = 'i'; b.title = c.title;
+    b.style.left = c.x + 'px'; b.style.top = c.y + 'px';
+    b.onclick = function () { showInfo(activeInfo === k ? null : k); };
+    stage.appendChild(b); c.btn = b;
+  });
+  var HL = { faces: [500, 430, 60, 80], oil: [302, 122, 244, 342], gas: [32, 322, 154, 200], out: [712, 122, 128, 290], flo: [650, 334, 320, 184], ori: [288, 430, 128, 56], unit2: [620, 300, 380, 218], bush: [398, 322, 370, 196], left: [32, 668, 616, 396], bars: [32, 668, 616, 396], trend: [648, 668, 470, 396], card: [1142, 122, 406, 342], sup: [312, 540, 510, 114], ret: [190, 484, 806, 32], ctl: [740, 350, 90, 290], sour: [320, 344, 370, 138],
+    sr: [312, 346, 220, 154], rr: [518, 446, 128, 104], fl: [654, 336, 184, 158], oin: [305, 122, 184, 228], oout: [715, 122, 122, 188], oring: [312, 434, 102, 46], d2: [632, 346, 278, 154], b1: [420, 330, 150, 180], tk: [52, 532, 256, 122], cv: [752, 566, 56, 66], tr: [598, 392, 84, 90], panel: null, srcs: null };
+  function setHighlights(list) {
+    HLnow = list || []; var g = $('highlights'); g.innerHTML = ''; ['panel', 'srcs'].forEach(function (k) { HL[k] = [1142, $(k).offsetTop - 8, 406, $(k).offsetHeight + 16]; });
+    HLnow.forEach(function (k) { var r = HL[k]; el('rect', { x: r[0], y: r[1], width: r[2], height: r[3], rx: 10, fill: 'none', stroke: '#0a86c8', 'stroke-width': 5, 'class': 'hl' }, g); });
+  }
+  // ---- chapters / steps ----
+  var ch = 0, st = 0, menu = $('menu');
+  CHAPTERS.forEach(function (c, i) {
+    var b = document.createElement('button'); b.textContent = c.name;
+    b.onclick = function () { go(i, 0); }; menu.appendChild(b);
+  });
+  function renderCaption() {
+    var cap = $('caption');
+    if (activeInfo) {
+      var c = COMPONENTS[activeInfo];
+      cap.innerHTML = '<button class="close" aria-label="Close">×</button><h3>' + esc(c.title) + '</h3>' + paras(c.text);
+      cap.querySelector('.close').onclick = function () { showInfo(null); };
+    } else {
+      var s = CHAPTERS[ch].steps[st], n = CHAPTERS[ch].steps.length;
+      cap.innerHTML = (n > 1 ? '<div class="stepno">' + esc(CHAPTERS[ch].name) + ' · ' + (st + 1) + ' / ' + n + '</div>' : '') +
+        '<h3>' + esc(s.title) + '</h3>' + paras(s.text);
+    }
+  }
+  function showInfo(k) {
+    activeInfo = k;
+    Object.keys(COMPONENTS).forEach(function (key) { COMPONENTS[key].btn.classList.toggle('on', key === k); });
+    renderCaption(); setHighlights(k ? [k] : CHAPTERS[ch].steps[st].hl);
+  }
+  function go(c, s) {
+    ch = c; st = s;
+    var steps = CHAPTERS[ch].steps, q = steps[st]; HLnow = []; Object.assign(S, q.set); quiz = { i: 0, pick: null, ok: 0, first: true, no: {} };
+    if (S.quiz) load(); else { Object.assign(S, q.pre || {}); start(); settle(62); Object.assign(S, q.set); sync(); }
+    activeInfo = null;
+    Object.keys(COMPONENTS).forEach(function (k) { COMPONENTS[k].btn.classList.remove('on'); });
+    Array.prototype.forEach.call(menu.children, function (b, i) { b.classList.toggle('on', i === ch); });
+    renderCaption(); setHighlights(steps[st].hl);
+    var last = ch === CHAPTERS.length - 1 && st === steps.length - 1;
+    $('prev').disabled = ch === 0 && st === 0;
+    $('next').disabled = last;
+    $('navLbl').textContent = last ? '' : (st < steps.length - 1 ? 'Next' : 'Next: ' + CHAPTERS[ch + 1].name);
+  }
+  function step(dir) {
+    var n = CHAPTERS[ch].steps.length;
+    if (dir > 0) { if (st < n - 1) go(ch, st + 1); else if (ch < CHAPTERS.length - 1) go(ch + 1, 0); }
+    else { if (st > 0) go(ch, st - 1); else if (ch > 0) go(ch - 1, CHAPTERS[ch - 1].steps.length - 1); }
+  }
+  $('next').onclick = function () { step(1); };
+  $('prev').onclick = function () { step(-1); };
+  addEventListener('keydown', function (e) {
+    if (e.target.type === 'range') return;           // arrows move the slider there
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') step(1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') step(-1);
+  });
+
+  // ---- render ----
+  function advanceS(dt) { clk += dt; advance(dt); }
+  function render(dt) { drawMain(dt); if (S.g === 'G') drawGap(); if (S.g === 'H') drawHeat(); drawTrend(); drawPanel(); }
+
+  // ---- loop ----
+  var last = performance.now();
+  function frame(t) {
+    var dt = Math.max(0, Math.min(0.05, (t - last) / 1000)); last = t;
+    if (!paused) { dt *= speed; advanceS(dt); render(dt); }
+    requestAnimationFrame(frame);
+  }
+  // optional deep link: ?ch=2&st=1  (chapter / step, 0-based); warm=5 skips ahead 5 s
+  var q = new URLSearchParams(location.search);
+  var qc = Math.min(CHAPTERS.length - 1, Math.max(0, +q.get('ch') || 0));
+  go(qc, Math.min(CHAPTERS[qc].steps.length - 1, Math.max(0, +q.get('st') || 0)));
+  for (var w = +q.get('warm') || 0; w > 0; w -= 0.05) { advanceS(0.05); render(0.05); }
+  render(0);
+  requestAnimationFrame(frame);
+
+  // ---- player bridge API (see assets/anim-bridge.js) ----
+  window.AnimAPI = {
+    width: W, height: H,
+    pause: function () { paused = true; },
+    play: function () { paused = false; last = performance.now(); },
+    setSpeed: function (s) { speed = s; },
+    goTo: function (c, s) { go(c, s || 0); }
+  };
+})();
+</script>
+</body>
+</html>

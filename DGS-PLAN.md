@@ -29,8 +29,9 @@ Suggested order, from a read-through of the whole deck (2026-12-30).
 | 13 | Low pressure applications (`dgs-low-pressure`) | Pressure order with almost no suction pressure; flare back pressure; labyrinth, process side carbon ring or double seal; which-measure exercise | 374–378 | first version, to review |
 | 14 | Drypac (`dgs-drypac`) | Heater in section, outlet temperature control, conditioning skid with Cleanpac and Ampliflow, sulfur on the seal faces, standstill and start-up; find-the-fault exercise | 193, 239, 257–262, 348, 387; Sulfur deck 3–8, 14, 16, 18–21 | first version, to review |
 | 15 | Genpac (`dgs-genpac`) | Panel with air filters, carbon filters and membranes, inside a membrane, purity and flow, air quality; find-the-fault exercise | 239, 263–268, 304 | first version, to review |
+| 16 | Wet seal basics (`wet-seal-basics`) | Turbopac with floating ring, double seal and bushing seal in section; oil film, heat, seal oil system, reverse pressure; find-the-fault exercise | 43–46, 81–84, 411–423, 427–433, 438, 447–455, 470–484 | first version, to review |
 
-Later: wet seals / Turbopac as a series of its own (411–455, 470–486). Ampliflow G-Boost (288–291) is not planned: almost obsolete, T-Boost and the pneumatic Ampliflow are the main products.
+Later: Turbopac 368, 375, 378 and 2100 with their limits (425–445), and wet seal damage in detail (472–486). Ampliflow G-Boost (288–291) is not planned: almost obsolete, T-Boost and the pneumatic Ampliflow are the main products.
 Not suited: materials, gaskets, repair process (mostly tables and photos).
 Overlap: "Dry Gas Seal" (`dgs-gas-film`) already shows lift-off, vibration and hang-up. Topic 6 adds the force balance; topic 10 should link to it.
 
@@ -74,3 +75,9 @@ Overlap: "Dry Gas Seal" (`dgs-gas-film`) already shows lift-off, vibration and h
 - `dgs-genpac`: slide 268 notes say that the pressure behind the membranes falls to 1.02 barg at most. In a membrane the nitrogen stays under pressure. The page shows a pressure control valve behind the panel instead and gives no value.
 - `dgs-genpac`: three membranes in series are read from the photo on slide 267. The path through the carbon filters (bottom to top) is read from the same photo.
 - `dgs-genpac`: air pressure (8 barg), membrane values, recovery, effect of water, oil and temperature, filter pressure loss and the five faults are own examples.
+- `wet-seal-basics`: slides 418 and 470 call the oil pressure p2, slides 427, 432 and 438 call it p1. The page only says "oil pressure" and "gas pressure".
+- `wet-seal-basics`: oil loss of a bushing seal is about 5000 litres per day on slide 447, but 240 on slide 454. The page shows the range 240 to 5000.
+- Slide 455: the first row (40–90 mm) gives 20–40 ml/h but 1.0–2.9 litres per day. The litres fit 40–120 ml/h. The page uses the row for 91–130 mm, which is consistent.
+- `wet-seal-basics`: heat and oil flow are read by eye from the Turbopac 375 double seal chart (slide 417) for a 120 mm shaft. The page uses them for the single seal too.
+- `wet-seal-basics`: the oil channel from the inlet to the faces is drawn open; on slide 418 it is partly hidden behind the drive key. The wavy face (slide 419) is shown in general; slide 442 names it only for the atmospheric side of the Turbopac 2100.
+- `wet-seal-basics`: the oil system is simplified after slide 471. Face temperatures, growth of coke and damage, effect of cold oil and all times are own examples. Coke from 150 °C is taken from the temperature limit at the seal (slide 433).

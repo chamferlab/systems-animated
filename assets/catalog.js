@@ -29,7 +29,8 @@ window.SITE = {
 
 window.CATEGORIES = [
   { id: "api682", name: "API 682 Piping Plans", blurb: "Barrier and buffer fluid systems for mechanical seals on pumps." },
-  { id: "dgs", name: "Dry Gas Seals", blurb: "Gas seal support systems and components for compressors." }
+  { id: "dgs", name: "Dry Gas Seals", blurb: "Gas seal support systems and components for compressors." },
+  { id: "wet", name: "Wet Compressor Seals", blurb: "Oil lubricated seals for compressors and their seal oil systems." }
 ];
 
 window.CATALOG = /*CATALOG-START*/
@@ -1203,6 +1204,55 @@ window.CATALOG = /*CATALOG-START*/
       "vibration",
       "hang-up"
     ]
+  },
+  {
+    "id": "wet-seal-basics",
+    "title": "Wet Seal",
+    "subtitle": "A film of oil keeps the gas inside",
+    "category": "wet",
+    "summary": "See how an oil lubricated compressor seal works: three ways for the oil, waves that lift the faces, the seal oil system, and what happens when the oil pressure is lost.",
+    "description": [
+      "Before the dry gas seal, compressors were sealed with oil, and many of these seals are still running. The oil pressure is always a little higher than the gas pressure, so a few drops of oil leak to the gas, but no gas comes out.",
+      "The page shows a Turbopac with floating ring, a double seal and an old bushing seal in section, and the complete seal oil system with tank, pumps, cooler, filter, pressure control and sour oil trap. Change speed, pressures, oil flow and oil temperature, and find five typical faults.",
+      "This animation is built in SVG and JavaScript. Sections, limits, heat and leakage values come from the training slides; temperatures at the faces, damage and time are simplified examples, not design data."
+    ],
+    "keyPoints": [
+      "The oil pressure stays 3 to 5 bar above the gas pressure.",
+      "Most of the oil only cools. A few litres per day go to the gas and become sour oil.",
+      "Small waves in the face lift the rings apart at speed.",
+      "Too little oil flow makes hot faces and coke.",
+      "At standstill the seal also holds reverse pressure. Running like this destroys the faces.",
+      "A Turbopac loses 2 to 10 litres per day, a bushing seal hundreds or more."
+    ],
+    "chapters": [
+      "Overview",
+      "Three Ways for the Oil",
+      "Between the Faces",
+      "The Oil System",
+      "Types",
+      "Stop and Start",
+      "Find the Fault",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through and the menu on the right to switch chapters. Choose single, double or bushing seal or the oil system at the top, and one of three pictures at the lower left. Change the conditions with the sliders. In \"Find the Fault\" compare the readings and choose the cause.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "wet seal",
+      "oil seal",
+      "Turbopac",
+      "seal oil",
+      "sour oil",
+      "floating ring",
+      "bushing seal",
+      "double seal",
+      "compressor",
+      "coking",
+      "reverse pressure",
+      "troubleshooting",
+      "exercise"
+    ],
+    "added": "2026-12-31"
   }
 ]
 /*CATALOG-END*/;

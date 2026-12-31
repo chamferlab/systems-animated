@@ -40,7 +40,7 @@ Piping plans come first, as decided on 2026-12-31.
 |---|---|---|---|---|
 | P1 | Plan 52 (`plan-52`) | Dual seal with buffer liquid; leakage seen as pressure or level, vent, cooling, comparison with 53A; find-the-fault exercise | Lesson 3: 57–61; lesson 4: 15–20 | first version, to review |
 | P2 | Plans 72, 75 and 76 (`plan-72-75-76`) | Buffer gas, liquid collector and vent of a containment seal, on one page; plans can be switched on and off; find-the-fault exercise | Lesson 3: 84–87, 92–99 | first version, to review |
-| P3 | Plan 74 | Pressurized barrier gas for a dual gas seal | Lesson 3: 88–91 | next |
+| P3 | Plan 74 (`plan-74`) | Pressurized barrier gas for a dual gas seal, face to face; comparison with 72 and 53A; find-the-fault exercise | Lesson 3: 88–91; lesson 4: 17 | first version, to review |
 | – | Plans 31 and 41, 62 and 65, 32 and 54 | Cyclone, quench and leakage detection, external sources | Lesson 3: 39–55, 78–82 | later |
 | – | How a mechanical seal is built, balance and film, face deformation, types and arrangements, air in the seal chamber | Basics | Lessons 2 and 4, balance deck, vortex video | later |
 
@@ -104,3 +104,7 @@ Overlap: "Dry Gas Seal" (`dgs-gas-film`) already shows lift-off, vibration and h
 - `plan-72-75-76`: the slides (84 and 85) show the flow instruments in a different order and only slide 85 has an orifice and a check valve in the panel. The page follows slide 85.
 - `plan-72-75-76`: the seal is the one of `plan-52` without pumping ring; the vent, drain and nitrogen connections follow slide 84. The narrow bushing between vent and nitrogen connection is an own reading of slide 85. The check valve in the Plan 76 vent comes from the notes ("flare pressure and NRV").
 - `plan-72-75-76`: with Plans 75 and 76 together, both vents are assumed to share the flow equally, so that the alarm works in the same way.
+- `plan-74`: the seal is drawn face to face after lesson 4, slide 17 (decided by the user); slide 88 of lesson 3 shows another arrangement. Springs, thrust ring and O-ring behind the stationary rings are not on slide 17 and were added in a simple form.
+- `plan-74`: one drawing on slide 88 has a flush line (F) to the seal chamber, the other has none. The page shows none.
+- `plan-74`: the legend of slide 88 says "pressure switch (HIGH)". For a barrier gas the page uses a low pressure alarm.
+- `plan-74`: the slides give no values. Nitrogen 10 barg, 2 bar above the product, alarms (1 bar difference, 15 NL/min), flows and times are own examples. "Dirty nitrogen", "too much for the panel" and "product pressure rises" are own cases.

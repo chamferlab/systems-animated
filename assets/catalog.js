@@ -427,6 +427,58 @@ window.CATALOG = /*CATALOG-START*/
     "added": "2026-12-31"
   },
   {
+    "id": "plan-74",
+    "title": "Plan 74",
+    "subtitle": "Pressurized barrier gas for a dual gas seal",
+    "category": "api682",
+    "summary": "Two dry-running gas seals, face to face, with nitrogen between them at a higher pressure than the pump. See why only nitrogen leaks, what the panel tells you, and how the barrier is lost.",
+    "description": [
+      "Plan 74 supplies clean nitrogen between the two seals of a pressurized dual gas seal (arrangement 3). The nitrogen pressure is above the product pressure, so nitrogen flows through both seals and no product reaches the air.",
+      "Damage either seal, change the regulator setting or the product pressure, stop the nitrogen, block the filter or let dirty gas in. The pressure columns, the enlarged section, the panel and the trend respond together. A table compares Plan 74 with Plans 72 and 53A.",
+      "This animation is built in SVG and JavaScript. Seal and panel follow the training slides; pressures, flows, alarms and times are simplified examples, not design data."
+    ],
+    "keyPoints": [
+      "Barrier gas: the nitrogen pressure must always be above the product pressure.",
+      "Only nitrogen leaks: a little into the pump and a little to the air.",
+      "High flow means that one of the two seals leaks, but not which one.",
+      "Low pressure, or a higher product pressure, means that the barrier is in danger.",
+      "The faces run dry on a thin gas film, so the nitrogen must be clean."
+    ],
+    "chapters": [
+      "Overview",
+      "Barrier Gas",
+      "The Seal",
+      "The Panel",
+      "Seal Leakage",
+      "Barrier Lost",
+      "74, 72 or 53A?",
+      "Find the Fault",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through, the menu on the right to switch chapters and the (i) icons for component details. Use the sliders and buttons in the panel to change pressures and create faults. In \"Find the Fault\" compare the two pressures and the nitrogen flow and choose the cause.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "Plan 74",
+      "barrier gas",
+      "nitrogen",
+      "dual pressurized",
+      "gas seal",
+      "face to face",
+      "arrangement 3",
+      "non-contacting",
+      "dry running",
+      "regulator",
+      "coalescing filter",
+      "leakage",
+      "troubleshooting",
+      "exercise",
+      "Plan 72",
+      "Plan 53A"
+    ],
+    "added": "2026-12-31"
+  },
+  {
     "id": "dgs-seal-gas-control",
     "title": "Seal Gas Control",
     "subtitle": "Flow control vs differential pressure control",

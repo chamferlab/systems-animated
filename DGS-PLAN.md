@@ -23,7 +23,7 @@ Suggested order, from a read-through of the whole deck (2026-12-30).
 | 7 | Double seal (Gaspac D) and its failures (`dgs-gaspac-d`) | Barrier gas flow, P2–P1 trip, failure on either side | 94–96, 228–233, 311–317 | first version, to review |
 | 8 | Pressurised standstill (`dgs-standstill`) | Stop, valves close, anti-surge valve opens, settle out, back-up seal gas, restart | 36–38, 270–272 | first version, to review |
 | 9 | Separation seals (`dgs-separation-seals`) | Labyrinth, contacting ring, CIRCPAC and CIRCPAC LO: gap, gas use and wear | 108–132 | first version, to review |
-| 10 | Contamination and hang-up | What gets in, where it collects, what the seal does | 329–363 | |
+| 10 | Contamination and hang-up (`dgs-contamination`) | Liquid, solids and a stuck ring; eight sources and their traces; find-the-source exercise | 329–363 | first version, to review |
 | 11 | Cleanpac | Droplets through mesh pad, vanes, cyclone, coalescing filter | 244–256 | |
 | 12 | Misalignment and swash | Dynamic sealing element rubbing on every turn | 364–368 | |
 | 13 | Low pressure applications | Keeping the pressure order with almost no suction pressure | 374–378 | |
@@ -49,3 +49,6 @@ Overlap: "Dry Gas Seal" (`dgs-gas-film`) already shows lift-off, vibration and h
 - Slides 124 and 128: the pressure axis says barg but starts at 1.0 with zero consumption. `dgs-separation-seals` reads it as bar absolute (0 to 0.6 barg), which also fits slide 115.
 - Slides 115 and 124 disagree on the standstill consumption of the standard carbon ring: about 2 against 6.2 at 0.6 barg, while the running value is 0.9 in both. The animation uses slide 124.
 - `dgs-separation-seals`: labyrinth curves are read by eye from slide 115 (standstill above 0.45 barg is extended). Working pressures (0.05 and 0.3 barg), 10 m/s at those pressures, shaft growth of 0.02 mm and the wear of the contacting ring are own examples.
+- Slide 353: the title says "Outboard Seal - Upstream", but the text and slides 352 and 354 describe the downstream side. `dgs-contamination` uses downstream.
+- Slide 347: the title says "Outboard Seal", but the text and slide 348 describe the inner side of the inboard seal and the primary vent port. The animation shows the powder there.
+- `dgs-contamination`: the slides give no numbers for hang-up. Gap of 3 µm as in `dgs-film-stiffness`, alarm at 2.5 and trip at 5 times normal leakage as on slide 221; axial movement, sticking, face temperatures (60 °C clean, wear from 90 °C) and wear rates are own examples, with time shortened. Draining the secondary vent line and protecting its outlet from rain is own advice, not from slide 354.

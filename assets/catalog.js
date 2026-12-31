@@ -563,6 +563,58 @@ window.CATALOG = /*CATALOG-START*/
     "added": "2026-12-31"
   },
   {
+    "id": "dgs-contamination",
+    "title": "Contamination and Hang-Up",
+    "subtitle": "What dirt does to a dry gas seal, and how to find its source",
+    "category": "dgs",
+    "summary": "See how liquid, solids and a stuck ring change the gap and the leakage, then use the traces in the seal to find where the dirt came in.",
+    "description": [
+      "Contamination is the number one cause of dry gas seal failures. A moving close-up of the seal faces shows what liquid, solids in the grooves and deposits at the dynamic sealing element do to the gap, the leakage and the face temperature.",
+      "The second part works like an inspection. Eight sources of contamination each leave their own traces in a tandem seal. An exercise with random cases lets you find the source yourself. For the basics of the gas film, see the Dry Gas Seal animation.",
+      "This animation is built in SVG and JavaScript. Gap, movement, leakage, temperature and wear come from a simplified model with example values, not design data."
+    ],
+    "keyPoints": [
+      "Leakage that jumps up and down is a typical sign of liquid.",
+      "Filled grooves lower the gap and the leakage first. Then the faces touch and wear.",
+      "Hang-up: a stuck ring cannot follow the shaft, so the gap opens or the faces touch.",
+      "Liquid, solids and contact heat the faces. Heat means wear, and in the end broken faces.",
+      "Dirt on the high pressure side came with the gas. Dirt on the low pressure side came from the vent, or formed in the seal.",
+      "Never start a seal with faces stuck together by liquid.",
+      "Look before you clean: seal cavity, seal gas filter and the pipes behind it."
+    ],
+    "chapters": [
+      "Overview",
+      "Liquid",
+      "Solids",
+      "Hang-Up",
+      "Where From?",
+      "Broken Faces",
+      "Find the Source",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through and the menu on the right to switch chapters. Move the sliders to contaminate the seal and press \"fit a clean seal\" to start again. Click a source in the list to see its traces. In \"Find the Source\" the list holds the answers.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "dry gas seal",
+      "DGS",
+      "contamination",
+      "hang-up",
+      "liquid",
+      "particles",
+      "sulfur",
+      "oil",
+      "grease",
+      "filter",
+      "leakage",
+      "inspection",
+      "failure analysis",
+      "dynamic sealing element",
+      "exercise"
+    ],
+    "added": "2026-12-31"
+  },
+  {
     "id": "dgs-panel-troubleshooting",
     "title": "Gas Panel Troubleshooting",
     "subtitle": "Read the vents and alarms, find the cause",

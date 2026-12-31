@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contamination and hang-up</title>
+<!-- Hand-built SVG + JavaScript. Wording and example values: CONTENT block of the <script>. -->
+<style>
+  :root {
+    --info-bg: #d3ebf8; --info-title: #0a86c8; --text: #1c2630; --muted: #8f9aa4;
+    --metal: #9aa1a8; --metal-dark: #6b737b; --metal-light: #d6dade; --accent: #0a86c8;
+  }
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  body { font-family: "Fira Sans", "Segoe UI", system-ui, -apple-system, Ubuntu, sans-serif; color: var(--text); }
+  #stage {
+    position: absolute; left: 50%; top: 50%; width: 1980px; height: 1080px;
+    transform-origin: 0 0; user-select: none;
+  }
+  #art { position: absolute; inset: 0; width: 1980px; height: 1080px; }
+  .title { position: absolute; left: 40px; top: 26px; font-size: 40px; font-weight: 600; font-style: italic; color: var(--info-title); }
+  .title small { display: block; font-size: 20px; font-weight: 500; color: var(--text); font-style: italic; margin-top: -2px; }
+
+  /* seal chamber readout */
+  .card {
+    box-sizing: border-box; position: absolute; left: 1150px; top: 130px; width: 390px; padding: 12px 14px 12px;
+    background: #f4f7f9; border: 1px solid #dfe5ea; border-radius: 10px; font-size: 14px;
+  }
+  .card .lbl { color: #5b6875; font-size: 13px; }
+  .card .big { font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .bar { position: relative; height: 10px; border-radius: 5px; margin: 10px 0 4px;
+    background: linear-gradient(90deg, #2f7fd8 15%, #d6e2ec 30%, #f1a03c 50%, #e2412b 80%); }
+  .bar .tsat { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #1c2630; }
+  .bar .dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+    background: #fff; border: 3px solid #1c2630; transition: left .1s linear; }
+  .scale { margin-top: 8px; display: flex; justify-content: space-between; font-size: 11px; color: #5b6875; }
+  .margin { margin-top: 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .margin.bad { color: #d0321d; }
+  .note { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* chapter menu */
+  .menu { position: absolute; left: 1580px; top: 130px; border-left: 3px solid #c9cfd4; padding-left: 16px; }
+  .menu button {
+    display: block; background: none; border: 0; padding: 7px 0; font: inherit; font-size: 21px; font-weight: 600;
+    color: var(--muted); cursor: pointer; text-align: left;
+  }
+  .menu button:hover { color: #4f5a64; }
+  .menu button.on { color: var(--text); }
+
+  /* caption / info box */
+  .caption {
+    box-sizing: border-box; position: absolute; left: 1560px; top: 420px; width: 380px; min-height: 280px; padding: 16px 18px 18px;
+    background: var(--info-bg); border-radius: 12px; font-size: 16px; line-height: 1.45;
+  }
+  .caption h3 { margin: 0 0 8px; color: var(--info-title); font-size: 19px; }
+  .caption p { margin: 0 0 8px; }
+  .caption .close { position: absolute; right: 10px; top: 8px; border: 0; background: none; font-size: 22px; cursor: pointer; color: #4f5a64; }
+  .caption .stepno { font-size: 12px; color: #4f6f86; margin-bottom: 2px; }
+  .nav { position: absolute; left: 1560px; top: 980px; width: 380px; display: flex; justify-content: space-between; align-items: center; }
+  .nav button {
+    width: 60px; height: 60px; border-radius: 50%; border: 4px solid #1c2630; background: #fff; cursor: pointer;
+    display: grid; place-items: center; box-shadow: 0 2px 0 #9aa1a8;
+  }
+  .nav button:disabled { opacity: .25; cursor: default; }
+  .tri { width: 0; height: 0; border-top: 12px solid transparent; border-bottom: 12px solid transparent; }
+  .tri.r { border-left: 19px solid #1c2630; margin-left: 5px; }
+  .tri.l { border-right: 19px solid #1c2630; margin-right: 5px; }
+  .nav .lbl { font-size: 15px; color: var(--muted); font-weight: 600; }
+
+  /* (i) buttons */
+  .info {
+    position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+    border: 2.5px solid var(--accent); background: #fff; color: var(--accent); font: italic 700 18px Georgia, serif;
+    cursor: pointer; display: grid; place-items: center; padding: 0; transition: transform .12s;
+  }
+  .info:hover { transform: scale(1.15); }
+  .info.on { background: var(--accent); color: #fff; }
+
+  .tag { position: absolute; font-size: 14px; color: #5b6875; font-weight: 600; pointer-events: none; }
+  .ro { fill: #5cff7a; font: 600 20px ui-monospace, "DejaVu Sans Mono", monospace; font-variant-numeric: tabular-nums; pointer-events: none; }
+  .ro.alarm { fill: #ff6b57; }
+  .gas-label { font-size: 14px; font-weight: 700; fill: #5b6875; }
+
+  @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: .85; } }
+  .hl { animation: pulse 1.4s ease-in-out infinite; pointer-events: none; }
+  .card .row { display: flex; justify-content: space-between; align-items: baseline; margin: 3px 0; }
+  .card .row b { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .card input[type=range] { width: 100%; margin: 4px 0 2px; accent-color: var(--accent); }
+  .slab { display: flex; justify-content: space-between; font-size: 13px; color: #5b6875; margin-top: 9px; }
+  .slab b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .mode { position: absolute; left: 690px; top: 36px; display: flex; border: 2px solid var(--accent); border-radius: 22px; overflow: hidden; }
+  .mode button { border: 0; background: #fff; color: var(--accent); font: inherit; font-size: 17px; font-weight: 600; padding: 9px 20px; cursor: pointer; }
+  .mode button.on { background: var(--accent); color: #fff; }
+  .sig { fill: none; stroke: #0a86c8; stroke-width: 2.5; stroke-dasharray: 9 6; }
+  .imp { fill: none; stroke: #5b6875; stroke-width: 3; }
+  .bub { fill: #fff; stroke: #1c2630; stroke-width: 2.5; }
+  .bt { font-size: 15px; font-weight: 700; text-anchor: middle; fill: #1c2630; }
+  .sm { font-size: 14px; font-weight: 600; fill: #5b6875; }
+  .mode { left: 640px; top: 30px; }
+  .mode button { font-size: 16px; padding: 8px 16px; }
+  .px { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #5b6875; margin-top: 10px; }
+  .px button { border: 1.5px solid var(--accent); background: #fff; color: var(--accent); font: inherit; font-weight: 600; border-radius: 12px; padding: 2px 12px; cursor: pointer; }
+  .px button.on { background: var(--accent); color: #fff; }
+  .panel { box-sizing: border-box; position: absolute; left: 1150px; top: 560px; width: 390px; padding: 12px 14px; background: #f4f7f9; border: 1px solid #dfe5ea; border-radius: 10px; }
+  .panel h4 { margin: 0 0 8px; font-size: 14px; color: #1c2630; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tile { border-radius: 6px; background: #dfe5ea; color: #7c8791; font-size: 13px; font-weight: 600; text-align: center; padding: 9px 4px; line-height: 1.25; }
+  .tile.warn { background: #ffb02e; color: #1c2630; } .tile.trip { background: #d0321d; color: #fff; }
+  .read { margin-top: 10px; font-size: 14.5px; line-height: 1.4; min-height: 82px; }
+  .read b { display: block; font-size: 16px; }
+  .pt path { stroke: #1c2630; stroke-width: 1.3; vector-effect: non-scaling-stroke; } .pt .crk { fill: none; stroke: #8a0f00; stroke-width: 3; stroke-linejoin: round; }
+  .menu { top: 116px; } .menu button { font-size: 20px; padding: 5px 0; }
+  .px { margin-top: 7px; } .slab { margin-top: 7px; }
+  .ax { font-size: 12px; fill: #5b6875; }
+  .card { padding: 8px 14px 9px; } .card input[type=range] { margin: 2px 0 0; } .slab { margin-top: 5px; } .px { margin-top: 6px; } .px button { padding: 2px 10px; }
+  .panel { top: 500px; height: 236px; } .panel h4 span { font-weight: 500; color: #5b6875; } .tile { padding: 6px 4px; } .tile.ok { background: #bfe8cd; color: #1c2630; } .read { margin-top: 8px; min-height: 0; }
+  .menu button { padding: 4px 0; } .caption { top: 440px; }
+  .panel { top: 448px; height: 292px; } .panel .score { float: right; font-weight: 500; color: #5b6875; }
+  .fnd { font-size: 14px; line-height: 1.35; margin-bottom: 7px; } .fnd b { display: block; color: #5b6875; font-size: 12.5px; } .fnd ul { margin: 0; padding-left: 17px; } .fnd.hint { margin-top: 14px; font-size: 15px; }
+  .newc { position: absolute; right: 14px; bottom: 10px; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font: inherit; font-size: 14px; font-weight: 600; padding: 5px 16px; cursor: pointer; }
+  .srcs { box-sizing: border-box; position: absolute; left: 1150px; top: 752px; width: 390px; height: 304px; padding: 10px 14px; background: #f4f7f9; border: 1px solid #dfe5ea; border-radius: 10px; } .srcs h4 { margin: 0 0 7px; font-size: 14px; }
+  .srcs button { display: block; width: 100%; margin-bottom: 4px; height: 28px; text-align: left; border: 1.5px solid #c9d3db; border-radius: 6px; background: #fff; color: var(--text); font: inherit; font-size: 14px; font-weight: 600; padding: 0 10px; cursor: pointer; }
+  .srcs button:hover { border-color: var(--accent); } .srcs button.on { background: var(--accent); border-color: var(--accent); color: #fff; } .srcs button.no { background: #f6dcd8; border-color: #d0321d; color: #8a2a1c; text-decoration: line-through; }
+  .card.off { opacity: .35; pointer-events: none; }
+</style>
+<script src="../assets/anim-bridge.js"></script>
+</head>
+<body>
+<div id="stage">
+<svg id="art" viewBox="0 0 1980 1080" xmlns="http://www.w3.org/2000/svg" aria-label="Section of a tandem dry gas seal with contamination, and a close-up of the seal faces">
+  <defs>
+    <linearGradient id="xg0" gradientUnits="userSpaceOnUse" x1="8.5" y1="172.9" x2="8.5" y2="-135.1"><stop offset="0" stop-color="#FFFFFF" /><stop offset="1" stop-color="#000000" /></linearGradient><linearGradient id="xg1" gradientUnits="userSpaceOnUse" x1="0.2" y1="147.8" x2="0.2" y2="-120.2"><stop offset="0" stop-color="#FFFFFF" /><stop offset="1" stop-color="#000000" /></linearGradient><linearGradient id="xg2" gradientUnits="userSpaceOnUse" x1="0" y1="121.9" x2="0" y2="-121.9"><stop offset="0" stop-color="#FFFFFF" /><stop offset="1" stop-color="#000000" /></linearGradient><linearGradient id="xg3" gradientUnits="userSpaceOnUse" x1="-0.7" y1="0" x2="0.7" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg4" gradientUnits="userSpaceOnUse" x1="-0.5" y1="0" x2="0.8" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg5" gradientUnits="userSpaceOnUse" x1="0.6" y1="-7.7" x2="-0.3" y2="7.4"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.56" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg6" gradientUnits="userSpaceOnUse" x1="0.9" y1="-7.6" x2="-1" y2="7.6"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.56" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg7" gradientUnits="userSpaceOnUse" x1="0.8" y1="-7.5" x2="-0.8" y2="7.6"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.54" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg8" gradientUnits="userSpaceOnUse" x1="-0.7" y1="0" x2="0.7" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg9" gradientUnits="userSpaceOnUse" x1="0.8" y1="-7.5" x2="-0.8" y2="7.6"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.54" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg10" gradientUnits="userSpaceOnUse" x1="-0.7" y1="0" x2="0.7" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg11" gradientUnits="userSpaceOnUse" x1="0.8" y1="-7.5" x2="-0.8" y2="7.6"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.54" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg12" gradientUnits="userSpaceOnUse" x1="-0.7" y1="0" x2="0.7" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg13" gradientUnits="userSpaceOnUse" x1="0.8" y1="-7.5" x2="-0.8" y2="7.6"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.54" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg14" gradientUnits="userSpaceOnUse" x1="-0.7" y1="0" x2="0.7" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg15" gradientUnits="userSpaceOnUse" x1="0.8" y1="-7.5" x2="-0.8" y2="7.6"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.54" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg16" gradientUnits="userSpaceOnUse" x1="-0.7" y1="0" x2="0.7" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg17" gradientUnits="userSpaceOnUse" x1="0.8" y1="-7.5" x2="-0.8" y2="7.6"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.54" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg18" gradientUnits="userSpaceOnUse" x1="-0.7" y1="0" x2="0.8" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg19" gradientUnits="userSpaceOnUse" x1="-0.7" y1="0" x2="0.8" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg20" gradientUnits="userSpaceOnUse" x1="0.7" y1="-8.3" x2="-0.3" y2="8.2"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.56" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg21" gradientUnits="userSpaceOnUse" x1="1" y1="-8.3" x2="-1.1" y2="8.3"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.56" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg22" gradientUnits="userSpaceOnUse" x1="0.9" y1="-8.3" x2="-0.8" y2="8.3"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.54" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg23" gradientUnits="userSpaceOnUse" x1="-0.7" y1="0" x2="0.8" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg24" gradientUnits="userSpaceOnUse" x1="0.9" y1="-8.3" x2="-0.8" y2="8.3"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.54" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg25" gradientUnits="userSpaceOnUse" x1="-0.7" y1="0" x2="0.8" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg26" gradientUnits="userSpaceOnUse" x1="0.9" y1="-8.3" x2="-0.8" y2="8.3"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.54" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg27" gradientUnits="userSpaceOnUse" x1="-0.7" y1="0" x2="0.8" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg28" gradientUnits="userSpaceOnUse" x1="0.9" y1="-8.3" x2="-0.8" y2="8.3"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.54" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg29" gradientUnits="userSpaceOnUse" x1="-0.7" y1="0" x2="0.8" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg30" gradientUnits="userSpaceOnUse" x1="0.9" y1="-8.3" x2="-0.8" y2="8.3"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.54" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg31" gradientUnits="userSpaceOnUse" x1="-0.7" y1="0" x2="0.8" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg32" gradientUnits="userSpaceOnUse" x1="0.9" y1="-8.3" x2="-0.8" y2="8.3"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.54" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg33" gradientUnits="userSpaceOnUse" x1="-0.7" y1="0" x2="0.7" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg34" gradientUnits="userSpaceOnUse" x1="-0.6" y1="0" x2="0.7" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg35" gradientUnits="userSpaceOnUse" x1="0.7" y1="-7.5" x2="-0.2" y2="7.4"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.56" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg36" gradientUnits="userSpaceOnUse" x1="0.8" y1="-7.5" x2="-1.1" y2="7.5"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.56" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg37" gradientUnits="userSpaceOnUse" x1="0.8" y1="-7.5" x2="-0.8" y2="7.5"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.54" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg38" gradientUnits="userSpaceOnUse" x1="-0.7" y1="0" x2="0.7" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg39" gradientUnits="userSpaceOnUse" x1="0.8" y1="-7.5" x2="-0.8" y2="7.5"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.54" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg40" gradientUnits="userSpaceOnUse" x1="-0.7" y1="0" x2="0.7" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg41" gradientUnits="userSpaceOnUse" x1="0.8" y1="-7.5" x2="-0.8" y2="7.5"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.54" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg42" gradientUnits="userSpaceOnUse" x1="-0.7" y1="0" x2="0.7" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg43" gradientUnits="userSpaceOnUse" x1="0.8" y1="-7.5" x2="-0.8" y2="7.5"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.54" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg44" gradientUnits="userSpaceOnUse" x1="-0.7" y1="0" x2="0.7" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg45" gradientUnits="userSpaceOnUse" x1="0.8" y1="-7.5" x2="-0.8" y2="7.5"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.54" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg46" gradientUnits="userSpaceOnUse" x1="-0.7" y1="0" x2="0.7" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg47" gradientUnits="userSpaceOnUse" x1="0.8" y1="-7.5" x2="-0.8" y2="7.5"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.54" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg48" gradientUnits="userSpaceOnUse" x1="-0.6" y1="0" x2="0.7" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg49" gradientUnits="userSpaceOnUse" x1="-0.5" y1="0" x2="0.7" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg50" gradientUnits="userSpaceOnUse" x1="0.7" y1="-6.9" x2="-0.2" y2="6.8"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.56" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg51" gradientUnits="userSpaceOnUse" x1="0.8" y1="-6.8" x2="-0.9" y2="6.9"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.56" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg52" gradientUnits="userSpaceOnUse" x1="0.8" y1="-6.8" x2="-0.7" y2="6.9"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.54" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg53" gradientUnits="userSpaceOnUse" x1="-0.6" y1="0" x2="0.7" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg54" gradientUnits="userSpaceOnUse" x1="0.8" y1="-6.9" x2="-0.7" y2="6.8"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.54" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg55" gradientUnits="userSpaceOnUse" x1="-0.6" y1="0" x2="0.7" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg56" gradientUnits="userSpaceOnUse" x1="0.8" y1="-6.8" x2="-0.7" y2="6.9"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.54" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg57" gradientUnits="userSpaceOnUse" x1="-0.6" y1="0" x2="0.7" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg58" gradientUnits="userSpaceOnUse" x1="0.8" y1="-6.9" x2="-0.7" y2="6.8"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.54" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg59" gradientUnits="userSpaceOnUse" x1="-0.6" y1="0" x2="0.7" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg60" gradientUnits="userSpaceOnUse" x1="0.8" y1="-6.9" x2="-0.7" y2="6.8"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.54" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg61" gradientUnits="userSpaceOnUse" x1="-0.6" y1="0" x2="0.7" y2="0"><stop offset="0" stop-color="#1A1A1A" /><stop offset="1" stop-color="rgba(67,67,67,0.682)" /></linearGradient><linearGradient id="xg62" gradientUnits="userSpaceOnUse" x1="0.8" y1="-6.9" x2="-0.7" y2="6.8"><stop offset="0" stop-color="#1D1D1D" /><stop offset="0.54" stop-color="#FFFFFF" /><stop offset="1" stop-color="#1D1D1D" /></linearGradient><linearGradient id="xg64" gradientUnits="userSpaceOnUse" x1="0" y1="62.8" x2="0" y2="-62.8"><stop offset="0" stop-color="#FFFFFF" /><stop offset="1" stop-color="#000000" /></linearGradient><clipPath id="cSeal"><rect x="0" y="490" width="1094" height="295"/></clipPath><clipPath id="cPr"><rect x="0" y="400" width="150" height="400"/></clipPath><clipPath id="cSg"><rect x="150" y="400" width="400" height="400"/></clipPath>
+    <clipPath id="cSec"><rect x="40" y="197" width="1070" height="331"/></clipPath>
+    <clipPath id="cZ"><rect x="40" y="590" width="640" height="466" rx="10"/></clipPath>
+    <clipPath id="cSl"><rect x="535" y="976" width="170" height="40"/></clipPath>
+    <pattern id="pSpin" width="8" height="16" patternUnits="userSpaceOnUse"><path d="M0 16 L8 0" stroke="#fff" stroke-opacity=".4" stroke-width="1.6"/></pattern>
+  </defs>
+  <!-- tandem seal: artwork of the Gas Panel Troubleshooting page. Artwork x, y -> stage: 1.02 x - 153.8, 1.02 y - 560 -->
+  <g id="pipes" stroke="#1c2630" stroke-width="1.1"></g>
+  <g clip-path="url(#cSec)"><rect x="40" y="197" width="1070" height="331" fill="#b3b3b3"/><g transform="translate(-153.8 -560) scale(1.02)"><g id="seal" transform="translate(165 203) scale(1.1)"><g clip-path="url(#cSeal)"><rect x="398" y="650" width="100" height="30" fill="#dfe39a"/><g clip-path="url(#cPr)"><path transform="matrix(1 0 0 1 245.8 583.05)" d="M-236.9 143Q-236.7 136.3 -235.4 126Q-232.4 105.5 -226.1 87.9Q-205.4 31.5 -156.9 25Q-134 19.2 -66.2 -68.4Q-32.3 -112.2 -2.9 -154.9L109 -156.9L119 -36.9L143 -10.9L211 -4.9L211 17L235 35L237 67L233 85L199 87L197 67L115 65L107 77L103 69L99 67L97 111L105.5 157Z" fill="#e8837a"/></g><g clip-path="url(#cSg)"><path transform="matrix(1 0 0 1 245.8 583.05)" d="M-236.9 143Q-236.7 136.3 -235.4 126Q-232.4 105.5 -226.1 87.9Q-205.4 31.5 -156.9 25Q-134 19.2 -66.2 -68.4Q-32.3 -112.2 -2.9 -154.9L109 -156.9L119 -36.9L143 -10.9L211 -4.9L211 17L235 35L237 67L233 85L199 87L197 67L115 65L107 77L103 69L99 67L97 111L105.5 157Z" fill="#ffd75e"/></g><rect x="713" y="365" width="128" height="335" fill="#cfe6f2"/><rect x="650" y="676" width="130" height="30" fill="#cfe6f2"/><rect x="398" y="676" width="150" height="16" fill="#dfe39a"/><rect x="480" y="596" width="76" height="94" fill="#dfe39a"/><rect x="548" y="590" width="193" height="86" fill="#aee7bd"/><rect x="548" y="676" width="100" height="14" fill="#aee7bd"/><rect x="651" y="662" width="27" height="18" fill="#cfe6f2"/><rect x="841" y="590" width="119" height="102" fill="#a9dcf5"/><g transform="translate(-.25 -1.85)"><g transform="translate(538.825 484.975)"><path d="M-447.1 185.4L-447.8 -163.3L-236.7 -162.9L-210.7 -78.5L-220.7 24.5L-210.8 24.9L-211.5 24.9L-245.6 25L-244.7 63L-321 61.5L-321 185.4ZM-125.6 44.8L-204.1 44.8L-210.8 44.8L-210.8 24.9L-220.7 24.5L-210.7 -78.5Q-208.3 -90.5 -206.1 -110.1Q-201.5 -163.1 -200.6 -163.1L-195.4 -163.1L-191.6 -163.1L-165.3 -163.2L-163.3 -163.2L-161.4 -163.2L-161.3 -163.2L-160 -163.2L-157.5 -163.2L-155.5 -163.2L-154.8 -163.2L-154.7 -163.2L-154.3 -163.2L-154.3 -163.2L-153.8 -163.2L-153.7 -163.2L-153.5 -163.2L-153.2 -163.2L-152.7 -163.2L-152.4 -163.2L-152.1 -163.2L-151.8 -163.2L-151.6 -163.2L-151.3 -163.2L-151 -163.2L-150.7 -163.2L-150.3 -163.2L-149.6 -163.2L-149.4 -163.2L-149.2 -163.2L-149 -163.2L-148.9 -163.2L-148.7 -163.2L-148.5 -163.2L-148.3 -163.2L-148.3 -163.2L-147.8 -163.2L-147.8 -163.2L-147.6 -163.2L-147.4 -163.2L-147.2 -163.2L-147 -163.2L-146.9 -163.2L-146.8 -163.2L-146.6 -163.2L-146.4 -163.2L-146.2 -163.2L-146 -163.2L-146 -163.2L-145.6 -163.2L-145.6 -163.2L-145.4 -163.2L-145.2 -163.2L-145 -163.2L-144.8 -163.2L-144.5 -163.2L-128.5 -163.2L-123.1 -163.1Q-111.8 -163 -110.7 -162.9L-114.5 25.3L-118.7 29.7L-118.7 44.8ZM-73.7 41.5L-73.7 29L-78.1 25.3L-78.1 -60.5L-78.5 -60.9L-82.7 -162.9L21.2 -162.9L31.2 -162.9L30.8 -79.1L30.7 21.2L23.7 25.3L23.7 41.2L15 41.2L-64.6 41.1L-65.3 41.1L-72.9 41.1L-73.6 41.5ZM64.1 25.5L62.3 20.1L61.1 -131.7L61 -161.5L184.9 -162.3L184.9 -124.5L175.8 -115.6L175.8 35.6L65.3 35.6L64.3 36.2ZM261.6 -101.3L261.6 -114.6L252.5 -123.7L252.5 -162.5L305.4 -181.7L345.6 -181.7L345.6 -117.7L333.6 -117.7L326.6 -112.2L281.7 -112.2L281.7 -101.3ZM378.5 -183.5L411 -183.5L447.9 -185.3L447.9 -118L378.5 -117.7Z" fill="#FFFFCC"/></g><g transform="translate(640.1989 414.6372)"><path d="M277.2 -113.1L277.2 -47.4L346.6 -47.6L346.6 -115L309.7 -113.1ZM-40.2 -61.3L-39 90.5L-37.2 95.9L-36.9 106.6L-35.9 106L74.4 106L74.4 -45.3L83.5 -54.1L83.5 -91.9L-40.2 -91.2ZM204.1 -111.3L151.1 -92.2L151.1 -53.4L160.3 -44.2L160.3 -30.9L180.4 -30.9L180.4 -41.9L225.3 -41.9L232.3 -47.4L244.3 -47.4L244.3 -111.3ZM-254 -92.8L-254.6 -92.8Q-254.7 -92.8 -254.8 -92.8L-255.1 -92.8M-253.5 -92.8L-253.7 -92.8M-252.9 -92.8L-253.2 -92.8M-249.7 -92.8L-249.9 -92.8Q-250 -92.8 -250.1 -92.8Q-250.2 -92.8 -250.2 -92.8L-250.3 -92.8Q-250.4 -92.8 -250.5 -92.8Q-250.7 -92.8 -250.8 -92.8Q-250.9 -92.8 -251 -92.8Q-251.3 -92.8 -251.7 -92.8Q-251.9 -92.8 -252 -92.8Q-252.2 -92.8 -252.3 -92.8L-252.6 -92.8M-249.2 -92.8L-249.6 -92.8M-247.7 -92.8L-247.9 -92.8Q-248 -92.8 -248.1 -92.8Q-248.2 -92.8 -248.2 -92.8L-248.3 -92.8Q-248.4 -92.8 -248.5 -92.8Q-248.6 -92.8 -248.7 -92.8Q-248.9 -92.8 -249 -92.8L-249.2 -92.8M-247.4 -92.8L-247.5 -92.8M-246.7 -92.8L-246.9 -92.8M-247 -92.8L-247.3 -92.8M-190.3 -92.8Q-191.1 -92.8 -191.9 -92.8Q-192.6 -92.8 -193.4 -92.8Q-194.2 -92.8 -195 -92.8Q-195.8 -92.8 -196.6 -92.8Q-197.3 -92.8 -198.1 -92.8Q-198.9 -92.8 -199.7 -92.8Q-200.5 -92.8 -201.3 -92.8Q-202 -92.8 -202.8 -92.8Q-203.6 -92.8 -204.4 -92.8Q-205.2 -92.8 -206 -92.8Q-206.7 -92.8 -207.5 -92.8Q-208.3 -92.8 -209.1 -92.8Q-209.9 -92.8 -210.7 -92.8Q-211.8 -92.8 -212.6 -92.8Q-213.4 -92.8 -214.2 -92.8Q-215.4 -92.8 -216.1 -92.8Q-216.9 -92.8 -217.7 -92.8Q-218.9 -92.8 -219.7 -92.8Q-220.4 -92.8 -221.2 -92.8Q-222.4 -92.8 -223.2 -92.8Q-224 -92.8 -224.8 -92.8Q-225.9 -92.8 -226.7 -92.8Q-228.3 -92.8 -229.8 -92.8L-245.9 -92.8Q-246 -92.8 -246.1 -92.8Q-246.3 -92.8 -246.3 -92.8L-246.5 -92.8M-256.1 -92.8L-256.9 -92.8Q-258 -92.8 -258.8 -92.8L-261.3 -92.8Q-262 -92.8 -262.7 -92.8L-262.7 -92.8Q-263.9 -92.8 -264.7 -92.8Q-265.9 -92.8 -266.6 -92.8L-293 -92.8Q-297.2 -92.8 -301.5 -92.8Q-304.6 -92.8 -307.4 -92.8Q-312.8 -92.8 -318.3 -92.8M-255.6 -92.8L-256.1 -92.8M-255.1 -92.8L-255.6 -92.8M-80.1 -92.5L-184.1 -92.5L-187.6 -92.5M-66.5 -92.5L-70.1 -92.5M-40.6 -30.5L-40.2 -61.3M-346.9 95.4L-312.8 95.2L-312.2 95.2L-322.1 94.8L-312.1 -8.1L-338.1 -92.5M-166.6 111.5L-166.6 111.8L-166.6 111.9L-166 111.5L-86.3 111.5M-305.5 115.1L-226.9 115.1" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(196.2005 496)"><path d="M96.9 14L97.8 52L21.5 50.5L21.5 174.4L-104.5 174.4L-105.2 -174.3L105.8 -173.9" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(1170.625 474.025)"><path d="M-72.3 174.5L-72.3 99.6L-38.9 99.6L-36.3 98.8Q-33.2 97.7 -30.7 95.8Q-22.5 89.8 -22.7 78.6Q-22.9 67.5 -22.8 18.3L-22.7 -28.7Q-24 -31.7 -27.4 -35.6Q-34.1 -43.4 -44.1 -47.5Q-54 -51.5 -71.6 -66.5L-87.2 -80.6L-95.1 -112.2L-103.4 -151.2L-123.4 -155.6L-126.6 -174.4L126.7 -174.4L126.7 154.4L-55.9 154.4L-55.9 174.5Z" fill="#FFFFCC"/></g><g transform="translate(1170.5787 474.025)"><path d="M-55.8 174.5L-72.3 174.5L-72.3 99.6L-38.9 99.6L-36.3 98.8Q-33.2 97.7 -30.6 95.8Q-22.4 89.8 -22.6 78.6Q-22.8 67.5 -22.8 18.3L-22.6 -28.7Q-24 -31.7 -27.3 -35.6Q-34.1 -43.4 -44 -47.5Q-54 -51.5 -71.6 -66.5L-87.2 -80.6L-95 -112.2L-103.4 -151.2L-123.4 -155.6L-126.6 -174.4L126.8 -174.4L126.8 154.4L-55.8 154.4Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(353.3 657.7)"><path d="M-4.7 -5.3L-0.2 5.5L4.9 -4.9" fill="none" stroke="#000000" stroke-width="3"/></g><g transform="translate(605.55 658.675)"><path d="M-4.8 -5.3L-0.2 5.4L4.9 -4.9" fill="none" stroke="#000000" stroke-width="3"/></g><g transform="translate(378.7 695.125)"><path d="M3.6 0Q3.6 1.4 2.6 2.4Q1.5 3.4 0 3.4Q-1.3 3.4 -2.4 2.4Q-3.4 1.4 -3.5 0Q-3.5 -1.3 -2.4 -2.3Q-1.4 -3.3 0 -3.3Q1.4 -3.3 2.5 -2.3Q3.6 -1.4 3.6 0Z" fill="none" stroke="#800000" stroke-width="3"/></g><g transform="translate(630.625 694.6236)"><path d="M3.3 0Q3.3 1.2 2.4 2.1Q1.4 2.9 0 3Q-1.2 3 -2.2 2.1Q-3.2 1.2 -3.2 0Q-3.2 -1.1 -2.3 -2Q-1.3 -2.9 0 -2.9Q1.3 -2.9 2.3 -2.1Q3.3 -1.2 3.3 0Z" fill="none" stroke="#800000" stroke-width="3"/></g><g transform="translate(444.0241 664.1491)"><path d="M-3.1 3.2Q-4.4 1.9 -4.4 0.1Q-4.5 -1.7 -3.2 -2.9Q-1.9 -4.2 0 -4.3Q1.8 -4.3 3.1 -3Q4.5 -1.8 4.5 0L4.5 0Q4.5 1.8 3.2 3.1Q1.9 4.4 0 4.4Q-1.8 4.4 -3.1 3.2Z" fill="#000000"/></g><g transform="translate(444.0241 664.1491)"><path d="M4.5 0Q4.5 1.8 3.2 3.1Q1.9 4.4 0 4.4Q-1.8 4.4 -3.1 3.2Q-4.4 1.9 -4.4 0.1Q-4.5 -1.7 -3.2 -2.9Q-1.9 -4.2 0 -4.3Q1.8 -4.3 3.1 -3Q4.5 -1.8 4.5 0Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(214.05 628.1016)"><path d="M-21.7 76.8Q-25.8 69.7 -26 69.7L-44.9 69.7Q-44.7 80.6 -44.9 80.6L-71.2 80.6L-71.2 42.3L3.6 42.3L3.6 -83.7L71.2 -82.8L71.2 69.7L68 69.7L63.1 83.7L57 69.7L51.6 83.7L45.5 69.7L40.1 83.7L34 69.7L28.5 83.7L22.4 69.7L16.9 83.7L10.8 69.7L5.4 83.7L-0.6 69.7L-6.1 83.7L-12.1 69.7L-17.6 83.7L-17.6 83.8Q-17.7 83.8 -21.7 76.8Z" fill="#D4AA00"/></g><g transform="translate(214.05 628.1016)"><path d="M-21.7 76.8Q-25.8 69.7 -26 69.7L-44.9 69.7Q-44.7 80.6 -44.9 80.6L-71.2 80.6L-71.2 42.3L3.6 42.3L3.6 -83.7L71.2 -82.8L71.2 69.7L68 69.7L63.1 83.7L57 69.7L51.6 83.7L45.5 69.7L40.1 83.7L34 69.7L28.5 83.7L22.4 69.7L16.9 83.7L10.8 69.7L5.4 83.7L-0.6 69.7L-6.1 83.7L-12.1 69.7L-17.6 83.7L-17.6 83.8Q-17.7 83.8 -21.7 76.8Z" fill="#D4AA00"/></g><g transform="translate(214.05 628.5332)"><path d="M71.3 -83.2L71.3 69.3Q68.6 69.3 68 69.3L63.2 83.3L57 69.3L51.6 83.3L45.5 69.3L40.1 83.3L34 69.3L28.5 83.3L22.4 69.3L17 83.3L10.9 69.3L5.4 83.3L-0.5 69.3L-6 83.3L-12.1 69.3L-17.6 83.3Q-17.6 83.5 -21.7 76.4Q-25.8 69.3 -25.9 69.3L-44.8 69.3Q-44.6 80.2 -44.8 80.2L-71.1 80.2L-71.1 41.9L3.7 41.9L3.7 -84.1Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(155.425 779.125)"><path d="M-148 -59.3L148.1 -59.3L148.1 59.3L-147.7 59.4Z" fill="url(#xg0)"/></g><g transform="translate(155.4244 779.125)"><path d="M-148 -59.3L148.1 -59.3L148.1 59.3L-147.7 59.4Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(553.825 786.25)"><path d="M-250.2 52.2L-250.2 -51.8L250.3 -52.1L250.3 52.2Z" fill="url(#xg1)"/></g><g transform="translate(553.825 786.2499)"><path d="M-250.2 -51.8L250.3 -52.1L250.3 52.2L-250.2 52.2Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(538.275 677.725)"><path d="M127 43.8L105.1 43.8L105.1 56.4L-179.8 56.6L-179.8 43.8L-199.9 43.8L-199.9 56.6L-215.6 56.6L-220 51.1L-220 -12.8L-199.4 -56.5L-179.8 -56.5L-179.8 -27.3L-190.8 -27.3L-190.8 -14.5L-179.8 -14.5L-179.8 12.8L-165.2 12.8L-165.2 21.9L-152.4 21.9L-152.4 12.8L-137.8 12.8L-137.8 25.6L-81.2 25.6L-81.2 36.5L-62.9 36.5L-62.9 25.6L101.1 25.6L108.5 32.9L220.1 32.9L220.1 53.4L216 56.6L127 56.6Z" fill="rgba(174,175,175,0.867)"/></g><g transform="translate(538.275 677.725)"><path d="M127 43.8L105.1 43.8L105.1 56.4L-179.8 56.6L-179.8 43.8L-199.9 43.8L-199.9 56.6L-215.6 56.6L-220 51.1L-220 -12.8L-199.4 -56.5L-179.8 -56.5L-179.8 -27.3L-190.8 -27.3L-190.8 -14.5L-179.8 -14.5L-179.8 12.8L-165.2 12.8L-165.2 21.9L-152.4 21.9L-152.4 12.8L-137.8 12.8L-137.8 25.6L-81.2 25.6L-81.2 36.5L-62.9 36.5L-62.9 25.6L101.1 25.6L108.5 32.9L220.1 32.9L220.1 53.4L216 56.6L127 56.6Z" fill="rgba(174,175,175,0.867)"/></g><g transform="translate(538.275 677.7252)"><path d="M-199.4 -56.5L-220 -12.8L-220 51.1L-215.6 56.6L-199.9 56.6L-199.9 43.8L-179.8 43.8L-179.8 56.6L105.1 56.4L105.1 43.8L127 43.8L127 56.6L216 56.6L220.1 53.4L220.1 32.9L108.5 32.9L101.1 25.6L-62.9 25.6L-62.9 36.5L-81.2 36.5L-81.2 25.6L-137.8 25.6L-137.8 12.8L-152.4 12.8L-152.4 21.9L-165.2 21.9L-165.2 12.8L-179.8 12.8L-179.8 -14.5L-190.8 -14.5L-190.8 -27.3L-179.8 -27.3L-179.8 -56.5Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(378.45 654.875)"><path d="M-20 35.6L-20 -35.5L20.1 -35.5L20.1 35.6Z" fill="#FFB10F"/></g><g transform="translate(378.45 654.875)"><path d="M-20 -35.5L20.1 -35.5L20.1 35.6L-20 35.6Z" fill="none" stroke="#000000" stroke-width="1"/></g><g transform="translate(630.55 654.875)"><path d="M-20 35.6L-20 -35.5L20.1 -35.5L20.1 35.6Z" fill="#FFB10F"/></g><g transform="translate(630.55 654.875)"><path d="M-20 -35.5L20.1 -35.5L20.1 35.6L-20 35.6Z" fill="none" stroke="#000000" stroke-width="1"/></g><g transform="translate(526.4 662.175)"><path d="M-125.9 42.9L-125.9 24.7L-117.9 24.7L-112.4 28.3L-15 28.3L-13.1 22.6L-10.4 28.3L-7.8 28.3Q-7.3 27.6 -6.6 25L-5.9 22.6L-4 28.3L-2.1 28.3L-0.2 22.6L1.4 28.3L3.5 28.3L5.6 22.6L7.6 28.3L9.9 28.3L11.9 22.6L13.6 28.3L15.3 28.3L17.5 22.6L19.8 28.3L21.8 28.3L23.7 22.6L25.6 28.3L42.8 28.3L62 -42.8L84 -42.8L84 -11.8L73.1 -11.8L73.1 2.8L84 2.8L84 28.3L98.6 28.3L98.6 35.6L109.6 35.6L109.6 28.3L126.1 28.3L126.1 42.9Z" fill="rgba(174,175,175,0.859)"/></g><g transform="translate(526.4 662.175)"><path d="M62 -42.8L42.9 28.3L25.6 28.3L23.8 22.6L21.8 28.3L19.8 28.3L17.5 22.6L15.3 28.3L13.6 28.3L11.9 22.6L9.9 28.3L7.6 28.3L5.5 22.6L3.5 28.3L1.5 28.3L-0.2 22.6L-2 28.3L-3.9 28.3L-5.9 22.6L-6.6 25Q-7.3 27.6 -7.8 28.3L-10.4 28.3L-13.1 22.6L-15 28.3L-112.4 28.3L-117.9 24.7L-126 24.7L-126 42.9L126 42.9L126 28.3L109.6 28.3L109.6 35.6L98.6 35.6L98.6 28.3L84 28.3L84 2.8L73.1 2.8L73.1 -11.8L84 -11.8L84 -42.8Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(448.775 641.175)"><path d="M-0.8 25.6L-0.8 18.3L-8.1 18.3L-8.1 -16.3L-2.6 -16.3L-2.6 -25.5L8.2 -25.5L8.2 25.6Z" fill="#666666"/></g><g transform="translate(448.775 641.175)"><path d="M-2.6 -25.5L-2.6 -16.3L-8.1 -16.3L-8.1 18.3L-0.8 18.3L-0.8 25.6L8.2 25.6L8.2 -25.5Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(483.325 643)"><path d="M-59.1 42L-59.1 25.6L-15.3 25.6L-15.3 12.8L-2.5 12.8L-2.5 -12.7L-15.3 -12.7L-15.3 -29.1L-84.7 -29.1L-84.7 -41.9L-0.7 -41.9L-0.7 -41.3L65.1 -41.9L65 -29.1L84.8 -29.1L72.5 36.6L-0.7 36.6L-0.7 42Z" fill="#B3B3B3"/></g><g transform="translate(483.325 643)"><path d="M65.1 -41.9L-0.7 -41.3L-0.7 -41.9L-84.7 -41.9L-84.7 -29.1L-15.3 -29.1L-15.3 -12.7L-2.5 -12.7L-2.5 12.8L-15.3 12.8L-15.3 25.6L-59.1 25.6L-59.1 42L-0.7 42L-0.7 36.6L72.5 36.6L84.8 -29.1L65 -29.1Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(697.225 641.175)"><path d="M-20.9 43.8L-20.9 27.4L26.1 27.4L25.9 14.6L39.3 14.6L39.3 -9L25.6 -9L25.6 -27.3L-10 -27.3L-10 -21.8L-35 -21.8L-35.1 -27.3L-44.7 -27.3L-44.7 -43.6L38.5 -43.7L44.8 -38.1L44.8 18.3L37.8 43.8Z" fill="#B3B3B3"/></g><g transform="translate(697.225 641.175)"><path d="M38.5 -43.7L-44.7 -43.6L-44.7 -27.3L-35.1 -27.3L-35 -21.8L-10 -21.8L-10 -27.3L25.6 -27.3L25.6 -9L39.3 -9L39.3 14.6L25.9 14.6L26.1 27.4L-20.9 27.4L-20.9 43.8L37.8 43.8L44.8 18.3L44.8 -38.1Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(701.775 641.175)"><path d="M0 25.6L0 18.3L-9 18.3L-9 -16.3L-1.7 -16.3L-1.7 -25.5L9.1 -25.5L9.1 25.6Z" fill="rgba(102,102,102,0.722)"/></g><g transform="translate(701.775 641.175)"><path d="M-1.7 -25.5L-1.7 -16.3L-9 -16.3L-9 18.3L0 18.3L0 25.6L9.1 25.6L9.1 -25.5Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(419.55 641.175)"><path d="M-20.9 38.4L-20.9 -18.2L-6.3 -18.2L-6.3 -38.3L11.9 -38.3L11.9 -14.5L21 -14.5L21 25.6L6.4 25.6L6.4 23.8L-6.3 23.8L-6.3 38.4Z" fill="#0099FF"/></g><g transform="translate(419.55 641.175)"><path d="M-20.9 38.4L-20.9 -18.2L-6.3 -18.2L-6.3 -38.3L11.9 -38.3L11.9 -14.5L21 -14.5L21 25.6L6.4 25.6L6.4 23.8L-6.3 23.8L-6.3 38.4Z" fill="#0099FF"/></g><g transform="translate(419.55 641.175)"><path d="M-6.3 -38.3L-6.3 -18.2L-20.9 -18.2L-20.9 38.4L-6.3 38.4L-6.3 23.8L6.4 23.8L6.4 25.6L21 25.6L21 -14.5L11.9 -14.5L11.9 -38.3Z" fill="none" stroke="#000000" stroke-width="1"/></g><g transform="translate(671.65 641.175)"><path d="M-20.9 38.4L-20.9 -18.2L-6.3 -18.2L-6.3 -38.3L11.9 -38.3L11.9 -14.5L21 -14.5L21 25.6L6.4 25.6L6.4 23.8L-6.3 23.8L-6.3 38.4Z" fill="#0099FF"/></g><g transform="translate(671.65 641.175)"><path d="M-6.3 -38.3L-6.3 -18.2L-20.9 -18.2L-20.9 38.4L-6.3 38.4L-6.3 23.8L6.4 23.8L6.4 25.6L21 25.6L21 -14.5L11.9 -14.5L11.9 -38.3Z" fill="none" stroke="#000000" stroke-width="1"/></g><g transform="translate(365.675 583.6)"><path d="M1 22.9L-32.8 22.9L-32.8 -24.6L-27.3 -30L-10.9 -30L-10.9 11.9L27.8 11.9L32.9 18.5L32.9 29.8L18 30.1Z" fill="#AEAEAE"/></g><g transform="translate(365.675 583.601)"><path d="M32.9 18.5L27.8 11.9L-10.9 11.9L-10.9 -30L-27.3 -30L-32.8 -24.6L-32.8 22.8L1 22.8L18 30.1L32.9 29.8Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(538.35 568.1)"><path d="M97.6 47.5L97.6 31L30.1 31.1L30.1 43.9L8.2 43.9L8.2 32.9L4.5 32.9L4.5 22L-11.9 22L-11.9 32.3L-72.1 32.9L-72.1 22L-88.6 22L-88.6 32.9L-110.9 32.9L-117.5 25.6L-183.6 25.6L-183.6 -14.5L-203.7 -14.5L-203.7 -33.6L-199.1 -38.2L-183.6 -38.2L-183.6 -23.6L-163.4 -23.6L-163.4 -38.2L-71.5 -38.2L-64.9 -41.8L-48.3 -41.9L-48.3 -27.3L-24.6 -27.3L-24.6 -41.9L57.4 -41.9L64.8 -47.4L99.5 -47.4L99.5 -34.6L119.6 -34.6L119.6 -47.4L176.2 -47.4L176.2 -7.6L203.8 -7.2L203.7 29.2L181.7 29.3L181.7 20.1L165.2 20.1L165.2 29L114.2 29.3L114.1 47.5Z" fill="#AEAEAE"/></g><g transform="translate(538.3507 568.1)"><path d="M64.8 -47.4L57.4 -41.9L-24.6 -41.9L-24.6 -27.3L-48.4 -27.3L-48.4 -41.9L-64.9 -41.9L-71.5 -38.3L-163.5 -38.3L-163.5 -23.7L-183.6 -23.7L-183.6 -38.3L-199.1 -38.3L-203.7 -33.6L-203.7 -14.5L-183.6 -14.5L-183.6 25.6L-117.6 25.6L-110.9 32.9L-88.6 32.9L-88.6 22L-72.1 22L-72.1 32.9L-11.9 32.3L-11.9 22L4.5 22L4.5 32.9L8.1 32.9L8.1 43.9L30.1 43.9L30.1 31L97.6 31L97.6 47.5L114.1 47.5L114.2 29.3L165.2 29L165.2 20.1L181.7 20.1L181.7 29.3L203.6 29.1L203.7 -7.2L176.2 -7.7L176.2 -47.4L119.6 -47.4L119.6 -34.6L99.5 -34.6L99.5 -47.4Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(581.075 562.625)"><path d="M-12.3 36.5L-21.4 -36.4L14.9 -36.4L21.5 36.5Z" fill="#aee7bd"/></g><g transform="translate(581.075 562.625)"><path d="M-21.4 -36.4L14.9 -36.4L21.5 36.5L-12.3 36.5Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(495.375 591.85)"><path d="M-21.8 9.1L-21.8 -9L21.9 -9L21.9 9.1Z" fill="#dfe39a"/></g><g transform="translate(495.375 591.85)"><path d="M-21.8 -9L21.9 -9L21.9 9.1L-21.8 9.1Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(482.4 556.35)"><path d="M-2.9 26.4L-32.9 -6.5L-14.7 -26.3L32.9 26.4Z" fill="#dfe39a"/></g><g transform="translate(482.6246 556.2293)"><path d="M-3.1 26.5L-33.1 -6.4L-14.9 -26.1L32.7 26.5Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(444.525 542.15)"><path d="M-23 -12.3L23.1 -12.3L0.3 12.4Z" fill="#dfe39a"/></g><g transform="translate(444.5157 542.2666)"><path d="M-23 -12.4L0.3 12.3L23.1 -12.4Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(728.275 709.675)"><path d="M30.3 22.8L30.1 -8.1L17.4 -8.1L17.4 0.9L-67.4 0.9L-75.7 -7.7L-75.7 -22.7L-65.8 -22.7L-60.6 -17.2L66.7 -17.2L75.8 -12.3L75.8 22.8Z" fill="rgba(174,175,175,0.859)"/></g><g transform="translate(728.275 709.675)"><path d="M-75.7 -22.7L-75.7 -7.7L-67.4 0.9L17.4 0.9L17.4 -8.1L30.1 -8.1L30.3 22.8L75.8 22.8L75.8 -12.3L66.7 -17.2L-60.6 -17.2L-65.8 -22.7Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(759.35 509.65)"><path d="M-18 118.8L-17.2 51.6L-44.7 51.2L-44.7 -118.6L44.8 -118.6L44.8 74.9L2.6 118.8Z" fill="#AEAEAE"/></g><g transform="translate(759.35 509.65)"><path d="M-18 118.8L2.6 118.8L44.8 74.9L44.8 -118.6L-44.7 -118.6L-44.7 51.2L-17.3 51.6Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(768.475 458.5)"><path d="M-35.5 54.8L-35.5 -54.7L35.6 -54.7L35.6 54.8Z" fill="rgba(152,152,152,0.549)"/></g><g transform="translate(768.475 458.5)"><path d="M-35.5 -54.7L35.6 -54.7L35.6 54.8L-35.5 54.8Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(723.725 459.4)"><path d="M-9 37.4L-9 -37.3L9.1 -37.3L9.1 37.4Z" fill="rgba(152,152,152,0.549)"/></g><g transform="translate(723.725 459.4)"><path d="M-9 -37.3L9.1 -37.3L9.1 37.4L-9 37.4Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(899.1 728.875)"><path d="M60.3 34.7L60.3 21.9L43.9 21.9L43.9 34.7L-14.5 34.7L-14.5 21.9L-89.5 21.9L-89.5 34.7L-94.9 34.7L-94.9 -34.6L75.9 -34.6L95 -27.4L95 34.7Z" fill="rgba(179,179,179,0.812)"/></g><g transform="translate(899.1 728.875)"><path d="M-94.9 -34.6L-94.9 34.7L-89.5 34.7L-89.5 21.9L-14.6 21.9L-14.6 34.7L43.8 34.7L43.8 21.9L60.3 21.9L60.3 34.7L95 34.7L95 -27.4L75.9 -34.6Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(948.1 801.025)"><path d="M-143.8 37L-143.8 -37.3L46.2 -37.3L57.7 -28.2L143.9 -28.2L143.9 37.4Z" fill="url(#xg2)"/></g><g transform="translate(948.1 801.0253)"><path d="M-143.8 -37.3L-143.8 37L143.9 37.4L143.9 -28.2L57.8 -28.2L46.2 -37.3Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(844.275 761.75)"><path d="M-31 9.1L-31 -9L31.1 -9L31.1 9.1Z" fill="#666666"/></g><g transform="translate(844.275 761.75)"><path d="M-31 -9L31.1 -9L31.1 9.1L-31 9.1Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(862.55 670.4)"><path d="M-21.8 23.7L-21.8 3.7L-18.2 3.7L-18.2 -23.7L3.5 -23.7Q3.3 -23 3.3 -22.2Q3.3 -19.3 5.9 -17.8Q8.6 -16.2 11.7 -17.7Q13 -18.4 13.8 -19.6Q14.5 -20.9 14.5 -22.3Q14.5 -23.1 14.3 -23.7L21.9 -23.7L21.9 -12.7L3.7 -12.7L3.7 9.2L21.9 9.2L21.9 16.4L-14.5 16.4L-14.5 23.7Z" fill="#c8aa78"/></g><g transform="translate(862.55 670.4)"><path d="M-18.2 -23.7L-18.2 3.7L-21.8 3.7L-21.8 23.8L-14.5 23.8L-14.5 16.5L21.9 16.5L21.9 9.2L3.6 9.2L3.6 -12.7L21.9 -12.7L21.9 -23.7L14.3 -23.7Q14.5 -23 14.5 -22.3Q14.6 -20.8 13.8 -19.6Q13.1 -18.3 11.7 -17.7Q8.6 -16.2 6 -17.8Q3.4 -19.3 3.3 -22.2Q3.3 -23 3.5 -23.7Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(870.75 689.6)"><path d="M-13.6 2.7L-13.6 -2.7L13.7 -2.7L13.7 2.7Z" fill="rgba(212,170,0,0.6)"/></g><g transform="translate(870.75 689.6)"><path d="M-13.6 -2.7L13.7 -2.7L13.7 2.8L-13.6 2.8Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(936.525 670.4)"><path d="M13.7 23.7L13.7 16.4L-22.7 16.4L-22.7 9.2L-2.6 9.2L-2.6 -12.7L-20.9 -12.7L-20.9 -23.7L-13.2 -23.7L-13.5 -22.3Q-13.5 -20.9 -12.8 -19.6Q-12 -18.4 -10.7 -17.7Q-7.6 -16.2 -4.9 -17.8Q-2.3 -19.3 -2.3 -22.2Q-2.3 -23 -2.5 -23.7L19.2 -23.7L19.2 3.7L22.8 3.7L22.8 23.7Z" fill="#c8aa78"/></g><g transform="translate(936.525 670.4)"><path d="M19.2 -23.7L19.2 3.7L22.8 3.7L22.8 23.8L13.7 23.8L13.7 16.5L-22.7 16.5L-22.7 9.2L-2.6 9.2L-2.6 -12.7L-20.9 -12.7L-20.9 -23.7L-13.2 -23.7Q-13.4 -23.2 -13.5 -22.3Q-13.5 -20.8 -12.8 -19.6Q-12 -18.3 -10.7 -17.7Q-7.6 -16.2 -4.9 -17.8Q-2.3 -19.3 -2.3 -22.2Q-2.3 -23 -2.5 -23.7Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(929.225 689.6)"><path d="M-13.6 2.7L-13.6 -2.7L13.7 -2.7L13.7 2.7Z" fill="rgba(212,170,0,0.6)"/></g><g transform="translate(929.225 689.6)"><path d="M13.7 -2.7L-13.6 -2.7L-13.6 2.8L13.7 2.8Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(1041.575 731.975)"><path d="M-35.2 39.6Q-35.8 37.7 -36.9 35.9Q-38.6 33.2 -41.1 32L-47.4 29.8L-47.4 -39.5L27.4 -39.5L27.4 -28.6L37.8 -28.6L42 -39.5L47.5 -39.5L47.3 34.1L42.1 39.6Z" fill="#9C9C9C"/></g><g transform="translate(1041.575 731.975)"><path d="M-47.4 -39.5L-47.4 29.8L-41.1 32Q-38.6 33.2 -36.9 35.9Q-35.8 37.7 -35.2 39.6L42.1 39.6L47.3 34.1L47.5 -39.5L42 -39.5Q40.2 -34.7 37.8 -28.6L27.4 -28.6L27.4 -39.5Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(578.475 415.575)"><path d="M-24.6 110.5L-24.6 94.9L-19.1 90.7L-19.1 -9.7L-20.9 -100.5L-13.7 -110.4L17.6 -110.4L22.8 -101.2L22.8 90.1L24.4 94.4L24.7 106.2L21.4 110.5Z" fill="#aee7bd"/></g><g transform="translate(578.4768 415.575)"><path d="M22.8 -101.2L17.6 -110.4L-13.7 -110.4L-20.9 -100.5L-19.1 -9.7L-19.1 90.7L-24.6 94.9L-24.6 110.5L21.4 110.5L24.7 106.2L24.4 94.4L22.8 90.1Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(497.85 640.225)"><path d="M-16.3 39.3L-9.7 20.7L-9.7 -33.3L-15.6 -38.6L16.4 -39.2L12.2 -33.6L12.2 39.3Z" fill="#dfe39a"/></g><g transform="translate(498.005 640.2146)"><path d="M-15.8 -38.6L-9.9 -33.3L-9.9 20.7L-16.5 39.3L12 39.3L12 -33.6L16.2 -39.2Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(826.025 626.575)"><path d="M-4.1 62.1L-14.5 49L-14.5 -62L14.6 -62L14.6 62.1Z" fill="#B3B3B3"/></g><g transform="translate(826.025 626.575)"><path d="M-14.5 -62L-14.5 49L-4.1 62.1L14.6 62.1L14.6 -62Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(904.025 528.825)"><path d="M55.3 161.7L55.3 83.1L42.6 83.1L42.6 70.3L-45 70.3L-45 83.1L-63.3 83.1L-63.3 21L-81.6 21L-81.6 -156.1L-76.1 -156.1L-76.1 -143.3L-56 -143.3L-56 -156.1L-42.1 -156.1L-35.7 -161.6L31.6 -161.6L31.6 -146.9L53.5 -146.9L53.5 -161.6L81.7 -161.6L80.9 161.7Z" fill="#B3B3B3"/></g><g transform="translate(904.0256 528.825)"><path d="M-35.7 -161.6L-42.1 -156.1L-56 -156.1L-56 -143.3L-76.1 -143.3L-76.1 -156.1L-81.6 -156.1L-81.6 21L-63.3 21L-63.3 83.1L-45 83.1L-45 70.3L42.6 70.3L42.6 83.1L55.3 83.1L55.3 161.7L80.9 161.7L81.7 -161.6L53.5 -161.6L53.5 -146.9L31.6 -146.9L31.6 -161.6Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(820.525 579.075)"><path d="M-9 16.4L-9 -16.3L9.1 -16.3L9.1 16.4Z" fill="#E6E6E6"/></g><g transform="translate(820.525 579.075)"><path d="M-9 -16.3L9.1 -16.3L9.1 16.4L-9 16.4Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(900 650.325)"><path d="M-9.9 38.4L-9.9 -14.5L-59.2 -14.5L-59.2 -38.3L59.4 -38.3L59.4 -14.5L11.9 -14.5L11.9 38.4Z" fill="#B3B3B3"/></g><g transform="translate(900 650.325)"><path d="M-59.3 -38.3L-59.3 -14.5L-10 -14.5L-10 38.4L11.9 38.4L11.9 -14.5L59.4 -14.5L59.4 -38.3Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(902.75 495.025)"><path d="M-16.4 104.1L-16.4 -104L16.5 -104L16.5 104.1Z" fill="#a9dcf5"/></g><g transform="translate(902.75 495.025)"><path d="M-16.3 -104L16.5 -104L16.5 104.1L-16.3 104.1Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(874.425 623.825)"><path d="M-11.8 11.9L-11.8 -11.8L11.9 -11.8L11.9 11.9Z" fill="#a9dcf5"/></g><g transform="translate(874.425 623.825)"><path d="M-11.8 -11.8L11.9 -11.8L11.9 11.9L-11.8 11.9Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(929.225 623.825)"><path d="M-11.8 11.9L-11.8 -11.8L11.9 -11.8L11.9 11.9Z" fill="#a9dcf5"/></g><g transform="translate(929.225 623.825)"><path d="M-11.8 -11.8L11.9 -11.8L11.9 11.9L-11.8 11.9Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(1066.225 738.9)"><path d="M-24.6 17.3L-24.6 -17.2L24.7 -17.2L24.7 17.3Z" fill="#E6E6E6"/></g><g transform="translate(1066.225 738.9)"><path d="M-24.6 -17.2L24.7 -17.2L24.7 17.4L-24.6 17.4Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(1031.4 738.9)"><path d="M-3.7 13.7L-10 0L-3.7 -13.6L10.1 -13.6L10.1 13.7Z" fill="rgba(169,168,168,0.929)"/></g><g transform="translate(1031.3748 738.9)"><path d="M-3.7 13.7L-10 0L-3.7 -13.6L10.2 -13.6L10.2 13.7Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(1034.25 738.9)"><path d="M-7.2 13.7L-7.2 -13.6L7.3 -13.6L7.3 13.7Z" fill="#E6E6E6"/></g><g transform="translate(1034.25 738.9)"><path d="M-7.2 -13.6L7.3 -13.6L7.3 13.7L-7.2 13.7Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(979.475 724.3)"><path d="M-14.5 10.1L-14.5 -9.9L14.6 -9.9L14.6 10.1Z" fill="#E6E6E6"/></g><g transform="translate(979.475 724.3)"><path d="M-14.5 -10L14.6 -10L14.6 10L-14.5 10Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(958.75 724.3)"><path d="M-2.2 8.2L-6 0L-2.2 -8.1L6.1 -8.1L6.1 8.2Z" fill="rgba(169,168,168,0.929)"/></g><g transform="translate(958.7245 724.3)"><path d="M-2.2 8.2L-6 0L-2.2 -8.1L6.1 -8.1L6.1 8.2Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(961.2 724.3)"><path d="M-3.5 8.2L-3.5 -8.1L3.7 -8.1L3.7 8.2Z" fill="#E6E6E6"/></g><g transform="translate(961.2 724.3)"><path d="M-3.5 -8.1L3.7 -8.1L3.7 8.2L-3.5 8.2Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(475.125 643.325)"><path d="M-0.5 4.3L0 -6.6L0.3 -8.9Q0.5 -5.8 0.6 -4.9L0 9Z" fill="url(#xg3)"/></g><g transform="translate(475.1253 643.3236)"><path d="M0 9L-0.5 4.3L0 -6.6L0.3 -8.9Q0.5 -5.8 0.6 -4.9Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(479.05 642.95)"><path d="M-0.4 3.7L0.2 -7.7L0.5 -9.2L-0.1 9.3Z" fill="url(#xg4)"/></g><g transform="translate(479.0861 642.9436)"><path d="M-0.1 9.3L-0.5 3.8L0.1 -7.7L0.5 -9.2Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(479.5159 642.8036)"><path d="M-0.7 10.6Q-1.1 10.2 -1.3 9.5Q-1.4 9 -0.9 1.1L-0.3 -7.9Q-0.2 -9 0.3 -10L0.9 -10.8L1.4 8.7L0.9 10Q0.5 10.8 0 10.8L-0.1 10.9Q-0.3 10.9 -0.7 10.6Z" fill="url(#xg5)"/></g><g transform="translate(479.5169 642.3258)"><path d="M0.9 -10.3L0.3 -9.5Q-0.2 -8.5 -0.3 -7.4Q-0.5 -5.2 -0.9 1.6Q-1.4 9.5 -1.3 10Q-1.1 10.7 -0.7 11.1Q-0.3 11.4 0 11.3Q0.5 11.3 0.9 10.5L1.4 9.2Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(476.9242 642.9145)"><path d="M-1.8 9.5Q-2 9 -1.5 0L-0.9 -7.9L-0.5 -9.2Q0 -10.5 0.5 -10.6Q1.1 -10.8 1.6 -10.1Q2 -9.5 1.9 -9.1L1.6 -7.7L1.3 -5.2Q0.7 8.3 0.5 9.1Q0.2 10.6 -0.5 10.7L-0.6 10.7Q-1.3 10.7 -1.8 9.5Z" fill="url(#xg6)"/></g><g transform="translate(476.9242 642.9145)"><path d="M-0.9 -7.9Q-0.7 -8.5 -0.5 -9.2Q0 -10.5 0.5 -10.6Q1.1 -10.8 1.6 -10.1Q2 -9.5 1.9 -9.1Q1.7 -8 1.6 -7.7L1.3 -5.2Q0.7 8.3 0.5 9.1Q0.2 10.6 -0.5 10.7Q-1.3 10.8 -1.8 9.5Q-2 9 -1.5 0Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(473.7091 642.8788)"><path d="M-1.5 9.9L-1.7 8.9L-0.6 -8.1L-0.3 -9.4Q0 -10.7 0.5 -10.6Q1.6 -10.6 1.7 -9.4Q1.8 -8 1.4 -6.2L0.7 7.9Q0.5 10.6 -0.5 10.7L-0.6 10.7Q-1.2 10.7 -1.5 9.9Z" fill="url(#xg7)"/></g><g transform="translate(473.7079 642.8788)"><path d="M-1.7 8.9L-0.6 -8.1Q-0.5 -8.8 -0.3 -9.4Q0 -10.7 0.5 -10.6Q1.6 -10.6 1.7 -9.4Q1.8 -8 1.4 -6.2L0.7 7.9Q0.5 10.6 -0.5 10.7Q-1.2 10.8 -1.5 9.9Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(472.175 643.425)"><path d="M-0.5 4.3L0 -6.6L0.3 -8.9Q0.5 -5.7 0.6 -4.9L0 9Z" fill="url(#xg8)"/></g><g transform="translate(472.1755 643.4227)"><path d="M0 9L-0.5 4.3L0 -6.6L0.3 -8.9Q0.5 -5.7 0.6 -4.9Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(470.7591 642.9786)"><path d="M-1.5 9.8L-1.7 8.8L-0.6 -8.1L-0.4 -9.4Q0 -10.7 0.5 -10.6Q1.6 -10.6 1.7 -9.4Q1.8 -8.1 1.4 -6.2L1 1.2L0.7 7.9Q0.5 10.6 -0.5 10.7L-0.6 10.7Q-1.2 10.7 -1.5 9.8Z" fill="url(#xg9)"/></g><g transform="translate(470.7579 642.9786)"><path d="M-1.7 8.8L-0.6 -8.1Q-0.5 -8.8 -0.4 -9.4Q0 -10.7 0.5 -10.6Q1.6 -10.6 1.7 -9.4Q1.8 -8.1 1.4 -6.2Q1.3 -5.6 1 1.2Q0.8 4.6 0.7 7.9Q0.5 10.6 -0.5 10.7Q-1.2 10.8 -1.5 9.8Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(469.225 643.475)"><path d="M-0.5 4.3L0.3 -8.9L0.6 -4.9L0 9Z" fill="url(#xg10)"/></g><g transform="translate(469.2263 643.4782)"><path d="M0 9L-0.5 4.3L0.3 -8.9Q0.6 -5.1 0.6 -4.9Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(467.8028 643.0045)"><path d="M-1.5 9.8L-1.7 8.8L-0.6 -8.1L-0.4 -9.4Q0 -10.7 0.5 -10.7Q1.6 -10.6 1.7 -9.4Q1.8 -8.5 1.4 -6.2L1 1.2L0.7 7.9Q0.5 10.6 -0.5 10.7L-0.6 10.8Q-1.2 10.8 -1.5 9.8Z" fill="url(#xg11)"/></g><g transform="translate(467.8016 643.0045)"><path d="M-1.7 8.8L-0.6 -8.1Q-0.5 -8.8 -0.4 -9.4Q0 -10.7 0.5 -10.7Q1.6 -10.6 1.7 -9.4Q1.8 -8.5 1.4 -6.2Q1.3 -5.6 1 1.2Q0.8 4.6 0.7 7.9Q0.5 10.6 -0.5 10.7Q-1.2 10.8 -1.5 9.8Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(466.275 643.55)"><path d="M-0.5 4.3L0.3 -8.9L0.6 -4.9L0 9Z" fill="url(#xg12)"/></g><g transform="translate(466.2763 643.5532)"><path d="M0 9L-0.5 4.3L0.3 -8.9Q0.6 -5.1 0.6 -5Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(464.8528 643.0788)"><path d="M-1.5 9.9L-1.7 8.9L-0.6 -8.1L-0.4 -9.4Q0 -10.7 0.5 -10.6Q1.6 -10.6 1.7 -9.4Q1.8 -8.4 1.4 -6.2L0.9 1.2L0.6 8Q0.5 10.6 -0.5 10.7L-0.6 10.7Q-1.2 10.7 -1.5 9.9Z" fill="url(#xg13)"/></g><g transform="translate(464.8516 643.0788)"><path d="M-1.7 8.9L-0.6 -8.1Q-0.5 -8.8 -0.4 -9.4Q0 -10.7 0.5 -10.6Q1.6 -10.6 1.7 -9.4Q1.8 -8.4 1.4 -6.2Q1.3 -5.6 0.9 1.2Q0.8 4.7 0.6 8Q0.5 10.6 -0.5 10.7Q-1.2 10.8 -1.5 9.9Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(463.35 643.6)"><path d="M-0.5 4.3L0.3 -8.9L0.6 -5L0 9Z" fill="url(#xg14)"/></g><g transform="translate(463.3496 643.6031)"><path d="M0 9L-0.5 4.3L0.3 -8.9Q0.4 -7.7 0.6 -5Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(461.9528 643.1288)"><path d="M-1.5 9.9L-1.7 8.9L-0.6 -8.1L-0.4 -9.4Q0 -10.7 0.5 -10.6Q1.6 -10.6 1.7 -9.4Q1.8 -8.4 1.4 -6.2L0.9 1.2L0.6 8Q0.5 10.6 -0.5 10.7L-0.6 10.7Q-1.2 10.7 -1.5 9.9Z" fill="url(#xg15)"/></g><g transform="translate(461.9516 643.1288)"><path d="M-1.7 8.9L-0.6 -8.1Q-0.5 -8.8 -0.4 -9.4Q0 -10.7 0.5 -10.6Q1.6 -10.6 1.7 -9.4Q1.8 -8.4 1.4 -6.2Q1.3 -5.6 0.9 1.2Q0.8 4.7 0.6 8Q0.5 10.6 -0.5 10.7Q-1.2 10.8 -1.5 9.9Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(460.375 643.675)"><path d="M-0.5 4.3L0.3 -8.9L0.6 -4.9L0 9Z" fill="url(#xg16)"/></g><g transform="translate(460.3744 643.6793)"><path d="M0 9L-0.5 4.3L0.3 -8.9Q0.4 -7.7 0.6 -4.9Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(458.96 642.9288)"><path d="M-1.5 9.9L-1.7 8.9L-0.6 -8.1L-0.3 -9.4Q0 -10.7 0.5 -10.6Q1.6 -10.6 1.7 -9.4Q1.8 -8.2 1.4 -6.2L1 1.2L0.7 7.9Q0.5 10.6 -0.5 10.7L-0.6 10.7Q-1.2 10.7 -1.5 9.9Z" fill="url(#xg17)"/></g><g transform="translate(458.9589 642.9288)"><path d="M-1.7 8.9L-0.6 -8.1Q-0.5 -8.8 -0.3 -9.4Q0 -10.7 0.5 -10.6Q1.6 -10.6 1.7 -9.4Q1.8 -8.2 1.4 -6.2Q1.3 -5.6 1 1.2Q0.8 4.6 0.7 7.9Q0.5 10.6 -0.5 10.7Q-1.2 10.8 -1.5 9.9Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(729.625 643.5)"><path d="M-0.6 4.3L0 -6.5L0.3 -8.8L0.7 -4.9L0 8.9Z" fill="url(#xg18)"/></g><g transform="translate(729.6265 643.5002)"><path d="M0 8.9L-0.6 4.2L0 -6.5L0.3 -8.8Q0.6 -5 0.7 -4.9Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(733.15 643.125)"><path d="M-0.6 3.7L-0.1 -5.1L0.1 -7.6L0.6 -9.1L0.7 -5.3L-0.1 9.2Z" fill="url(#xg19)"/></g><g transform="translate(733.1497 643.1208)"><path d="M-0.1 9.2L-0.5 3.7L-0.1 -5.1L0.2 -7.6L0.6 -9.1L0.7 -5.3Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(734.4339 642.975)"><path d="M-0.7 10.4Q-1.2 10.1 -1.4 9.4Q-1.5 8.9 -1 1.1L-0.3 -7.7Q-0.2 -8.8 0.4 -9.8L1 -10.6L1.5 8.6L1 9.9Q0.6 10.6 0 10.7Q-0.3 10.7 -0.7 10.4Z" fill="url(#xg20)"/></g><g transform="translate(734.4348 642.6366)"><path d="M1 -10.3Q0.7 -10 0.4 -9.5Q-0.2 -8.5 -0.3 -7.4Q-0.5 -5.6 -1 1.5Q-1.5 9.2 -1.4 9.8Q-1.2 10.4 -0.7 10.8Q-0.3 11.1 0 11.1Q0.6 11 1 10.2Q1.3 9.7 1.5 9Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(731.5994 643.0655)"><path d="M-1.9 9.4Q-2.1 9.1 -1.8 4.5L-1 -7.8L-0.6 -9Q0 -10.3 0.6 -10.5Q1.2 -10.6 1.7 -9.9Q2.2 -9.4 2.1 -8.9L1.7 -7.6L1.4 -5.1Q0.8 8.2 0.6 9Q0.2 10.5 -0.5 10.6L-0.7 10.6Q-1.5 10.6 -1.9 9.4Z" fill="url(#xg21)"/></g><g transform="translate(731.5994 643.0655)"><path d="M-1 -7.8Q-0.8 -8.4 -0.6 -9Q0 -10.3 0.6 -10.5Q1.2 -10.6 1.7 -9.9Q2.2 -9.4 2.1 -8.9L1.7 -7.6L1.4 -5.1Q0.8 8.2 0.6 9Q0.2 10.5 -0.5 10.6Q-1.5 10.7 -1.9 9.4Q-2.1 9.1 -1.8 4.5Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(728.0833 643.0288)"><path d="M-1.7 9.7L-1.8 8.8L-0.7 -8L-0.4 -9.2Q0 -10.5 0.6 -10.5Q1.8 -10.4 1.9 -9.2Q2 -8 1.5 -6.1L1.1 1.2L0.7 7.9Q0.5 10.5 -0.5 10.6L-0.7 10.6Q-1.4 10.6 -1.7 9.7Z" fill="url(#xg22)"/></g><g transform="translate(728.082 643.0288)"><path d="M-1.8 8.8L-0.7 -8Q-0.6 -8.6 -0.4 -9.2Q0 -10.5 0.6 -10.5Q1.8 -10.4 1.9 -9.2Q2 -8 1.5 -6.1Q1.4 -5.5 1.1 1.2Q0.9 4.6 0.7 7.9Q0.5 10.5 -0.5 10.6Q-1.3 10.7 -1.7 9.7Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(726.375 643.6)"><path d="M-0.6 4.3L0 -6.5L0.3 -8.8L0.7 -4.9L0 8.9Z" fill="url(#xg23)"/></g><g transform="translate(726.3759 643.6003)"><path d="M0 8.9L-0.6 4.2L0 -6.5L0.3 -8.8Q0.6 -5.1 0.7 -4.9Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(724.8333 643.1288)"><path d="M-1.7 9.7L-1.8 8.7L-0.7 -8L-0.4 -9.3Q0 -10.5 0.6 -10.5Q1.8 -10.4 1.9 -9.2Q2 -8 1.5 -6.1L1.1 1.2L0.7 7.8Q0.5 10.5 -0.5 10.6L-0.6 10.6Q-1.4 10.6 -1.7 9.7Z" fill="url(#xg24)"/></g><g transform="translate(724.8321 643.1288)"><path d="M-1.8 8.7L-0.7 -8Q-0.6 -8.6 -0.4 -9.3Q0 -10.5 0.6 -10.5Q1.8 -10.4 1.9 -9.2Q2 -8 1.5 -6.1Q1.4 -5.5 1.1 1.2Q0.9 4.6 0.7 7.8Q0.5 10.5 -0.5 10.6Q-1.3 10.7 -1.7 9.7Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(723.125 643.625)"><path d="M-0.6 4.3L0 -6.5L0.4 -8.8L0.5 -6.8Q0.5 -5.6 0.7 -4.9L0 8.9Z" fill="url(#xg25)"/></g><g transform="translate(723.1255 643.6198)"><path d="M0 8.9L-0.6 4.3L0 -6.5L0.4 -8.8Q0.4 -8.7 0.5 -6.8Q0.5 -5.6 0.7 -4.9Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(721.6028 643.1788)"><path d="M-1.7 9.7L-1.8 8.7L-0.7 -8L-0.4 -9.3Q0 -10.5 0.6 -10.5Q1.8 -10.4 1.9 -9.2Q1.9 -8.3 1.5 -6.1L1.1 1.2L0.7 7.8Q0.5 10.5 -0.5 10.6L-0.7 10.6Q-1.4 10.6 -1.7 9.7Z" fill="url(#xg26)"/></g><g transform="translate(721.6016 643.1788)"><path d="M-1.8 8.7L-0.7 -8Q-0.6 -8.6 -0.4 -9.3Q0 -10.5 0.6 -10.5Q1.8 -10.4 1.9 -9.2Q1.9 -8.3 1.5 -6.1Q1.4 -5.5 1.1 1.2Q0.9 4.6 0.7 7.8Q0.5 10.5 -0.5 10.6Q-1.4 10.7 -1.7 9.7Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(719.9 643.7)"><path d="M-0.6 4.3L0 -6.5L0.3 -8.8L0.7 -4.8L0 8.9Z" fill="url(#xg27)"/></g><g transform="translate(719.9013 643.7007)"><path d="M0 8.9L-0.6 4.3L0 -6.5L0.3 -8.8Q0.6 -5 0.7 -4.9Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(718.3591 643.2548)"><path d="M-1.7 9.7L-1.8 8.7L-0.7 -8L-0.4 -9.3Q0 -10.5 0.6 -10.5Q1.8 -10.5 1.9 -9.3Q2 -7.9 1.5 -6.2L1.1 1.2L0.7 7.8Q0.5 10.4 -0.5 10.6L-0.7 10.6Q-1.4 10.6 -1.7 9.7Z" fill="url(#xg28)"/></g><g transform="translate(718.3578 643.2548)"><path d="M-1.8 8.7L-0.7 -8Q-0.6 -8.6 -0.4 -9.3Q0 -10.5 0.6 -10.5Q1.8 -10.5 1.9 -9.3Q2 -7.9 1.5 -6.2Q1.4 -5.5 1.1 1.2Q0.9 4.6 0.7 7.8Q0.5 10.4 -0.5 10.6Q-1.4 10.7 -1.7 9.7Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(716.725 643.75)"><path d="M-0.6 4.2L0 -6.5L0.3 -8.8L0.7 -4.9L0 8.9Z" fill="url(#xg29)"/></g><g transform="translate(716.7265 643.7502)"><path d="M0 8.9L-0.6 4.2L0 -6.5L0.3 -8.8Q0.6 -5 0.7 -4.9Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(715.1833 643.3038)"><path d="M-1.7 9.7L-1.8 8.7L-0.7 -8L-0.4 -9.3Q0 -10.6 0.6 -10.5Q1.8 -10.5 1.9 -9.3Q2 -8.1 1.5 -6.2L1.1 1.2L0.7 7.8Q0.5 10.4 -0.5 10.6L-0.7 10.6Q-1.4 10.6 -1.7 9.7Z" fill="url(#xg30)"/></g><g transform="translate(715.1821 643.3038)"><path d="M-1.8 8.7L-0.7 -8Q-0.6 -8.7 -0.4 -9.3Q0 -10.6 0.6 -10.5Q1.8 -10.5 1.9 -9.3Q2 -8.1 1.5 -6.2Q1.4 -5.5 1.1 1.2Q0.9 4.6 0.7 7.8Q0.5 10.4 -0.5 10.6Q-1.3 10.7 -1.7 9.7Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(713.475 643.85)"><path d="M-0.6 4.3L0 -6.5L0.3 -8.8L0.7 -4.9L0 8.9Z" fill="url(#xg31)"/></g><g transform="translate(713.4765 643.8502)"><path d="M0 8.9L-0.6 4.2L0 -6.5L0.3 -8.8Q0.6 -5 0.7 -4.9Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(711.9173 643.0788)"><path d="M-1.7 9.7L-1.8 8.8L-0.7 -8L-0.4 -9.2Q0 -10.5 0.6 -10.5Q1.9 -10.4 1.9 -9.2Q2 -8.1 1.5 -6.1L1.1 1.2L0.7 7.9Q0.5 10.5 -0.5 10.6L-0.7 10.6Q-1.4 10.6 -1.7 9.7Z" fill="url(#xg32)"/></g><g transform="translate(711.916 643.0788)"><path d="M-1.8 8.8L-0.7 -8Q-0.6 -8.6 -0.4 -9.2Q0 -10.5 0.6 -10.5Q1.9 -10.4 1.9 -9.2Q2 -8.1 1.5 -6.1Q1.4 -5.5 1.1 1.2Q0.9 4.6 0.7 7.9Q0.5 10.5 -0.5 10.6Q-1.3 10.7 -1.7 9.7Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(347.8 727.7)"><path d="M-7 3.8Q-9.9 2.3 -10 0.1Q-10 -2 -7.2 -3.6Q-4.3 -5.1 -0.1 -5.1Q4 -5.2 7 -3.7Q10.1 -2.2 10.1 0L10.1 0Q10.1 2.2 7.2 3.7Q4.3 5.2 0 5.2L-0.1 5.3Q-4.1 5.3 -7 3.8Z" fill="#000000"/></g><g transform="translate(347.8 727.7)"><path d="M10.1 0Q10.2 2.2 7.2 3.7Q4.3 5.3 0.1 5.3Q-4 5.3 -7 3.8Q-9.9 2.3 -10 0.1Q-10 -2 -7.1 -3.5Q-4.2 -5.1 0 -5.1Q4 -5.2 7 -3.7Q10.1 -2.1 10.1 0Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(654.0746 727.7)"><path d="M-7 3.8Q-10 2.3 -10 0.1Q-10.1 -2 -7.1 -3.6Q-4.2 -5.1 -0.1 -5.1Q4 -5.2 7 -3.7Q10 -2.2 10.1 0L10.1 0Q10.1 2.2 7.2 3.7Q4.2 5.2 0.1 5.2L-0.1 5.3Q-4.1 5.3 -7 3.8Z" fill="#000000"/></g><g transform="translate(654.0746 727.7)"><path d="M10.1 0Q10.1 2.2 7.2 3.7Q4.2 5.3 0.1 5.3Q-4 5.3 -7 3.8Q-10 2.3 -10 0.1Q-10.1 -2 -7.1 -3.5Q-4.2 -5.1 -0.1 -5.1Q4 -5.2 7 -3.7Q10 -2.2 10.1 0Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(465.8245 709.625)"><path d="M-6.1 3.5Q-8.8 2.1 -8.8 0.1Q-8.9 -1.8 -6.3 -3.2Q-3.7 -4.7 0 -4.7Q3.5 -4.8 6.2 -3.4Q8.9 -2 8.9 0L8.9 0Q8.9 2 6.3 3.4Q3.8 4.8 0.1 4.8L-0.1 4.8Q-3.6 4.8 -6.1 3.5Z" fill="#000000"/></g><g transform="translate(465.8245 709.625)"><path d="M8.9 0Q8.9 2 6.3 3.4Q3.8 4.8 0.1 4.8Q-3.5 4.9 -6.1 3.5Q-8.8 2.1 -8.8 0.1Q-8.9 -1.8 -6.3 -3.2Q-3.7 -4.7 0 -4.7Q3.5 -4.8 6.2 -3.4Q8.9 -2 8.9 0Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(364.4245 536.6993)"><path d="M-6.5 4.2Q-9.3 2.5 -9.4 0.1Q-9.4 -2.2 -6.7 -3.9Q-4 -5.6 -0.1 -5.7Q3.8 -5.7 6.6 -4Q9.4 -2.4 9.5 0L9.5 0Q9.5 2.4 6.7 4.1Q4 5.8 0.1 5.8Q-3.8 5.8 -6.5 4.2Z" fill="#000000"/></g><g transform="translate(364.4245 536.6993)"><path d="M9.5 0Q9.5 2.4 6.7 4.1Q4 5.8 0.1 5.8Q-3.8 5.8 -6.5 4.2Q-9.3 2.5 -9.4 0.1Q-9.4 -2.2 -6.7 -3.9Q-4 -5.6 -0.1 -5.7Q3.8 -5.7 6.6 -4Q9.4 -2.4 9.5 0Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(648.0246 526.8242)"><path d="M-7 3.8Q-10 2.2 -10 0.1Q-10.1 -2 -7.1 -3.6Q-4.2 -5.1 -0.1 -5.2Q4 -5.2 7 -3.7Q10 -2.2 10.1 0L10.1 0Q10.1 2.1 7.2 3.7Q4.2 5.2 0.1 5.3Q-4 5.3 -7 3.8Z" fill="#000000"/></g><g transform="translate(648.0246 526.8242)"><path d="M10.1 0Q10.1 2.1 7.2 3.7Q4.2 5.2 0.1 5.3Q-4 5.3 -7 3.8Q-10 2.2 -10 0.1Q-10.1 -2 -7.1 -3.6Q-4.2 -5.1 -0.1 -5.2Q4 -5.2 7 -3.7Q10 -2.2 10.1 0Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(501.9996 533.0742)"><path d="M-7.7 4Q-10.9 2.4 -11 0.1Q-11.1 -2.1 -7.8 -3.8Q-4.6 -5.4 -0.1 -5.5Q4.5 -5.5 7.8 -3.9Q11.1 -2.3 11.2 0L11.2 0Q11.2 2.3 7.9 3.9Q4.7 5.5 0.1 5.6Q-4.4 5.6 -7.7 4Z" fill="#000000"/></g><g transform="translate(501.9996 533.0742)"><path d="M11.2 0Q11.2 2.3 8 3.9Q4.7 5.5 0.1 5.6Q-4.4 5.6 -7.7 4Q-10.9 2.4 -11 0.1Q-11.1 -2.1 -7.8 -3.8Q-4.6 -5.4 0 -5.5Q4.5 -5.5 7.8 -3.9Q11.1 -2.3 11.2 0Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(457.85 596.3492)"><path d="M-5.8 3.7Q-8.3 2.2 -8.3 0.1Q-8.4 -1.9 -5.9 -3.5Q-3.5 -5 0 -5Q3.3 -5.1 5.9 -3.6Q8.3 -2.1 8.4 0L8.4 0Q8.5 2.1 6 3.6Q3.5 5.1 0 5.2Q-3.4 5.2 -5.8 3.7Z" fill="#000000"/></g><g transform="translate(457.85 596.3492)"><path d="M8.4 0Q8.4 2.1 6 3.6Q3.5 5.1 0 5.2Q-3.4 5.2 -5.8 3.7Q-8.3 2.2 -8.3 0.1Q-8.4 -1.9 -5.9 -3.5Q-3.5 -5 -0.1 -5Q3.3 -5.1 5.8 -3.6Q8.3 -2.1 8.4 0Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(534.5245 595.7992)"><path d="M-5.8 3.7Q-8.3 2.2 -8.3 0.1Q-8.4 -1.9 -5.9 -3.5Q-3.5 -5 0 -5Q3.4 -5.1 5.9 -3.6Q8.4 -2.1 8.4 0L8.4 0Q8.4 2.1 6 3.6Q3.5 5.1 0.1 5.2Q-3.3 5.2 -5.8 3.7Z" fill="#000000"/></g><g transform="translate(534.5245 595.7992)"><path d="M8.4 0Q8.4 2.1 6 3.6Q3.5 5.1 0.1 5.2Q-3.3 5.2 -5.8 3.7Q-8.3 2.2 -8.3 0.1Q-8.4 -1.9 -5.9 -3.5Q-3.5 -5 0 -5Q3.4 -5.1 5.9 -3.6Q8.4 -2.1 8.4 0Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(711.4495 593.1491)"><path d="M-5.3 3.4Q-7.5 2 -7.6 0.1Q-7.6 -1.8 -5.4 -3.2Q-3.2 -4.6 0 -4.6Q3.1 -4.6 5.4 -3.3Q7.7 -1.9 7.7 0L7.7 0Q7.7 1.9 5.5 3.3Q3.3 4.7 0.1 4.7Q-3 4.7 -5.3 3.4Z" fill="#000000"/></g><g transform="translate(711.4495 593.1491)"><path d="M7.7 0Q7.7 1.9 5.5 3.3Q3.3 4.7 0.1 4.7Q-3 4.7 -5.3 3.4Q-7.5 2 -7.6 0.1Q-7.6 -1.8 -5.4 -3.2Q-3.2 -4.6 0 -4.6Q3.1 -4.6 5.4 -3.3Q7.7 -1.9 7.7 0Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(951.1495 756.7)"><path d="M-5.5 4.1Q-7.9 2.5 -7.9 0.1Q-8 -2.2 -5.6 -3.9Q-3.4 -5.6 0 -5.7Q3.2 -5.7 5.6 -4.1Q8 -2.4 8.1 0L8.1 0Q8.1 2.4 5.7 4Q3.4 5.7 0.1 5.7L0 5.8Q-3.2 5.8 -5.5 4.1Z" fill="#000000"/></g><g transform="translate(951.1495 756.7)"><path d="M8.1 0Q8.1 2.4 5.7 4.1Q3.4 5.8 0.1 5.8Q-3.1 5.8 -5.5 4.1Q-7.9 2.5 -7.9 0.1Q-8 -2.2 -5.6 -3.9Q-3.3 -5.6 0 -5.6Q3.2 -5.7 5.6 -4Q8 -2.4 8.1 0Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(696.7741 664.1491)"><path d="M-3.1 3.2Q-4.4 1.9 -4.4 0.1Q-4.5 -1.7 -3.2 -2.9Q-1.9 -4.2 0 -4.3Q1.8 -4.3 3.1 -3Q4.5 -1.8 4.5 0L4.5 0Q4.5 1.8 3.2 3.1Q1.9 4.4 0 4.4Q-1.7 4.4 -3.1 3.2Z" fill="#000000"/></g><g transform="translate(696.7741 664.1491)"><path d="M4.5 0Q4.5 1.8 3.2 3.1Q1.9 4.4 0 4.4Q-1.7 4.4 -3.1 3.2Q-4.4 1.9 -4.4 0.1Q-4.5 -1.7 -3.2 -2.9Q-1.9 -4.2 0 -4.3Q1.8 -4.3 3.1 -3Q4.5 -1.8 4.5 0Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(872 648.0259)"><path d="M4.6 0Q4.6 2 3.3 3.4Q1.9 4.9 0 4.9Q-1.8 4.9 -3.2 3.5Q-4.5 2.1 -4.5 0.1Q-4.5 -1.8 -3.2 -3.3Q-1.9 -4.7 0 -4.8Q1.9 -4.8 3.3 -3.4Q4.6 -2 4.6 0Z" fill="none" stroke="#800000" stroke-width="1.4"/></g><g transform="translate(927.925 647.65)"><path d="M4.9 0Q4.9 2 3.5 3.4Q2.1 4.9 0.1 4.9Q-1.8 4.9 -3.3 3.5Q-4.7 2.1 -4.8 0.1Q-4.8 -1.8 -3.4 -3.2Q-2 -4.7 0 -4.7Q1.9 -4.8 3.4 -3.4Q4.8 -2 4.9 0Z" fill="none" stroke="#800000" stroke-width="1.6"/></g><g transform="translate(752.125 706.949)"><path d="M-3.9 2.8Q-5.6 1.7 -5.7 0.1Q-5.7 -1.4 -4 -2.6Q-2.4 -3.7 0 -3.8Q2.3 -3.8 4 -2.7Q5.7 -1.6 5.8 0L5.8 0Q5.8 1.6 4.1 2.7Q2.4 3.9 0.1 3.9Q-2.2 3.9 -3.9 2.8Z" fill="#000000"/></g><g transform="translate(752.125 706.949)"><path d="M5.8 0Q5.8 1.6 4.1 2.7Q2.4 3.9 0.1 3.9Q-2.2 3.9 -3.9 2.8Q-5.6 1.7 -5.7 0.1Q-5.7 -1.4 -4 -2.6Q-2.4 -3.7 0 -3.8Q2.3 -3.8 4 -2.7Q5.7 -1.6 5.8 0Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(578.325 508.175)"><path d="M-24.5 2.2L-18.7 -1.8L23.2 -2.1L24.6 2.2Z" fill="#F2F2F2"/></g><g transform="translate(578.325 508.175)"><path d="M24.6 2.2L-24.5 2.2L-18.7 -1.8L23.2 -2.1Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(883.875 669.075)"><path d="M-0.5 3.8L0 -5.7L0.3 -7.8L0.6 -4.3L0 7.9Z" fill="url(#xg33)"/></g><g transform="translate(883.8777 669.0759)"><path d="M0 7.9L-0.5 3.8L0 -5.7L0.3 -7.8Q0.6 -4.4 0.6 -4.3Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(887.075 668.75)"><path d="M-0.5 3.2L-0.1 -4.5L0.1 -6.7L0.5 -8L0.6 -4.7L-0.1 8.1Z" fill="url(#xg34)"/></g><g transform="translate(887.0748 668.7455)"><path d="M-0.1 8.1L-0.5 3.3L-0.1 -4.5L0.1 -6.7L0.5 -8L0.6 -4.7Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(888.1909 668.625)"><path d="M-0.6 9.2Q-1.1 8.9 -1.2 8.3Q-1.3 7.8 -0.9 1Q-0.4 -5.4 -0.2 -6.8Q-0.1 -7.8 0.4 -8.7L1 -9.4L1.4 7.6Q1.2 8.3 1 8.7Q0.5 9.4 0 9.5Q-0.2 9.5 -0.6 9.2Z" fill="url(#xg35)"/></g><g transform="translate(888.1916 668.3514)"><path d="M1 -9.1Q0.7 -8.9 0.4 -8.4Q-0.1 -7.5 -0.2 -6.6Q-0.4 -5.2 -0.9 1.3Q-1.3 8.1 -1.2 8.6Q-1.1 9.1 -0.6 9.5Q-0.2 9.7 0 9.7Q0.5 9.6 1 9Q1.2 8.5 1.4 7.9Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(885.6683 668.6892)"><path d="M-1.8 8.4Q-1.9 8.1 -1.7 4L-0.9 -6.8L-0.5 -7.9Q0 -9.1 0.5 -9.2Q1.1 -9.4 1.6 -8.8Q2 -8.2 1.9 -7.9L1.5 -6.6L1.2 -4.5Q0.7 7.3 0.5 8Q0.2 9.3 -0.5 9.4L-0.6 9.4Q-1.3 9.4 -1.8 8.4Z" fill="url(#xg36)"/></g><g transform="translate(885.6683 668.6892)"><path d="M-0.9 -6.8Q-0.8 -7.4 -0.5 -7.9Q0 -9.1 0.5 -9.2Q1.1 -9.4 1.6 -8.8Q2 -8.2 1.9 -7.9Q1.7 -7 1.5 -6.6L1.2 -4.5Q0.7 7.3 0.5 8Q0.2 9.3 -0.5 9.4Q-1.3 9.5 -1.8 8.4Q-1.9 8.1 -1.7 4Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(882.4841 668.6764)"><path d="M-1.5 8.6L-1.6 7.7L-0.6 -7.1L-0.3 -8.2Q0 -9.3 0.5 -9.3Q1.6 -9.2 1.7 -8.2Q1.8 -7 1.4 -5.4L1 1L0.7 6.9Q0.5 9.2 -0.4 9.4L-0.5 9.4Q-1.2 9.4 -1.5 8.6Z" fill="url(#xg37)"/></g><g transform="translate(882.4826 668.6764)"><path d="M-1.6 7.7L-0.6 -7.1Q-0.5 -7.6 -0.3 -8.2Q0 -9.3 0.5 -9.3Q1.6 -9.2 1.7 -8.2Q1.8 -7 1.4 -5.4Q1.3 -4.9 1 1Q0.8 4 0.7 6.9Q0.5 9.2 -0.4 9.4Q-1.2 9.4 -1.5 8.6Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(880.925 669.15)"><path d="M-0.5 3.7L0 -5.8L0.3 -7.8L0.6 -4.3L0 7.9Z" fill="url(#xg38)"/></g><g transform="translate(880.9245 669.1521)"><path d="M0 7.8L-0.5 3.7L0 -5.8L0.3 -7.8Q0.4 -6.7 0.6 -4.3Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(879.535 668.7542)"><path d="M-1.5 8.6L-1.6 7.7L-0.6 -7.1L-0.3 -8.2Q0 -9.3 0.5 -9.3Q1.7 -9.2 1.7 -8.2Q1.8 -7.2 1.4 -5.4L1 1L0.7 6.9Q0.5 9.2 -0.4 9.3L-0.6 9.4Q-1.2 9.4 -1.5 8.6Z" fill="url(#xg39)"/></g><g transform="translate(879.5335 668.7542)"><path d="M-1.6 7.7L-0.6 -7.1Q-0.5 -7.6 -0.3 -8.2Q0 -9.3 0.5 -9.3Q1.7 -9.2 1.7 -8.2Q1.8 -7.2 1.4 -5.4Q1.3 -4.9 1 1Q0.8 4 0.7 6.9Q0.5 9.2 -0.4 9.3Q-1.2 9.4 -1.5 8.6Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(878.025 669.175)"><path d="M-0.5 3.8L0 -5.7L0.3 -7.8L0.6 -4.3L0 7.9Z" fill="url(#xg40)"/></g><g transform="translate(878.0259 669.1761)"><path d="M0 7.9L-0.5 3.8L0 -5.7L0.3 -7.8Q0.6 -4.5 0.6 -4.3Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(876.6341 668.8042)"><path d="M-1.5 8.6L-1.6 7.7L-0.6 -7.1L-0.3 -8.2Q0 -9.3 0.5 -9.3Q1.6 -9.3 1.7 -8.2Q1.8 -7.1 1.4 -5.4L0.7 6.9Q0.5 9.2 -0.4 9.3L-0.6 9.4Q-1.2 9.4 -1.5 8.6Z" fill="url(#xg41)"/></g><g transform="translate(876.6326 668.8042)"><path d="M-1.6 7.7L-0.6 -7.1Q-0.5 -7.7 -0.3 -8.2Q0 -9.3 0.5 -9.3Q1.6 -9.3 1.7 -8.2Q1.8 -7.1 1.4 -5.4L0.7 6.9Q0.5 9.2 -0.4 9.3Q-1.2 9.4 -1.5 8.6Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(875.075 669.275)"><path d="M-0.5 3.8L0 -5.7L0.3 -7.8L0.6 -4.3L0 7.9Z" fill="url(#xg42)"/></g><g transform="translate(875.0745 669.2772)"><path d="M0 7.9L-0.5 3.8L0 -5.7L0.3 -7.8Q0.4 -6.7 0.6 -4.3Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(873.6781 668.8753)"><path d="M-1.5 8.6L-1.6 7.7L-0.6 -7.1L-0.3 -8.2Q0 -9.3 0.5 -9.3Q1.7 -9.2 1.7 -8.2Q1.8 -7.2 1.4 -5.4L1 1L0.7 6.9Q0.5 9.2 -0.4 9.4L-0.5 9.4Q-1.2 9.4 -1.5 8.6Z" fill="url(#xg43)"/></g><g transform="translate(873.6766 668.8753)"><path d="M-1.6 7.7L-0.6 -7.1Q-0.5 -7.6 -0.3 -8.2Q0 -9.3 0.5 -9.3Q1.7 -9.2 1.7 -8.2Q1.8 -7.2 1.4 -5.4Q1.3 -4.9 1 1Q0.8 4 0.7 6.9Q0.5 9.2 -0.4 9.4Q-1.2 9.4 -1.5 8.6Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(872.225 669.325)"><path d="M-0.5 3.8L0 -5.7L0.3 -7.8Q0.5 -5 0.6 -4.3L0 7.9Z" fill="url(#xg44)"/></g><g transform="translate(872.2258 669.323)"><path d="M0 7.9L-0.5 3.8L0 -5.7L0.3 -7.8Q0.5 -5 0.6 -4.3Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(870.8341 668.9042)"><path d="M-1.5 8.6L-1.6 7.7L-0.6 -7.1L-0.3 -8.2Q0 -9.3 0.5 -9.3Q1.6 -9.2 1.7 -8.2Q1.8 -7 1.4 -5.4L0.7 6.9Q0.5 9.2 -0.4 9.3L-0.6 9.4Q-1.2 9.4 -1.5 8.6Z" fill="url(#xg45)"/></g><g transform="translate(870.8326 668.9042)"><path d="M-1.6 7.7L-0.6 -7.1Q-0.5 -7.6 -0.3 -8.2Q0 -9.3 0.5 -9.3Q1.6 -9.2 1.7 -8.2Q1.8 -7 1.4 -5.4L0.7 6.9Q0.5 9.2 -0.4 9.3Q-1.2 9.4 -1.5 8.6Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(869.275 669.375)"><path d="M-0.5 3.8L0 -5.7L0.3 -7.8L0.6 -4.3L0 7.9Z" fill="url(#xg46)"/></g><g transform="translate(869.2745 669.3769)"><path d="M0 7.9L-0.5 3.8L0 -5.7L0.3 -7.8Q0.4 -6.7 0.6 -4.3Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(867.8841 668.7253)"><path d="M-1.5 8.6L-1.6 7.7L-0.6 -7.1L-0.3 -8.2Q0 -9.3 0.5 -9.3Q1.6 -9.2 1.7 -8.2Q1.8 -7 1.4 -5.4L0.7 6.9Q0.5 9.2 -0.4 9.4L-0.5 9.4Q-1.2 9.4 -1.5 8.6Z" fill="url(#xg47)"/></g><g transform="translate(867.8825 668.7253)"><path d="M-1.6 7.7L-0.6 -7.1Q-0.5 -7.6 -0.3 -8.2Q0 -9.3 0.5 -9.3Q1.6 -9.2 1.7 -8.2Q1.8 -7 1.4 -5.4L0.7 6.9Q0.5 9.2 -0.4 9.4Q-1.2 9.4 -1.5 8.6Z" fill="none" stroke="#000000" stroke-width="0.6"/></g><g transform="translate(928.075 669.2)"><path d="M-0.5 3.7L0 -5.7L0.3 -7.6L0.6 -4.2L0 7.7Z" fill="url(#xg48)"/></g><g transform="translate(928.0747 669.2019)"><path d="M0 7.7L-0.5 3.7L0 -5.7L0.3 -7.7Q0.4 -6.6 0.6 -4.2Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(930.975 668.875)"><path d="M-0.4 3.2L0.1 -6.6L0.5 -7.9L0.5 -4.6L-0.1 8Z" fill="url(#xg49)"/></g><g transform="translate(930.9745 668.8705)"><path d="M-0.1 8L-0.4 3.2L0.1 -6.6L0.5 -7.9L0.5 -4.6Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(932.04 668.7536)"><path d="M-0.5 9Q-1 8.7 -1.1 8.2Q-1.2 7.7 -0.8 1L-0.2 -6.7Q-0.1 -7.7 0.3 -8.6L0.9 -9.2L1.3 7.5L0.9 8.5Q0.5 9.3 0 9.3L0 9.3Q-0.2 9.3 -0.5 9Z" fill="url(#xg50)"/></g><g transform="translate(932.0407 668.414)"><path d="M0.9 -8.9Q0.6 -8.6 0.3 -8.2Q-0.1 -7.3 -0.2 -6.4Q-0.4 -5.1 -0.8 1.3Q-1.2 8 -1.1 8.5Q-1 9.1 -0.5 9.4Q-0.2 9.7 0 9.6Q0.5 9.6 0.9 8.9Q1.1 8.4 1.3 7.8Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(929.7111 668.8361)"><path d="M-1.6 8.2Q-1.7 7.9 -1.5 4L-0.8 -6.7L-0.5 -7.8Q0 -8.9 0.4 -9.1Q1 -9.2 1.4 -8.6Q1.8 -8.1 1.7 -7.7L1.4 -6.5L1.1 -4.4Q0.6 7.1 0.5 7.8Q0.1 9.1 -0.4 9.2L-0.5 9.2Q-1.2 9.2 -1.6 8.2Z" fill="url(#xg51)"/></g><g transform="translate(929.7111 668.8361)"><path d="M-0.8 -6.7Q-0.7 -7.2 -0.5 -7.8Q0 -8.9 0.4 -9.1Q1 -9.2 1.4 -8.6Q1.8 -8.1 1.7 -7.7L1.4 -6.5L1.1 -4.4Q0.6 7.1 0.5 7.8Q0.1 9.1 -0.4 9.2Q-1.2 9.3 -1.6 8.2Q-1.7 7.9 -1.5 4Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(926.8 668.8042)"><path d="M-1.3 8.4L-1.5 7.6L-0.5 -7L-0.3 -8.1Q0 -9.2 0.5 -9.1Q1.5 -9.1 1.6 -8Q1.6 -7 1.2 -5.3L0.6 6.8Q0.4 9.1 -0.4 9.2L-0.5 9.2Q-1.1 9.2 -1.3 8.4Z" fill="url(#xg52)"/></g><g transform="translate(926.7986 668.8042)"><path d="M-1.5 7.6L-0.5 -7Q-0.4 -7.5 -0.3 -8.1Q0 -9.2 0.5 -9.1Q1.5 -9.1 1.6 -8Q1.6 -7 1.3 -5.3L0.6 6.8Q0.5 9.1 -0.4 9.2Q-1.1 9.3 -1.3 8.4Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(925.4 669.275)"><path d="M-0.5 3.7L0 -5.6L0.3 -7.6L0.6 -4.2L0 7.7Z" fill="url(#xg53)"/></g><g transform="translate(925.4003 669.2735)"><path d="M0 7.7L-0.5 3.7L0 -5.6L0.3 -7.6Q0.4 -4.8 0.5 -4.2Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(924.135 668.9004)"><path d="M-1.3 8.4L-1.5 7.6L-0.5 -7L-0.3 -8.1Q0 -9.2 0.5 -9.1Q1.5 -9.1 1.6 -8.1Q1.7 -7.1 1.3 -5.4L0.9 1L0.6 6.8Q0.4 9 -0.4 9.2L-0.5 9.2Q-1.1 9.2 -1.3 8.4Z" fill="url(#xg54)"/></g><g transform="translate(924.1336 668.9004)"><path d="M-1.5 7.6L-0.5 -7Q-0.5 -7.5 -0.3 -8.1Q0 -9.2 0.5 -9.1Q1.5 -9.1 1.6 -8.1Q1.7 -7.1 1.3 -5.4Q1.2 -4.8 0.9 1Q0.7 3.9 0.6 6.8Q0.4 9 -0.4 9.2Q-1.1 9.2 -1.3 8.4Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(922.725 669.325)"><path d="M-0.5 3.7L0 -5.6L0.3 -7.6L0.6 -4.2L0 7.7Z" fill="url(#xg55)"/></g><g transform="translate(922.7247 669.3269)"><path d="M0 7.7L-0.5 3.7L0 -5.6L0.3 -7.6Q0.4 -6.6 0.6 -4.2Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(921.45 668.9053)"><path d="M-1.3 8.4L-1.5 7.6L-0.6 -7L-0.3 -8Q0 -9.1 0.5 -9.1Q1.5 -9.1 1.6 -8L1.3 -5.3L0.9 1L0.6 6.8Q0.5 9.1 -0.4 9.2L-0.5 9.2Q-1.1 9.2 -1.3 8.4Z" fill="url(#xg56)"/></g><g transform="translate(921.4486 668.9053)"><path d="M-1.5 7.6L-0.5 -7Q-0.4 -7.5 -0.3 -8Q0 -9.1 0.5 -9.1Q1.5 -9.1 1.6 -8Q1.6 -7.4 1.3 -5.3Q1.2 -4.8 0.9 1Q0.8 4 0.6 6.8Q0.5 9.1 -0.4 9.2Q-1.1 9.3 -1.3 8.4Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(920.05 669.375)"><path d="M-0.5 3.7L0 -5.6L0.3 -7.6L0.5 -4.2L0 7.7Z" fill="url(#xg57)"/></g><g transform="translate(920.0503 669.3734)"><path d="M0 7.7L-0.5 3.7L0 -5.6L0.3 -7.6Q0.4 -4.8 0.5 -4.2Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(918.785 669.0004)"><path d="M-1.3 8.4L-1.5 7.6L-0.5 -7L-0.3 -8.1Q0 -9.2 0.5 -9.1Q1.5 -9.1 1.6 -8Q1.7 -7.1 1.3 -5.3L0.9 1L0.6 6.8Q0.4 9.1 -0.4 9.2L-0.5 9.2Q-1.1 9.2 -1.3 8.4Z" fill="url(#xg58)"/></g><g transform="translate(918.7836 669.0004)"><path d="M-1.5 7.6L-0.5 -7Q-0.4 -7.5 -0.3 -8.1Q0 -9.2 0.5 -9.1Q1.5 -9.1 1.6 -8Q1.7 -7.1 1.3 -5.3Q1.2 -4.8 0.9 1Q0.7 3.9 0.6 6.8Q0.4 9.1 -0.4 9.2Q-1.1 9.2 -1.3 8.4Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(917.425 669.425)"><path d="M-0.5 3.7L0 -5.6L0.3 -7.6L0.6 -4.2L0 7.7Z" fill="url(#xg59)"/></g><g transform="translate(917.4247 669.4269)"><path d="M0 7.7L-0.5 3.7L0 -5.6L0.3 -7.6Q0.4 -6.6 0.6 -4.2Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(916.1281 669.0504)"><path d="M-1.3 8.4L-1.5 7.6L-0.5 -7L-0.3 -8.1Q0 -9.2 0.5 -9.1Q1.6 -9.1 1.6 -8.1Q1.6 -7.1 1.3 -5.4L0.6 6.8Q0.5 9 -0.4 9.2L-0.5 9.2Q-1.1 9.2 -1.3 8.4Z" fill="url(#xg60)"/></g><g transform="translate(916.1267 669.0504)"><path d="M-1.5 7.6L-0.5 -7Q-0.4 -7.5 -0.3 -8.1Q0 -9.2 0.5 -9.1Q1.6 -9.1 1.6 -8.1Q1.6 -7.1 1.3 -5.4L0.6 6.8Q0.5 9 -0.4 9.2Q-1.1 9.2 -1.3 8.4Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(914.75 669.5)"><path d="M-0.5 3.7L0 -5.7L0.3 -7.7L0.5 -4.2L0 7.7Z" fill="url(#xg61)"/></g><g transform="translate(914.7503 669.4983)"><path d="M0 7.8L-0.5 3.7L0 -5.6L0.3 -7.6Q0.4 -4.8 0.5 -4.2Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(913.4531 668.8504)"><path d="M-1.4 8.4L-1.5 7.6L-0.6 -7L-0.3 -8Q0 -9.2 0.5 -9.1Q1.5 -9.1 1.6 -8Q1.6 -7.6 1.3 -5.3L0.9 1L0.6 6.8Q0.4 9.1 -0.4 9.2L-0.5 9.2Q-1.1 9.2 -1.4 8.4Z" fill="url(#xg62)"/></g><g transform="translate(913.4517 668.8504)"><path d="M-1.5 7.6L-0.6 -7Q-0.5 -7.5 -0.3 -8.1Q0 -9.2 0.5 -9.1Q1.5 -9.1 1.6 -8Q1.6 -7.6 1.3 -5.3Q1.2 -4.8 0.9 1Q0.7 3.9 0.6 6.8Q0.4 9.1 -0.4 9.2Q-1.1 9.2 -1.4 8.4Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(1192.275 815.65)"><path d="M-99.5 21L-99.5 -20.9L99.6 -20.9L99.6 21Z" fill="url(#xg64)"/></g><g transform="translate(1192.275 815.65)"><path d="M-99.5 -20.9L99.6 -20.9L99.6 21L-99.5 21Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(441.625 413.2)"><path d="M-18.9 97L-18.9 -96.9L19 -96.9L19 97Z" fill="#dfe39a"/></g><g transform="translate(441.625 413.2)"><path d="M-18.9 -97L19 -97L19 97.1L-18.9 97.1Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(441.525 513)"><path d="M-23.4 3L-19.4 -2.9L19.5 -2.9L23.5 3Z" fill="#ECECEC"/></g><g transform="translate(441.525 513)"><path d="M-19.4 -2.9L19.5 -2.9L23.5 3L-23.4 3Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(441.525 522.7)"><path d="M-23.4 6.7L-23.4 -6.6L23.5 -6.6L23.5 6.7Z" fill="#dfe39a"/></g><g transform="translate(441.525 522.7)"><path d="M-23.4 -6.6L23.5 -6.6L23.5 6.7L-23.4 6.7Z" fill="none" stroke="#000000" stroke-width="0.7"/></g><g transform="translate(318.55 421.975)"><path d="M-25.3 107.8L-25.3 -107.7L25.4 -107.7L25.4 107.8Z" fill="#ffd75e"/></g><g transform="translate(318.55 421.975)"><path d="M-25.3 -107.7L25.4 -107.7L25.4 107.8L-25.3 107.8Z" fill="none" stroke="#000000" stroke-width="0.7"/></g></g><path id="crk" d="M396 628 l-13 8 l8 8 l-15 8 l9 9 l-13 9 M397 652 l-11 -3" fill="none" stroke="#8a0f00" stroke-width="3.5" opacity="0"/><path id="crk2" d="M648 628 l-13 8 l8 8 l-15 8 l9 9 l-13 9 M649 652 l-11 -3" fill="none" stroke="#8a0f00" stroke-width="3.5" opacity="0"/></g></g></g></g>
+  <g id="dep"></g><g id="dots"></g>
+  <g class="sm"><text x="371" y="156" text-anchor="middle">seal gas</text><text x="510" y="156" text-anchor="middle">primary vent</text><text x="666" y="138" text-anchor="middle">secondary</text><text x="666" y="156" text-anchor="middle">seal gas</text><text x="927" y="138" text-anchor="middle">secondary</text><text x="927" y="156" text-anchor="middle">vent</text><text x="1026" y="138" text-anchor="middle">separation</text><text x="1026" y="156" text-anchor="middle">gas</text></g>
+  <g class="sm"><text x="40" y="546">PROCESS SIDE</text><text x="482" y="546" text-anchor="middle">PRIMARY SEAL</text><text x="760" y="546" text-anchor="middle">SECONDARY SEAL</text><text x="1110" y="546" text-anchor="end">BEARING SIDE</text></g>
+
+  <!-- close-up of the faces, same shapes four times larger. Artwork -> stage: 4 x - 2100, 4 y - 2802 -->
+  <text class="sm" x="40" y="580" id="zTitle"></text><text class="sm" x="680" y="580" text-anchor="end">gap drawn enlarged</text>
+  <g clip-path="url(#cZ)"><g transform="translate(-2100 -2802) scale(4)" stroke="#1c2630" stroke-width=".55" stroke-linejoin="round">
+    <rect id="zUp" x="530" y="840" width="180" height="140" stroke="none"/>
+    <path id="zDn" d="M596 936 L604 936 V932 H655 V936 H710 V980 H596 Z" stroke="none"/>
+    <path d="M530 840 H710 V862 H603 L597 856 H530 Z" fill="#aeaeae"/>
+    <path d="M603 862 H710 V954 H631 V936.500 H679 V922 H693 V894 H679 V876 H603 Z" fill="#b8b8b8"/>
+    <g id="zDepR"></g>
+    <g id="zRot"><path d="M525 884 H559 V960.500 H615 L620 961 H715 V985 H525 Z" fill="#b0b2b2"/><rect x="525" y="966" width="190" height="20" fill="url(#pSpin)" stroke="none" id="zSpin"/>
+      <rect x="546" y="916" width="13" height="14" fill="#fff"/><path d="M548 918 L552.500 929 L557 918" fill="none" stroke="#111" stroke-width="2.6"/>
+      <rect x="559" y="882" width="44" height="78.500" fill="#ffb10f"/><path id="zGr" d="M600.800 882 H603 V921 H600.800 Z" fill="#fff3d0" stroke-width=".3"/><rect id="zClog" x="600.800" y="882" width="2.200" height="39" fill="#7a4e22" stroke="none"/><g id="zDepRo"></g></g>
+    <path id="zSpr" fill="none" stroke="#1c2630" stroke-width="1.2"/>
+    <g id="zSta"><path d="M603 886 H619 V864 H639 V890 H649 V934 H633 V932 H619 V948 H603 Z" fill="#0099ff"/><path d="M649 888 H655 V878 H667 V934.500 H657.500 V926 H649 Z" fill="#666"/><circle cx="653.200" cy="931.300" r="5" fill="#111"/><rect id="zWear" x="603" y="886.300" width="0" height="61.400" fill="#4a2c16" stroke="none" opacity=".8"/><g id="zDepS"></g><path id="zChip" d="M603 886 h8 l-3 6 l1 5 l-6 6 z M603 922 l5 3 l-1 6 l3 5 l-7 5 z M603 948 v-3 l6 1 l2 2 z" fill="#3a2415" stroke-width=".4" opacity="0"/><path id="zCrk" d="M603 900 l5 4 l-2 6 l7 5 l-4 8 l6 7 M612 886 l-2 7 l5 5 M603 936 l7 -2 l3 -6" fill="none" stroke="#5b0c00" stroke-width="1.100" opacity="0"/></g>
+    <g id="zHang"></g>
+    <rect id="zLiq" y="886" height="62" fill="#2f7fd8" stroke="none" opacity="0"/><rect id="zHeat" y="884" height="66" fill="#ff3b1a" stroke="none" opacity="0"/>
+  </g><g id="zdots"></g>
+  <g font-size="15" font-weight="700" fill="#1c2630" text-anchor="middle"><text x="222" y="860">rotating ring</text><text x="406" y="816" fill="#fff" id="zN2">stationary</text><text x="406" y="834" fill="#fff">ring</text><text x="546" y="626">retainer</text></g>
+  <g font-size="14" font-weight="600" fill="#1c2630"><path d="M512 925 V1018 H532" fill="none" stroke="#1c2630" stroke-width="1.4"/><rect x="534" y="1006" width="142" height="40" rx="5" fill="#fff" opacity=".9"/><text x="540" y="1023">dynamic sealing</text><text x="540" y="1040">element</text></g>
+  <rect x="50" y="600" width="166" height="77" rx="5" fill="#1c2630"/><text x="60" y="622" fill="#9fb4c4" font-size="14" font-weight="700">gap</text><text x="60" y="645" fill="#9fb4c4" font-size="14" font-weight="700">leakage</text><text x="60" y="668" fill="#9fb4c4" font-size="14" font-weight="700">face temp.</text><text id="rK" class="ro" x="208" y="668" text-anchor="end" style="font-size:16px"></text><text id="rH" class="ro" x="208" y="622" text-anchor="end" style="font-size:16px"></text><text id="rQ" class="ro" x="208" y="645" text-anchor="end" style="font-size:16px"></text>
+  <rect id="zMb" x="50" y="1010" height="34" rx="5" fill="#fff" opacity=".92"/><text id="zMsg" x="62" y="1033" font-size="16" font-weight="700"></text></g>
+  <rect x="40" y="590" width="640" height="466" rx="10" fill="none" stroke="#c9cfd4" stroke-width="2"/>
+
+  <g><rect x="700" y="566" width="410" height="222" rx="10" fill="#f7f9fb" stroke="#e3e8ec" stroke-width="1.500"/><text x="714" y="589" font-size="16" font-weight="700" fill="#0a86c8">Leakage, times normal</text><text x="1096" y="589" font-size="16" font-weight="700" fill="#8e3fa8" text-anchor="end">Face temperature, °C</text><g id="gT"></g><path id="lT" fill="none" stroke="#0a86c8" stroke-width="2.800" stroke-linejoin="round"/><path id="lH" fill="none" stroke="#8e3fa8" stroke-width="2.800" stroke-linejoin="round"/></g>
+  <g><rect x="700" y="800" width="410" height="256" rx="10" fill="#f7f9fb" stroke="#e3e8ec" stroke-width="1.500"/><text x="714" y="823" font-size="16" font-weight="700" fill="#1c2630">Face of the rotating ring</text><g id="gF" transform="translate(816 940)"></g><g id="fTxt" font-size="14.500" fill="#1c2630"></g></g>
+  <g id="highlights"></g>
+</svg>
+
+<div class="title">Contamination and Hang-Up<small>What dirt does to a dry gas seal, and how to find its source</small></div>
+<div class="card" id="card">
+  <div class="slab"><label for="s_liq">Liquid between the faces</label><b id="t_liq">-</b></div>
+  <input type="range" id="s_liq" min="0" max="100" step="1">
+  <div class="slab"><label for="s_sol">Solids in the grooves</label><b id="t_sol">-</b></div>
+  <input type="range" id="s_sol" min="0" max="100" step="1">
+  <div class="slab"><label for="s_dep">Deposits at the dynamic sealing element</label><b id="t_dep">-</b></div>
+  <input type="range" id="s_dep" min="0" max="100" step="1">
+  <div class="slab"><label for="s_z">Axial position of the shaft</label><b id="t_z">-</b></div>
+  <input type="range" id="s_z" min="-6" max="6" step="0.5">
+  <div class="px"><span>Compressor</span><button id="bRun">-</button></div>
+  <div class="px"><span>Axial shaft movement</span><button id="bOsc">-</button></div>
+  <div class="px"><span>Seal</span><button id="bNew">fit a clean seal</button></div>
+  <div class="note">Simplified model. Example values, not design data.</div>
+</div>
+<div class="panel" id="panel"></div>
+<div class="srcs" id="srcs"><h4 id="srcT"></h4><div id="srcL"></div></div>
+
+<div class="menu" id="menu"></div>
+<div class="caption" id="caption"></div>
+<div class="nav">
+  <button id="prev" aria-label="Back"><i class="tri l"></i></button>
+  <span class="lbl" id="navLbl"></span>
+  <button id="next" aria-label="Next"><i class="tri r"></i></button>
+</div>
+</div>
+
+<script>
+/* =========================================================================
+   CONTENT - edit wording and example values here
+   Source: Compressor Seal & Systems Training, slides 329-363; leakage limits: slide 221
+   ========================================================================= */
+var MODEL = {
+  h: 3,                    // normal gap, µm
+  alarm: 2.5, trip: 5,     // leakage, times normal (slide 221: alarm 2.5, trip 5 to 10)
+  hold: 12,                // how far the shaft can move away before a fully stuck ring follows, µm (example)
+  free: 20,                // % deposits that do not yet hold the ring (example)
+  T: { stop: 40, run: 60, hot: 90, max: 240,   // face temperature °C: standstill, clean and running, wear starts, limit (examples)
+    liq: 90, sol: 90, touch: 60, worn: 40, broken: 90 },   // extra heat from liquid, solids, contact, worn faces, broken faces, °C (examples)
+  wear: .1, wearMax: .05,  // wear per second 100 °C above "hot", and its limit; 1 = faces break (time shortened)
+  broken: .9,              // wear at which the faces break
+  move: 4                  // axial shaft movement to each side, µm (example)
+};
+/* Where contamination comes in. col: colour of the traces, at: seal in the close-up (p primary, s secondary),
+   side: up = high pressure side of that seal, dn = low pressure side */
+var SOURCES = {
+  proc: { name: "Process labyrinth", col: "#8a4f1d", at: "p", side: "up", what: "Dust, liquid or both",
+    found: "Most traces near the process labyrinth, then on the outer side of the primary seal and at the springs.",
+    why: ["Seal gas flow too low", "Not enough seal gas at start, stop or settle-out", "Process labyrinth worn"] },
+  gas: { name: "Primary seal gas", col: "#8a4f1d", at: "p", side: "up", what: "Dust, liquid or both",
+    found: "Most traces at the seal gas inlet, then on the outer side of the primary seal and at the springs.",
+    why: ["Filter does not catch liquids: no coalescing filter", "Filter too coarse, or too small for the flow", "Filter blocked or bypassed"] },
+  vent: { name: "Primary vent or drain", col: "#2b1c10", at: "p", side: "dn", what: "Liquid, oil or a tar-like substance",
+    found: "Traces in the primary vent port and on the inner side of the primary seal.",
+    why: ["Drain filled up and flooding the seal", "Vent line too cold: vapour condenses", "Check valve to the flare not tight", "Gas reaches its dew point in the seal gap"] },
+  powder: { name: "Powder formed in the seal", col: "#f6f3df", at: "p", side: "dn", what: "Grey or white powder",
+    found: "Powder on the inner side of the primary seal and in the primary vent port.",
+    why: ["The gas expands in the seal gap and gets cold", "Elemental sulfur forms from the gas: chemical reaction, or directly from gas to solid"] },
+  n2: { name: "Secondary seal gas", col: "#a8650f", at: "s", side: "up", what: "Liquid, mostly oil",
+    found: "Traces in the nitrogen inlet, on the outer side of the secondary seal and at its springs.",
+    why: ["Nitrogen carries oil or another liquid", "Possible origin: the nitrogen booster compressor"] },
+  svent: { name: "Secondary vent", col: "#2f6fa8", at: "s", side: "dn", what: "Water and dirt",
+    found: "Traces in the secondary vent and on the inner side of the secondary seal. The separation seal is clean.",
+    why: ["Humidity condenses and stays trapped in the vent line", "Rain enters the vent outlet"] },
+  oil: { name: "Bearing oil", col: "#a8650f", at: "s", side: "dn", what: "Oil",
+    found: "Traces under the separation seal, along the sleeve and on the inner side of the secondary seal.",
+    why: ["Oil drain blocked, or too much oil to the bearing", "Labyrinth worn, or carbon rings worn, broken or stuck", "Separation gas pressure or flow too low, below 5 m/s"] },
+  grease: { name: "Assembly grease", col: "#c8a800", at: "p", side: "face", what: "Grease",
+    found: "Grease at the outer O-rings, inside the shaft sleeve and on the seal faces.",
+    why: ["Too much grease on the O-rings and in the sleeve at installation", "Warm grease turns liquid and moves through the vent holes of the sleeve"] }
+};
+
+var COMPONENTS = {
+  dyn: { x: 512, y: 960, title: "Dynamic sealing element",
+    text: ["This small ring seals behind the stationary ring. It must slide each time the shaft moves.", "Dirt here does not touch the faces at all. But it can stop the ring from moving."] },
+  groove: { x: 262, y: 722, title: "Grooves",
+    text: ["The grooves pump gas between the faces. They are only a few micrometres deep, about as deep as the gap is wide.", "So a very thin layer of dirt is enough to fill them."] },
+  spring: { x: 652, y: 804, title: "Springs",
+    text: ["They push the stationary ring towards the rotating ring. Dirt likes to collect in the spring holes."] }
+};
+
+var BASE = { liq: 0, sol: 0, dep: 0, z: 0, run: 1, osc: 0, dmg: 0, src: null, panel: "seal", quiz: 0 };
+var B = function (x) { return Object.assign({}, BASE, x || {}); };
+var T = function (src, x) { return B(Object.assign({ src: src, panel: "src" }, x || {})); };
+/* Each step:  title, text[], hl: parts to highlight, set: conditions. liq, sol, dep, dmg in %, z in µm */
+var CHAPTERS = [
+  { name: "Overview", steps: [
+    { title: "The number one cause", set: B({ osc: 1 }), hl: ["zoom"],
+      text: ["Contamination is the number one cause of dry gas seal failures.",
+             "The faces run only about 3 µm apart. The stationary ring must follow every movement of the shaft. This seal is clean, and it does."] },
+    { title: "One event, or many small ones", set: B({ osc: 1, src: "gas", sol: 25, dep: 15 }), hl: ["sec"],
+      text: ["One bad start-up can be enough. So can many small amounts: frequent starts, a gas close to its dew point, poor filtration.",
+             "The damage adds up. Once a seal shows signs of contamination, nobody can say how long it will still run."] }
+  ]},
+  { name: "Liquid", steps: [
+    { title: "An unstable gap", set: B({ liq: 70, src: "gas" }), hl: ["zoom", "trend"],
+      text: ["A film of liquid is much thicker than a film of gas. The gap becomes large and unstable.",
+             "Look at the leakage: low, then high, then low again, like a heartbeat. This is a typical sign of liquid."] },
+    { title: "Heat, wear, broken faces", set: B({ liq: 100, src: "gas" }), hl: ["trend", "zoom"],
+      text: ["A liquid does not flow as easily as gas, so it makes more friction. The face temperature rises.",
+             "Hot faces wear and crack. Worn faces get even hotter, until they break. Keep watching: here it takes only seconds.",
+             "Hot liquid can also turn into vapour very fast, with about 100 times the volume. This can chip the faces."] },
+    { title: "Stuck at standstill", set: B({ liq: 60, run: 0, src: "gas" }), hl: ["card", "zoom"],
+      text: ["When the compressor stops, liquid can hold the two faces together like a suction cup.",
+             "Now start the compressor with the button and watch the seal."] }
+  ]},
+  { name: "Solids", steps: [
+    { title: "Filled grooves", set: B({ sol: 60, src: "gas" }), hl: ["face", "zoom"],
+      text: ["Fine particles settle in the grooves. The seal can no longer build up its gas film, and the gap gets smaller.",
+             "At first the leakage goes down. Low leakage is not always a good sign."] },
+    { title: "Worn faces", set: B({ sol: 100, dmg: 25, src: "gas" }), hl: ["face", "trend"],
+      text: ["Now the faces touch. Hard particles stick in one ring and scratch the other.",
+             "The faces heat up and wear faster and faster, until they break. The leakage rises and does not come back down."] }
+  ]},
+  { name: "Hang-Up", steps: [
+    { title: "A free ring follows", set: B({ osc: 1 }), hl: ["dyn", "zoom"],
+      text: ["The shaft moves back and forth, for example when it warms up. The stationary ring slides with it and the gap stays the same.",
+             "The dynamic sealing element slides along the retainer each time."] },
+    { title: "Stuck: the gap opens", set: B({ dep: 100, z: -4, src: "gas" }), hl: ["dyn", "trend"],
+      text: ["Dirt has collected at the dynamic sealing element. The faces are still clean, but the ring is stuck. This is hang-up.",
+             "The shaft has moved away and the ring did not follow. The gap is open and the leakage is very high."] },
+    { title: "Stuck: the faces touch", set: B({ dep: 100, z: 4, src: "gas" }), hl: ["dyn", "zoom"],
+      text: ["Now the shaft moved the other way, towards the stuck ring. The faces touch and get hot.",
+             "They wear until they break. Same cause, opposite effect: move the shaft with the slider to see both."] }
+  ]},
+  { name: "Where From?", steps: [
+    { title: "Process labyrinth", set: T("proc"), hl: ["sec"],
+      text: ["The place of the dirt tells you where it came in.", "Here, dirty process gas passed the labyrinth. The clean seal gas should have pushed it back."] },
+    { title: "Primary seal gas", set: T("gas"), hl: ["sec"],
+      text: ["The same parts of the seal are dirty, but now the traces start at the seal gas inlet.",
+             "Check the seal gas filter and the pipe behind it. They tell you more about the way of the dirt."] },
+    { title: "Primary vent or drain", set: T("vent"), hl: ["sec", "zoom"],
+      text: ["Now the inner side of the primary seal is dirty. This is the low pressure side.",
+             "The dirt came backwards, from the vent or drain system. Or liquid formed in the seal itself."] },
+    { title: "Powder formed in the seal", set: T("powder"), hl: ["sec", "zoom"],
+      text: ["Same place, other substance: a grey or white powder, often sulfur.",
+             "No dirt came in from outside. The gas gets cold when it expands in the gap, and sulfur drops out of it."] },
+    { title: "Secondary seal gas", set: T("n2"), hl: ["sec"],
+      text: ["Here the secondary seal is dirty on its high pressure side, where the nitrogen comes in.",
+             "Check if the nitrogen is free of oil."] },
+    { title: "Secondary vent", set: T("svent"), hl: ["sec"],
+      text: ["Now the low pressure side of the secondary seal is dirty. Water and dirt ran back from the vent line.",
+             "Drain the vent line at its low point and protect the outlet from rain."] },
+    { title: "Bearing oil", set: T("oil"), hl: ["sec"],
+      text: ["Oil crossed the separation seal and crept along the sleeve to the secondary seal.",
+             "The animation Separation Seals shows how this happens."] },
+    { title: "Assembly grease", set: T("grease"), hl: ["sec"],
+      text: ["This dirt was there from the first day. Use only a thin film of grease on the O-rings and in the sleeve."] }
+  ]},
+  { name: "Broken Faces", steps: [
+    { title: "When the faces break", set: B({ dmg: 100, sol: 50 }), hl: ["zoom", "face"],
+      text: ["The faces are worn or broken, mostly on the primary seal. Drive pins can be sheared off.",
+             "Dust from the broken parts covers everything. It can hide the first cause."] },
+    { title: "How it comes to this", set: B({ dmg: 60, liq: 40, run: 0 }), hl: ["zoom", "card"],
+      text: ["Often the seal was damaged before, by contamination over a long time and repeated contact.",
+             "Then a small trace of liquid is enough. The faces do not lift off, the torque gets too high, and the seal breaks at or shortly after start-up."] }
+  ]},
+  { name: "Find the Source", steps: [
+    { title: "Your turn", set: B({ quiz: 1, panel: "src" }), hl: ["srcs"],
+      text: ["A seal is on the workbench. Look at the traces in the section and in the close-up.",
+             "Which side of which seal is dirty? Where do the traces start? What substance is it?",
+             "Then choose the source from the list."] }
+  ]},
+  { name: "Summary", steps: [
+    { title: "What to remember", set: B({ osc: 1 }), hl: [],
+      text: ["Leakage that jumps up and down: think of liquid. Leakage that slowly falls: think of filled grooves.",
+             "A stuck ring opens the gap or makes the faces touch.",
+             "Dirt or contact makes the faces hot. Heat means wear, and in the end broken faces.",
+             "Dirt on the high pressure side came with the gas. Dirt on the low pressure side came from the vent, or formed in the seal.",
+             "Look before you clean: seal cavity, filter, pipes."] }
+  ]}
+];
+
+/* =========================================================================
+   ENGINE
+   ========================================================================= */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = $('stage'), W = 1980, H = 1080;
+  function fit() {
+    var s = Math.min(innerWidth / W, innerHeight / H);
+    stage.style.transform = 'scale(' + s + ') translate(-50%, -50%)';
+  }
+  addEventListener('resize', fit); fit();
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+  function rnd(seed) { return function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; }
+
+  // ---- model: zr shaft position, zs position of the stationary ring, both in µm, h gap ----
+  var S = Object.assign({}, BASE), X, M = MODEL, paused = false, speed = 1, clk = 0, hist = [], nextS = 0;
+  function start() {
+    X = { T: S.run ? M.T.run : M.T.stop, n: S.run, zr: S.z, zs: S.z + M.h, h: M.h, q: 1, dmg: S.dmg / 100, stuck: 0, jerk: 0, heat: 0, age: 0, osc: 0 }; hist = []; nextS = clk;
+    if (S.dep > M.free && S.z) { X.zr = 0; X.zs = M.h; }       // the ring sticks first, then the shaft moves
+    if (!S.run) { X.zs = S.z + .15; X.h = .15; X.q = .1; }
+  }
+  function beat(t) { var u = t % 1.7, g = function (c, w) { return Math.exp(-Math.pow((u - c) / w, 2)); }; return g(.35, .09) + .6 * g(.65, .08); }
+  function holds() { return Math.max(0, (S.dep - M.free) / (100 - M.free)) * M.hold; }
+  function advance(dt) {
+    var k = function (a, b, tau) { return a + (b - a) * Math.min(1, dt / tau); }, L = S.liq / 100, so = S.sol / 100;
+    clk += dt; X.age += dt; X.n = k(X.n, S.run, S.run ? 1.2 : .8);
+    X.osc = S.osc ? X.osc + dt : 0; X.zr = k(X.zr, (X.age < 1.2 && holds() ? 0 : S.z) + (S.osc ? M.move * Math.sin(X.osc * 1.1) : 0), .5);
+    if (X.n < .04 && L > .25) X.stuck = 1;
+    if (X.stuck && X.n > .15) { X.stuck = 0; X.jerk = 1; X.dmg = Math.min(1, X.dmg + .4); }
+    X.jerk = Math.max(0, X.jerk - dt / 5);
+    var lift = clamp((X.n - .1) / .5, 0, 1), h0 = .1 + lift * (M.h - .1) * (1 - .97 * Math.pow(so, 1.3)) * (1 - .55 * L) + lift * L * 5.5 * beat(clk);
+    var hold = holds(), e = X.zr + h0 - X.zs, lo = -hold, hi = hold * .5;   // the film pushes back harder than the springs
+    if (e < lo) X.zs = k(X.zs, X.zs + e - lo, .05); else if (e > hi) X.zs = k(X.zs, X.zs + e - hi, .05);
+    if (X.zs < X.zr) X.zs = X.zr;
+    X.h = X.zs - X.zr; X.touch = X.h < .35 && X.n > .2;
+    var H = M.T, br = X.dmg >= M.broken;               // heat makes wear, wear makes more heat
+    X.T = k(X.T, Math.min(H.max, H.stop + X.n * (H.run - H.stop + H.liq * L + H.sol * Math.pow(so, 1.2) + (X.touch ? H.touch : 0) + H.worn * X.dmg + (br ? H.broken : 0))), X.n > .3 ? 4 : 7);
+    if (X.n > .2 && X.T > H.hot) X.dmg = Math.min(1, X.dmg + dt * Math.min(M.wearMax, M.wear * Math.pow((X.T - H.hot) / 100, 1.2)));
+    X.heat = clamp((X.T - 70) / 130, 0, 1);
+    X.q = k(X.q, Math.min(20, Math.pow(X.h / M.h, 3) + X.dmg * (1 + 6 * X.n) + (br ? 5 * X.n : 0)), .1);
+    if (clk >= nextS) { hist.push([clk, X.q, X.T]); if (hist.length > 450) hist.shift(); nextS = clk + .1; }
+  }
+
+  // ---- traces of contamination: rough lines on the surfaces, in artwork coordinates ----
+  function rough(d, seed, amp, step) {       // d: 'x,y x,y ...|x,y ...'
+    var r = rnd(seed); return d.split('|').map(function (part) {
+      var p = part.trim().split(' ').map(function (q) { return q.split(',').map(Number); }), o = '';
+      p.forEach(function (a, i) { if (!i) { o = 'M' + a.join(' '); return; } var b = p[i - 1], n = Math.max(1, Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / step)); for (var j = 1; j <= n; j++) o += 'L' + (b[0] + (a[0] - b[0]) * j / n + (r() - .5) * amp).toFixed(1) + ' ' + (b[1] + (a[1] - b[1]) * j / n + (r() - .5) * amp).toFixed(1); });
+      return o;
+    });
+  }
+  function trace(g, d, col, w, amp, step) {
+    rough(d, 7, amp, step).forEach(function (p) {
+      if (col === '#f6f3df') el('path', { d: p, 'class': 'tr', fill: 'none', stroke: '#6b6f73', 'stroke-width': w * 1.35, 'stroke-linejoin': 'round', pathLength: 1 }, g);
+      el('path', { d: p, 'class': 'tr', fill: 'none', stroke: col, 'stroke-width': w, 'stroke-linejoin': 'round', pathLength: 1 }, g);
+    });
+  }
+  var PUP = '541,883 559,881 603,881|604,885 618,885 618,877|640,877 640,889 648,889|656,877 667,877|679,877 679,893 692,893|692,921 679,921 679,935 660,935';
+  var SUP = '812,881 836,881 880,881|881,885 896,885 896,878|917,890 926,890|933,877 946,877|960,877 960,896 973,896|973,922 960,922 960,935 938,935';
+  var PDN = '604,959 604,949 619,949 619,934 631,934|631,937 631,955 695,955|606,956 620,960 724,960', SDN = '881,959 881,949 896,949 896,934 908,934|908,937 908,955 973,955 980,926|893,957 903,963 1038,963';
+  var VENTP = '631,750 631,762 623,769 623,783|671,750 671,762 676,769 676,783|629,785 654,811 693,842 687,842 687,861 703,870 703,928 696,947|679,785 731,842 733,842 733,861 726,870 726,947';
+  var TR = {
+    proc: '323,979 351,979 351,970 374,969 382,983 393,969 403,983 413,969 423,983 434,969 444,983 454,969 464,983 474,969 478,968|478,968 478,810|267,880 267,937 322,939|529,867 565,867 587,875 602,875|537,885 515,932 515,1000|' + PUP,
+    gas: '488,750 488,783 487,803|542,750 542,783 534,785|533,808 530,816 530,867 565,867 587,875 602,875|556,855 627,855 634,861|478,806 478,880|537,885 515,932|' + PUP,
+    vent: VENTP + '|' + PDN, powder: PDN + '|694,948 703,928 703,870 687,861|726,947 726,870 733,861',
+    n2: '780,745 780,757 774,763 774,779 780,779 790,860|826,745 826,757 828,763 828,779 821,779 828,860 864,860 864,877|789,880 777,946|767,874 789,874|812,882 791,959 772,959|' + SUP,
+    svent: '1050,750 1050,843 1003,892 981,892|1069,750 1069,805 1089,805 1089,820|1057,860 1057,944 1069,958 1089,958|' + SDN,
+    oil: '1220,962 1090,962|1238,964 1050,964|1092,950 1092,930|1218,950 1218,930|981,893 981,926|' + SDN,
+    grease: '541,1008 640,1008 780,1008 990,1008|545,783 600,783|690,779 770,779|868,773 930,773|603,1006 603,962|604,948 604,886|881,960 881,886'
+  };
+  var wet = function () { return S.panel === 'seal' && S.liq > Math.max(S.sol, S.dep); };
+  function drawTraces() {
+    var g = $('dep'); g.innerHTML = ''; ['zDepR', 'zDepRo', 'zDepS'].forEach(function (i) { $(i).innerHTML = ''; });
+    if (!S.src) return; var s = SOURCES[S.src], c = wet() ? '#2f6fa8' : s.col, faint = S.panel === 'src' ? 1 : .55;
+    g.setAttribute('transform', 'translate(-153.8 -560) scale(1.02)'); g.setAttribute('opacity', faint);
+    trace(g, TR[S.src], c, 4, 2.6, 4);
+    var z = function (id, d) { $(id).setAttribute('opacity', faint); trace($(id), d, c, 2.2, 1.3, 2.2); };
+    if (s.side === 'up') { z('zDepRo', '532,883 558,883|559,881 602,881'); z('zDepS', '604,885 618,885 618,865|640,866 640,889 648,889|650,887 655,887 655,877 667,877'); z('zDepR', '604,877 618,877|679,877 679,893 692,893|692,922 679,922 679,935 664,935'); }
+    if (s.side === 'dn') { z('zDepRo', '603.500,959 603.500,950|606,960 700,960'); z('zDepS', '604,949 619,949 619,933 632,933'); z('zDepR', '631,937 631,955 700,955'); }
+    if (s.side === 'face') { z('zDepRo', '603,884 603,958'); z('zDepS', '603.500,888 603.500,947'); }
+  }
+  function drawHang() {                       // dirt at the dynamic sealing element
+    var g = $('zHang'), r = rnd(11), n = Math.round(S.dep * .55); g.innerHTML = '';
+    for (var i = 0; i < n; i++) el('circle', { cx: (659 + r() * r() * 19).toFixed(1), cy: (935.6 - r() * r() * 7).toFixed(1), r: (.7 + r() * .9).toFixed(2), fill: i % 3 ? '#8a4f1d' : '#5a3210', stroke: 'none' }, g);
+    for (i = 0; i < n / 2; i++) el('circle', { cx: (640 + r() * 9).toFixed(1), cy: (935.8 - r()).toFixed(1), r: (.5 + r() * .5).toFixed(2), fill: '#8a4f1d', stroke: 'none' }, g);
+  }
+
+  // ---- particles in the section ----
+  var OUTP = '603.500,886 603.500,952 625,957 690,958 714,945 714,850 700,842 660,800 651,783 651,745', OUTS = '880.500,886 880.500,955 900,959 1000,959 1030,900 1053,846 1060,745';
+  function poly(d) { var p = d.split(' ').map(function (q) { return q.split(',').map(Number); }), o = []; for (var i = 1; i < p.length; i++) { var a = p[i - 1], b = p[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]))); for (var j = 0; j < n; j++) o.push([1.02 * (a[0] + (b[0] - a[0]) * j / n) - 153.8, 1.02 * (a[1] + (b[1] - a[1]) * j / n) - 560]); } return o; }
+  var streams = [];
+  function stream(d, n, col, on, w, r) {
+    var it = []; for (var i = 0; i < n; i++) it.push({ u: (i + .4 * Math.random()) / n, o: Math.random() * 2 - 1, el: el('circle', { r: r || 3.4, stroke: '#4f5a64', 'stroke-width': .8 }, $('dots')) });
+    streams.push({ p: poly(d), it: it, col: col, on: on, w: w });
+  }
+  stream('515,745 515,800 505,860 500,930 470,976 330,985 310,975', 22, '#ffe08a', function () { return S.src !== 'proc'; }, 9);
+  stream('515,745 505,830 535,874 590,880', 12, '#ffe08a', function () { return 1; }, 7);
+  stream(OUTP, 18, '#f1e27a', function () { return 1; }, 3);
+  stream('803,745 805,860 860,868 881,880', 12, '#7ed696', function () { return 1; }, 9);
+  stream('805,870 785,950 712,953 714,850 700,842 660,800 651,745', 14, '#7ed696', function () { return 1; }, 4);
+  stream(OUTS, 14, '#7ed696', function () { return 1; }, 3);
+  stream('1158,745 1158,865 1130,875 1130,900 1142,961 1050,961 1053,846 1060,745', 16, '#78c4f0', function () { return 1; }, 4);
+  stream('1158,745 1158,865 1190,875 1190,900 1172,961 1240,961', 12, '#78c4f0', function () { return 1; }, 4);
+  var DIRT = { proc: ['200,900 230,985 320,987 480,986 500,920 520,875 590,880'], gas: ['515,745 505,830 535,874 590,880', '515,745 508,880 497,940'], vent: ['651,745 651,790 700,842 714,860 714,945 690,958 625,957 606,952'],
+    powder: ['603.500,900 603.500,952 625,957 690,958 714,945 714,850'], n2: ['803,745 805,860 860,868 881,880', '803,745 805,870 785,950'], svent: ['1060,745 1053,846 1030,900 1000,959 900,960 883,955'], oil: ['1240,961 1050,961 1030,955 900,960 883,955'], grease: ['640,1008 604,1008 603,962 603.500,890'] };
+  Object.keys(DIRT).forEach(function (k) { DIRT[k].forEach(function (d) { stream(d, 20, function () { return wet() ? '#2f7fd8' : SOURCES[k].col; }, function () { return S.src === k && !S.quiz; }, k === 'grease' ? 1 : 5, 3.8); }); });
+  function drawStreams(dt) {
+    streams.forEach(function (s) {
+      var on = s.on(), v = dt * 75 / s.p.length;
+      s.it.forEach(function (p) {
+        p.el.setAttribute('opacity', on && !S.quiz ? 1 : 0); if (!on) return; p.u = (p.u + v) % 1;
+        var i = Math.min(s.p.length - 2, Math.floor(p.u * (s.p.length - 1))), m = s.p[i], b = s.p[i + 1], dx = b[0] - m[0], dy = b[1] - m[1], l = Math.hypot(dx, dy) || 1, w = Math.abs(m[1] - 420) < 1 || m[1] > 408 ? Math.min(2, s.w) : s.w;
+        p.el.setAttribute('fill', s.col.call ? s.col() : s.col); p.el.setAttribute('cx', (m[0] - dy / l * p.o * w).toFixed(1)); p.el.setAttribute('cy', (m[1] + dx / l * p.o * w).toFixed(1));
+      });
+    });
+  }
+  [[487, 543, '#ffd75e'], [630, 672, '#dfe39a'], [780, 826.5, '#aee7bd'], [1050, 1070, '#cfe6f2'], [1140.5, 1176, '#a9dcf5']].forEach(function (p) { el('rect', { x: 1.02 * p[0] - 153.8, y: 166, width: 1.02 * (p[1] - p[0]), height: 33, fill: p[2] }, $('pipes')); });
+
+  // ---- close-up ----
+  var U = .5, gasP = [], dirtP = [], r0 = rnd(5);            // U: artwork units per µm
+  for (var i = 0; i < 46; i++) gasP.push({ u: i / 46, o: r0() * 2 - 1, r: r0(), el: el('circle', { r: 4.5, stroke: '#4f5a64', 'stroke-width': .9 }, $('zdots')) });
+  for (i = 0; i < 34; i++) dirtP.push({ a: r0() * 6, r: r0(), x: 0, y: 0, el: el('circle', { r: 2.5 + r0() * 3, stroke: '#1c2630', 'stroke-width': .6 }, $('zdots')) });
+  dirtP.forEach(function (p, i) { var a = [[536, 868, 60, 12], [642, 880, 6, 6], [670, 880, 7, 48], [536, 866, 66, 14]][i % 4]; p.x = a[0] + r0() * a[2]; p.y = a[1] + r0() * a[3]; });
+  function drawZoom(dt) {
+    var s = S.src && S.panel === 'src' ? SOURCES[S.src].at : 'p', sec = s === 's', xr = X.zr * U, xf = 603 + xr, gapU = Math.max(.25, X.h * U), sh = xr + gapU;
+    $('zUp').setAttribute('fill', sec ? '#aee7bd' : '#ffd75e'); $('zDn').setAttribute('fill', sec ? '#cfe6f2' : '#e6e9a8');
+    $('zTitle').textContent = 'CLOSE-UP: ' + (sec ? 'SECONDARY' : 'PRIMARY') + ' SEAL';
+    $('zRot').setAttribute('transform', 'translate(' + xr.toFixed(2) + ' 0)'); $('zSta').setAttribute('transform', 'translate(' + sh.toFixed(2) + ' 0)');
+    drawZoom.sp = ((drawZoom.sp || 0) + dt * 40 * X.n) % 16; $('zSpin').setAttribute('y', 966 - 0); document.getElementById('pSpin').setAttribute('patternTransform', 'translate(0 ' + (-drawZoom.sp).toFixed(1) + ')');
+    var x0 = 667 + sh, d = 'M' + x0.toFixed(2) + ' 898', n = 5; for (var i = 1; i <= n * 2; i++) d += 'L' + (x0 + (693 - x0) * i / (n * 2)).toFixed(2) + ' ' + (i % 2 ? 918 : 898); $('zSpr').setAttribute('d', d);
+    $('zClog').setAttribute('opacity', (S.sol / 100).toFixed(2)); $('zCrk').setAttribute('opacity', clamp((X.dmg - .35) * 2.2, 0, 1).toFixed(2));
+    ['zLiq', 'zHeat'].forEach(function (k) { $(k).setAttribute('x', k === 'zLiq' ? xf : xf - 3.5); $(k).setAttribute('width', k === 'zLiq' ? gapU : gapU + 7); });
+    $('zWear').setAttribute('width', (2.4 * X.dmg).toFixed(2)); $('zChip').setAttribute('opacity', X.dmg >= M.broken ? 1 : 0);
+    $('zLiq').setAttribute('opacity', (S.liq / 100 * .85).toFixed(2)); $('zHeat').setAttribute('opacity', (X.heat * .5).toFixed(2));
+    var a = clamp(.12 + .3 * Math.sqrt(X.q), 0, 1), v = dt * (.1 + .12 * Math.min(4, X.q));
+    gasP.forEach(function (p) {
+      p.u = (p.u + v) % 1; var show = !S.quiz && p.r < a && X.q > .12, x, y, u = p.u; p.el.setAttribute('opacity', show ? 1 : 0); if (!show) return;
+      if (u < .3) { var t = u / .3; x = 545 + xr * t + (58 + gapU / 2) * t; y = 872 + p.o * 6 * (1 - t) + 12 * t * t; }
+      else if (u < .65) { x = xf + gapU / 2 + p.o * Math.max(0, gapU / 2 - 1); y = 884 + (u - .3) / .35 * 66; }
+      else { t = (u - .65) / .35; x = xf + gapU / 2 + t * 95; y = 950 + 7 * Math.min(1, t * 5) + p.o * (t > .2 ? 1 : 0); }
+      p.el.setAttribute('fill', sec ? '#7ed696' : '#ffd23c'); p.el.setAttribute('cx', (4 * x - 2100).toFixed(1)); p.el.setAttribute('cy', (4 * y - 2802).toFixed(1));
+    });
+    var dirty = S.quiz ? 0 : Math.max(S.liq, S.sol, S.dep) / 100, liq = S.liq > Math.max(S.sol, S.dep);
+    dirtP.forEach(function (p) { p.a += dt; var on = p.r < dirty; p.el.setAttribute('opacity', on ? .95 : 0); if (!on) return; p.el.setAttribute('fill', liq ? '#2f7fd8' : '#8a4f1d'); p.el.setAttribute('cx', (4 * (p.x + Math.sin(p.a) * 1.6) - 2100).toFixed(1)); p.el.setAttribute('cy', (4 * (p.y + Math.cos(p.a * .8) * 1.4) - 2802).toFixed(1)); });
+    var hold = holds(), m = S.quiz ? ['Seal on the workbench', 0] : X.stuck ? ['Liquid holds the faces together', 1] : X.jerk > .1 ? ['Start with stuck faces: high torque at the drive tangs', 1] : X.dmg >= M.broken ? ['Broken faces', 1] : X.n < .1 ? ['At standstill: faces closed', 0] : X.touch ? ['The faces touch', 1] : hold > 1 && X.h > 4.5 ? ['The ring is stuck: gap open', 1] : S.liq > 25 ? ['Gap unstable', 1] : S.sol > 35 ? ['Gap too small', 1] : ['Stable gas film', 0];
+    if (drawZoom.m !== m[0]) { drawZoom.m = m[0]; $('zMsg').textContent = m[0]; $('zMb').setAttribute('width', $('zMsg').getComputedTextLength() + 24); } $('zMsg').setAttribute('fill', m[1] ? '#d0321d' : S.quiz ? '#1c2630' : '#1f7a43');
+    $('rK').textContent = S.quiz ? '-' : Math.round(X.T) + ' °C'; $('rK').classList.toggle('alarm', !S.quiz && X.T > M.T.hot);
+    $('rH').textContent = S.quiz ? '-' : X.h.toFixed(1) + ' µm'; $('rQ').textContent = S.quiz ? '-' : X.q >= 10 ? '> 10 ×' : X.q.toFixed(1) + ' ×'; $('rQ').classList.toggle('alarm', X.q > M.alarm && !S.quiz); $('rH').classList.toggle('alarm', !S.quiz && X.n > .5 && (X.h < 1 || X.h > 5));
+  }
+
+  // ---- face of the rotating ring ----
+  var fr = el('g', {}, $('gF')), fg = [], fs, fl, fb, fd;
+  (function () {
+    var P = function (r, a) { a *= Math.PI / 180; return (r * Math.cos(a)).toFixed(1) + ' ' + (r * Math.sin(a)).toFixed(1); };
+    el('circle', { r: 102, fill: '#ffb10f', stroke: '#1c2630', 'stroke-width': 1.5 }, fr); el('circle', { r: 58, fill: '#f7f9fb', stroke: '#1c2630', 'stroke-width': 1.5 }, fr);
+    for (var i = 0; i < 12; i++) { var a = i * 30, d = 'M' + P(101, a - 3) + 'L' + P(85, a - 3.6) + 'L' + P(85, a - 11) + 'A85 85 0 0 0 ' + P(85, a - 11) + 'L' + P(75, a - 11) + 'A75 75 0 0 1 ' + P(75, a + 11) + 'L' + P(85, a + 11) + 'L' + P(85, a + 3.6) + 'L' + P(101, a + 3) + 'Z'; el('path', { d: d, fill: '#fff3d0', stroke: '#1c2630', 'stroke-width': .8 }, fr); fg.push(el('path', { d: d, fill: '#7a4e22', opacity: 0 }, fr)); }
+    fs = el('g', { fill: 'none', stroke: '#3b2a12' }, fr); [62, 66, 69, 73, 78, 82, 88, 92, 97].forEach(function (r, i) { el('circle', { r: r, 'stroke-width': i % 2 ? 1 : 2, 'stroke-dasharray': (120 + i * 37) + ' ' + (20 + i * 9) }, fs); });
+    fl = el('g', { fill: '#2f7fd8' }, fr); var r = rnd(3); for (i = 0; i < 26; i++) { var q = P(63 + r() * 34, r() * 360).split(' '); el('ellipse', { cx: q[0], cy: q[1], rx: 4 + r() * 7, ry: 3 + r() * 4 }, fl); }
+    fd = el('circle', { fill: 'none', 'stroke-width': 8, 'stroke-dasharray': '17 3 9 2 26 4' }, fr);
+    fb = el('g', { fill: '#f7f9fb', stroke: '#5b0c00', 'stroke-width': 1.6 }, fr); [20, 110, 205, 300].forEach(function (a) { el('path', { d: 'M' + P(103, a) + 'L' + P(90, a + 4) + 'L' + P(84, a + 13) + 'L' + P(93, a + 17) + 'L' + P(103, a + 24) + 'Z' }, fb); el('path', { d: 'M' + P(84, a + 13) + 'L' + P(74, a + 9) + 'L' + P(66, a + 15) + 'L' + P(58, a + 11), fill: 'none' }, fb); });
+  })();
+  function drawFace(dt) {
+    fr.a = ((fr.a || 0) + (S.quiz ? 0 : dt * 90 * X.n)) % 360; fr.setAttribute('transform', 'rotate(' + fr.a.toFixed(1) + ')');
+    fg.forEach(function (p, i) { p.setAttribute('opacity', clamp(S.sol / 100 * 1.15 - (i % 3) * .08, 0, 1).toFixed(2)); });
+    fs.setAttribute('opacity', clamp(X.dmg * 1.3, 0, 1).toFixed(2)); fl.setAttribute('opacity', (S.liq / 100 * .8).toFixed(2)); fb.setAttribute('opacity', X.dmg >= M.broken ? 1 : 0);
+    var s = S.src && S.panel === 'src' ? SOURCES[S.src] : null; fd.setAttribute('opacity', s ? .9 : 0);
+    if (s) { fd.setAttribute('stroke', s.col); fd.setAttribute('r', s.side === 'up' ? 99 : s.side === 'dn' ? 62 : 80); fd.setAttribute('stroke-width', s.side === 'face' ? 40 : 8); if (s.side === 'face') fd.setAttribute('opacity', .55); }
+    var t = s ? [[{ up: 'outer edge dirty', dn: 'inner edge dirty', face: 'grease on the face' }[s.side], 1]] : [[S.sol > 60 ? 'grooves filled' : S.sol > 10 ? 'dirt in the grooves' : 'grooves clean', S.sol > 10], [S.liq > 10 ? 'wet faces' : 'faces dry', S.liq > 10], [X.dmg >= M.broken ? 'face broken' : X.dmg > .5 ? 'deep scratches' : X.dmg > .08 ? 'scratches' : 'no scratches', X.dmg > .08]], key = JSON.stringify(t);
+    if (drawFace.k !== key) { drawFace.k = key; $('fTxt').innerHTML = ''; t.forEach(function (l, i) { el('circle', { cx: 946, cy: 895 + i * 34, r: 5, fill: l[1] ? '#d0321d' : '#2fa35c' }, $('fTxt')); el('text', { x: 960, y: 900 + i * 34 }, $('fTxt')).textContent = l[0]; }); }
+  }
+
+  // ---- leakage chart ----
+  var CX = 740, CW = 325, TM = 250, TW = 40, CY = 762, CH = 150, YM = 10, Yq = function (v) { return CY - Math.min(v, YM * 1.02) / YM * CH; };
+  [0, 5, 10].forEach(function (v) { el('path', { d: 'M' + CX + ' ' + Yq(v) + 'h' + CW, stroke: '#dfe5ea' }, $('gT')); el('text', { x: CX - 7, y: Yq(v) + 4, 'text-anchor': 'end', 'class': 'ax' }, $('gT')).textContent = v; el('text', { x: CX + CW + 7, y: Yq(v) + 4, 'class': 'ax', style: 'fill:#8e3fa8' }, $('gT')).textContent = v / YM * TM; });
+  [['alarm', '#e08a00'], ['trip', '#d0321d']].forEach(function (k) { el('path', { d: 'M' + CX + ' ' + Yq(M[k[0]]) + 'h' + CW, stroke: k[1], 'stroke-width': 1.6, 'stroke-dasharray': '7 5' }, $('gT')); el('text', { x: CX + 4, y: Yq(M[k[0]]) - 5, 'font-size': 13, 'font-weight': 700, fill: k[1] }, $('gT')).textContent = k[0]; });
+  el('text', { x: CX + CW, y: 779, 'text-anchor': 'end', 'class': 'ax' }, $('gT')).textContent = 'now'; el('text', { x: CX, y: 779, 'class': 'ax' }, $('gT')).textContent = TW + ' s ago';
+  function drawTrend() {
+    [['lT', 1, 1], ['lH', 2, YM / TM]].forEach(function (l) { var d = ''; hist.forEach(function (h) { var x = clk - h[0]; if (x <= TW) d += (d ? 'L' : 'M') + (CX + (1 - x / TW) * CW).toFixed(1) + ' ' + Yq(h[l[1]] * l[2]).toFixed(1); }); $(l[0]).setAttribute('d', S.quiz ? 'M0 0' : d || 'M0 0'); });
+  }
+
+  // ---- panel: state of the seal, or findings ----
+  var quiz = { order: [], i: 0, tries: 0, ok: 0, done: 0, solved: false, wrong: {} };
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function paras(t) { return t.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join(''); }
+  function findings(s, why) { return '<div class="fnd"><b>Substance</b><span>' + esc(s.what) + '</span></div>' + (why ? '<div class="fnd"><b>Traces</b><span>' + esc(s.found) + '</span></div><div class="fnd"><b>Possible causes</b><ul>' + s.why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul></div>' : ''); }
+  function drawPanel() {
+    var h, s = SOURCES[S.src];
+    if (S.quiz) h = '<h4>Case ' + (quiz.done + (quiz.solved ? 0 : 1)) + '<span class="score">right at the first try: ' + quiz.ok + ' of ' + quiz.done + '</span></h4>' + findings(s, quiz.solved) + (quiz.solved ? '<button class="newc" id="newc">Next case</button>' : '<div class="fnd hint">' + (quiz.tries ? 'Not this one. ' + (s.at === 'p' ? 'Look at the primary seal. ' : 'Look at the secondary seal. ') + 'Where do the traces start?' : 'The seal was taken out for inspection. Choose the source below.') + '</div>');
+    else if (S.panel === 'src' && s) h = '<h4>Found at the inspection</h4>' + findings(s, true);
+    else {
+      var j = S.liq > 25 && X.n > .5 && X.dmg < M.broken, hold = holds(), w = verdict(), t = [['Leakage', X.q > M.trip ? 'TRIP' : X.q > M.alarm ? 'ALARM' : X.n > .5 && !j && X.q < .5 ? 'low' : 'normal', X.q > M.trip ? 'trip' : X.q > M.alarm || X.n > .5 && !j && X.q < .5 ? 'warn' : ''], ['Leakage signal', j ? 'jumps' : 'steady', j ? 'warn' : ''], ['Stationary ring', hold > 1 ? 'stuck' : 'moves freely', hold > 1 ? 'trip' : ''], ['Seal faces', X.dmg >= M.broken ? 'broken' : X.touch ? 'contact' : X.stuck ? 'stuck together' : X.dmg >= M.broken ? 'broken' : X.dmg > .08 ? 'worn ' + Math.round(X.dmg * 10) * 10 + ' %' : 'fine', X.touch || X.stuck || X.dmg >= M.broken ? 'trip' : X.dmg > .08 ? 'warn' : '']];
+      h = '<h4>State of the seal</h4><div class="tiles">' + t.map(function (a) { return '<div class="tile ' + a[2] + '">' + a[0] + '<br>' + a[1] + '</div>'; }).join('') + '</div><div class="read"><b>' + w[0] + '</b>' + w[1] + '</div>';
+    }
+    if (drawPanel.h !== h) { drawPanel.h = h; $('panel').innerHTML = h; if ($('newc')) $('newc').onclick = nextCase; }
+  }
+  function verdict() {
+    if (X.stuck) return ['Do not start', 'Liquid holds the faces together. A start can damage the drive tangs and the faces.'];
+    if (X.jerk > .1) return ['Damaged at start-up', 'The drive tangs had to tear the faces apart.'];
+    if (X.dmg >= M.broken) return ['The seal has failed', 'Stop and change the seal. Then look for the first cause.'];
+    if (X.touch) return [holds() > 1 ? 'Hang-up: the faces touch' : 'No gas film', holds() > 1 ? 'The shaft moved towards the ring, and the ring cannot give way.' : 'The grooves are full. The faces rub and wear.'];
+    if (holds() > 1 && X.h > 4.5) return ['Hang-up: the gap is open', 'The shaft moved away, and the ring cannot follow.'];
+    if (holds() > 1) return ['The ring is stuck', 'The gap looks fine only as long as the shaft does not move.'];
+    if (S.liq > 25 && X.n > .3) return ['Signs of liquid', (X.T > M.T.hot ? 'The faces are hot and wear. ' : '') + 'Check the filter, the drains and the dew point of the seal gas.'];
+    if (S.sol > 35) return [X.q < 1 ? 'Leakage lower than normal' : 'The faces are wearing', 'The grooves are filling up. ' + (X.T > M.T.hot ? 'The faces are hot and wear. ' : '') + 'Check the seal gas filter.'];
+    if (X.dmg > .08) return ['Permanent damage', 'Cleaning does not repair the faces.'];
+    if (X.n < .3) return ['Standstill', 'The faces are closed. Clean faces will separate again at the next start.'];
+    if (S.sol > 5 || S.dep > 5) return ['Still normal', 'The first dirt is there, but the readings do not show it yet.'];
+    return ['Clean seal', 'The gap stays at about 3 µm and the leakage is steady.'];
+  }
+
+  // ---- list of sources, also the answers of the exercise ----
+  Object.keys(SOURCES).forEach(function (k, i) {
+    var b = document.createElement('button'); b.textContent = SOURCES[k].name; SOURCES[k].btn = b; $('srcL').appendChild(b);
+    b.onclick = function () {
+      if (S.quiz) { if (quiz.solved) return; if (k === S.src) { quiz.solved = true; quiz.done++; if (!quiz.tries) quiz.ok++; } else { quiz.tries++; quiz.wrong[k] = 1; } }
+      else { S.src = k; S.panel = 'src'; S.liq = S.sol = S.dep = S.dmg = 0; S.run = 1; S.z = 0; start(); setHighlights([]); }
+      sync();
+    };
+  });
+  function nextCase() {
+    if (quiz.i >= quiz.order.length) { var last = S.src; quiz.order = Object.keys(SOURCES).sort(function () { return Math.random() - .5; }); if (quiz.order[0] === last) quiz.order.push(quiz.order.shift()); quiz.i = 0; }
+    S.src = quiz.order[quiz.i++]; quiz.tries = 0; quiz.solved = false; quiz.wrong = {}; X.age = 0; sync();
+  }
+
+  // ---- card ----
+  var pc = function (v) { return Math.round(v) + ' %'; }, SL = { liq: pc, sol: pc, dep: pc, z: function (v) { return !+v ? 'middle' : Math.abs(v) + ' µm ' + (v > 0 ? 'to the bearing' : 'to the process'); } };
+  function sync() {
+    Object.keys(SL).forEach(function (k) { var v = S[k]; $('s_' + k).value = v; $('t_' + k).textContent = SL[k](v); });
+    [['bRun', 'run', 'running', 'stopped'], ['bOsc', 'osc', 'moving', 'none']].forEach(function (b) { $(b[0]).textContent = S[b[1]] ? b[2] : b[3]; $(b[0]).classList.toggle('on', !!S[b[1]]); });
+    $('card').classList.toggle('off', !!S.quiz); $('srcT').textContent = S.quiz ? 'Where did it come from?' : 'Where contamination comes from';
+    Object.keys(SOURCES).forEach(function (k) { var c = SOURCES[k].btn.classList; c.toggle('on', S.quiz ? quiz.solved && k === S.src : S.panel === 'src' && k === S.src); c.toggle('no', !!S.quiz && !!quiz.wrong[k]); });
+    drawTraces(); drawHang(); drawPanel();
+  }
+  function manual() { if (S.panel === 'src') { S.panel = 'seal'; S.src = 'gas'; } }
+  Object.keys(SL).forEach(function (k) { $('s_' + k).oninput = function () { manual(); S[k] = +this.value; sync(); }; });
+  $('bRun').onclick = function () { manual(); S.run = S.run ? 0 : 1; sync(); };
+  $('bOsc').onclick = function () { manual(); S.osc = S.osc ? 0 : 1; sync(); };
+  $('bNew').onclick = function () { S.liq = S.sol = S.dep = S.dmg = 0; S.src = null; S.panel = 'seal'; var z = S.z, zr = X.zr, n = X.n, o = X.osc; start(); X.n = n; X.zr = zr; X.osc = o; X.zs = zr + X.h; sync(); };
+
+  // ---- (i) buttons and highlights ----
+  var activeInfo = null;
+  Object.keys(COMPONENTS).forEach(function (k) {
+    var c = COMPONENTS[k], b = document.createElement('button');
+    b.className = 'info'; b.textContent = 'i'; b.title = c.title;
+    b.style.left = c.x + 'px'; b.style.top = c.y + 'px';
+    b.onclick = function () { showInfo(activeInfo === k ? null : k); };
+    stage.appendChild(b); c.btn = b;
+  });
+  var HL = { sec: [32, 189, 1086, 347], zoom: [32, 582, 656, 482], dyn: [470, 896, 112, 50], groove: [292, 720, 34, 172], spring: [560, 768, 116, 128], trend: [692, 558, 426, 238], face: [692, 792, 426, 272], card: [1142, 122, 406, 0], srcs: [1142, 0, 406, 0] };
+  function setHighlights(list) {
+    var g = $('highlights'); g.innerHTML = ''; HL.card[3] = $('card').offsetHeight + 16; HL.srcs[1] = $('srcs').offsetTop - 8; HL.srcs[3] = $('srcs').offsetHeight + 16;
+    (list || []).forEach(function (k) { var r = HL[k]; el('rect', { x: r[0], y: r[1], width: r[2], height: r[3], rx: 10, fill: 'none', stroke: '#0a86c8', 'stroke-width': 5, 'class': 'hl' }, g); });
+  }
+
+  // ---- chapters / steps ----
+  var ch = 0, st = 0, menu = $('menu');
+  CHAPTERS.forEach(function (c, i) {
+    var b = document.createElement('button'); b.textContent = c.name;
+    b.onclick = function () { go(i, 0); }; menu.appendChild(b);
+  });
+  function renderCaption() {
+    var cap = $('caption');
+    if (activeInfo) {
+      var c = COMPONENTS[activeInfo];
+      cap.innerHTML = '<button class="close" aria-label="Close">×</button><h3>' + esc(c.title) + '</h3>' + paras(c.text);
+      cap.querySelector('.close').onclick = function () { showInfo(null); };
+    } else {
+      var s = CHAPTERS[ch].steps[st], n = CHAPTERS[ch].steps.length;
+      cap.innerHTML = (n > 1 ? '<div class="stepno">' + esc(CHAPTERS[ch].name) + ' · ' + (st + 1) + ' / ' + n + '</div>' : '') +
+        '<h3>' + esc(s.title) + '</h3>' + paras(s.text);
+    }
+  }
+  function showInfo(k) {
+    activeInfo = k;
+    Object.keys(COMPONENTS).forEach(function (key) { COMPONENTS[key].btn.classList.toggle('on', key === k); });
+    renderCaption(); setHighlights(k ? [k] : CHAPTERS[ch].steps[st].hl);
+  }
+  function go(c, s) {
+    ch = c; st = s;
+    var steps = CHAPTERS[ch].steps;
+    Object.assign(S, steps[st].set); start(); if (S.quiz) { quiz = { order: [], i: 0, tries: 0, ok: 0, done: 0, solved: false, wrong: {} }; nextCase(); } else sync();
+    activeInfo = null;
+    Object.keys(COMPONENTS).forEach(function (k) { COMPONENTS[k].btn.classList.remove('on'); });
+    Array.prototype.forEach.call(menu.children, function (b, i) { b.classList.toggle('on', i === ch); });
+    renderCaption(); setHighlights(steps[st].hl);
+    var last = ch === CHAPTERS.length - 1 && st === steps.length - 1;
+    $('prev').disabled = ch === 0 && st === 0;
+    $('next').disabled = last;
+    $('navLbl').textContent = last ? '' : (st < steps.length - 1 ? 'Next' : 'Next: ' + CHAPTERS[ch + 1].name);
+  }
+  function step(dir) {
+    var n = CHAPTERS[ch].steps.length;
+    if (dir > 0) { if (st < n - 1) go(ch, st + 1); else if (ch < CHAPTERS.length - 1) go(ch + 1, 0); }
+    else { if (st > 0) go(ch, st - 1); else if (ch > 0) go(ch - 1, CHAPTERS[ch - 1].steps.length - 1); }
+  }
+  $('next').onclick = function () { step(1); };
+  $('prev').onclick = function () { step(-1); };
+  addEventListener('keydown', function (e) {
+    if (e.target.type === 'range') return;           // arrows move the slider there
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') step(1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') step(-1);
+  });
+
+  // ---- render ----
+  function render(dt) {
+    var grown = S.quiz ? 1 : clamp(X.age / 5, .02, 1); if (render.g !== grown || render.s !== S.src) { render.g = grown; render.s = S.src; }
+    Array.prototype.forEach.call(document.querySelectorAll('.tr'), function (p) { p.setAttribute('stroke-dasharray', grown >= 1 ? 'none' : grown.toFixed(3) + ' 2'); });
+    drawStreams(dt); drawZoom(dt); drawFace(dt); drawTrend(); if (!S.quiz) drawPanel();
+  }
+
+  // ---- loop ----
+  var last = performance.now();
+  function frame(t) {
+    var dt = Math.max(0, Math.min(0.05, (t - last) / 1000)); last = t;
+    if (!paused) { dt *= speed; advance(dt); render(dt); }
+    requestAnimationFrame(frame);
+  }
+  // optional deep link: ?ch=2&st=1  (chapter / step, 0-based); warm=5 skips ahead 5 s
+  var q = new URLSearchParams(location.search);
+  var qc = Math.min(CHAPTERS.length - 1, Math.max(0, +q.get('ch') || 0));
+  go(qc, Math.min(CHAPTERS[qc].steps.length - 1, Math.max(0, +q.get('st') || 0)));
+  for (var w = +q.get('warm') || 0; w > 0; w -= 0.05) { advance(0.05); render(0.05); }
+  render(0);
+  requestAnimationFrame(frame);
+
+  // ---- player bridge API (see assets/anim-bridge.js) ----
+  window.AnimAPI = {
+    width: W, height: H,
+    pause: function () { paused = true; },
+    play: function () { paused = false; last = performance.now(); },
+    setSpeed: function (s) { speed = s; },
+    goTo: function (c, s) { go(c, s || 0); }
+  };
+})();
+</script>
+</body>
+</html>

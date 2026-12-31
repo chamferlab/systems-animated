@@ -667,6 +667,63 @@ window.CATALOG = /*CATALOG-START*/
     "added": "2026-12-31"
   },
   {
+    "id": "dgs-drypac",
+    "title": "Drypac",
+    "subtitle": "Keeping seal gas dry by heating it",
+    "category": "dgs",
+    "summary": "Look inside a Drypac seal gas heater, see how the outlet temperature is controlled, and follow the gas through a conditioning skid with Cleanpac filter, Ampliflow booster and heater to the seal. A chapter on sulfur shows how heat keeps powder off the seal faces.",
+    "description": [
+      "A filter removes the liquid that is already in the seal gas. But the gas that leaves the filter is still at its dew point, and new liquid forms as soon as the pressure or the temperature falls. A Drypac heats the gas to at least 20 °C above its dew point.",
+      "The heater is shown in section: electric heating rods with the gas tube wound around them, and the temperature control. A third view shows the seal faces: sulfur that is dissolved in the gas becomes solid on the dam, near the inner edge, when the gas gets too cold. The second view shows the complete skid up to the primary seal of a tandem GASPAC, with the gas temperature and the dew point on the whole way. Change flow, temperature and liquid, switch parts on and off, and find four typical faults.",
+      "This animation is built in SVG and JavaScript. The design, the 20 °C superheat, the skid order and the sulfur curves come from the training slides; power, flows, times and faults are simplified examples, not design data."
+    ],
+    "keyPoints": [
+      "A filter takes out liquid, a heater keeps new liquid from forming.",
+      "The gas stays inside its own tube and never touches the heating rods.",
+      "The temperature is measured and controlled at the heater outlet.",
+      "Keep at least 20 °C (36 °F) superheat, all the way to the vent.",
+      "Sulfur can form a layer near the inner edge of the faces. It opens the gap and the leakage rises.",
+      "Heating the gas up to 120 °C has proved to be enough against sulfur.",
+      "The heater must be on before the compressor starts.",
+      "At standstill the gas must keep moving, or it cools down in the pipe."
+    ],
+    "chapters": [
+      "Overview",
+      "The Heater",
+      "Control",
+      "Filter and Heat",
+      "Sulfur",
+      "Stop and Start",
+      "Find the Fault",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through and the menu on the right to switch chapters. Switch between the heater, the complete skid and the seal faces at the top. Change the gas, the flow and the heater setting with the sliders, and switch heater, filter, compressor and booster on and off. In \"Find the Fault\" compare the readings and choose the cause.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "dry gas seal",
+      "DGS",
+      "Drypac",
+      "heater",
+      "superheat",
+      "dew point",
+      "sulfur",
+      "elemental sulfur",
+      "H2S",
+      "iron sulfide",
+      "deposit",
+      "condensation",
+      "seal gas",
+      "conditioning skid",
+      "Cleanpac",
+      "Ampliflow",
+      "temperature control",
+      "troubleshooting",
+      "exercise"
+    ],
+    "added": "2026-12-31"
+  },
+  {
     "id": "dgs-misalignment",
     "title": "Misalignment and Swash",
     "subtitle": "How a small tilt wears out the dynamic sealing element",

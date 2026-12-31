@@ -667,6 +667,55 @@ window.CATALOG = /*CATALOG-START*/
     "added": "2026-12-31"
   },
   {
+    "id": "dgs-misalignment",
+    "title": "Misalignment and Swash",
+    "subtitle": "How a small tilt wears out the dynamic sealing element",
+    "category": "dgs",
+    "summary": "See how a seal that is not square to the shaft moves forwards and backwards once per turn, and how this wears out the O-ring or PTFE lip behind the stationary ring.",
+    "description": [
+      "A dry gas seal must sit exactly square to the shaft. If the landing surface or the nut is not true, or the nut tilts in the clearance of its thread, the rotating part is tilted. With every turn it moves forwards and backwards. This is called swash.",
+      "The section shows a tandem GASPAC seal with the tilt much enlarged. A second section shows the thread and the nut, and how the clearance between them lets the nut tilt. The close-up shows the dynamic sealing element: a small movement only makes it flex, a larger one makes it rub on the retainer with every turn. Charts show the movement, the wear and the leakage.",
+      "This animation is built in SVG and JavaScript. The cause and the effect come from the training slides; the limits, wear and leakage values are simplified examples, not design data."
+    ],
+    "keyPoints": [
+      "A tilted seal moves forwards and backwards once per turn: swash.",
+      "Causes: landing surface not flat or not square, nut tilted in its thread clearance, thread not in line, deformed shaft nut.",
+      "The gas pressure presses the parts together with a great force and makes the error show.",
+      "Small movement: the dynamic sealing element flexes. Large movement: it rubs and wears.",
+      "The O-ring is worn flat, the PTFE lip becomes thin and torn. The leakage goes up.",
+      "Find the cause of the tilt before you fit a new element or seal."
+    ],
+    "chapters": [
+      "Overview",
+      "Causes",
+      "Swash",
+      "The Element",
+      "Wear",
+      "Find the Cause",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through and the menu on the right to switch chapters. Choose a cause with the buttons at the top. Change the assembly error (for the nut thread: the clearance), gas pressure and speed with the sliders, and switch between O-ring and PTFE lip seal. In \"Find the Cause\" the buttons at the top are the answers.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "dry gas seal",
+      "DGS",
+      "misalignment",
+      "swash",
+      "dynamic sealing element",
+      "O-ring",
+      "PTFE",
+      "lip seal",
+      "shaft nut",
+      "landing surface",
+      "wear",
+      "leakage",
+      "installation",
+      "exercise"
+    ],
+    "added": "2026-12-31"
+  },
+  {
     "id": "dgs-panel-troubleshooting",
     "title": "Gas Panel Troubleshooting",
     "subtitle": "Read the vents and alarms, find the cause",

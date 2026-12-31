@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misalignment and swash</title>
+<!-- Hand-built SVG + JavaScript. Wording and example values: CONTENT block of the <script>. -->
+<style>
+  :root {
+    --info-bg: #d3ebf8; --info-title: #0a86c8; --text: #1c2630; --muted: #8f9aa4;
+    --metal: #9aa1a8; --metal-dark: #6b737b; --metal-light: #d6dade; --accent: #0a86c8;
+  }
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  body { font-family: "Fira Sans", "Segoe UI", system-ui, -apple-system, Ubuntu, sans-serif; color: var(--text); }
+  #stage {
+    position: absolute; left: 50%; top: 50%; width: 1980px; height: 1080px;
+    transform-origin: 0 0; user-select: none;
+  }
+  #art { position: absolute; inset: 0; width: 1980px; height: 1080px; }
+  .title { position: absolute; left: 40px; top: 26px; font-size: 40px; font-weight: 600; font-style: italic; color: var(--info-title); }
+  .title small { display: block; font-size: 20px; font-weight: 500; color: var(--text); font-style: italic; margin-top: -2px; }
+
+  /* seal chamber readout */
+  .card {
+    box-sizing: border-box; position: absolute; left: 1150px; top: 130px; width: 390px; padding: 12px 14px 12px;
+    background: #f4f7f9; border: 1px solid #dfe5ea; border-radius: 10px; font-size: 14px;
+  }
+  .card .lbl { color: #5b6875; font-size: 13px; }
+  .card .big { font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .bar { position: relative; height: 10px; border-radius: 5px; margin: 10px 0 4px;
+    background: linear-gradient(90deg, #2f7fd8 15%, #d6e2ec 30%, #f1a03c 50%, #e2412b 80%); }
+  .bar .tsat { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #1c2630; }
+  .bar .dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+    background: #fff; border: 3px solid #1c2630; transition: left .1s linear; }
+  .scale { margin-top: 8px; display: flex; justify-content: space-between; font-size: 11px; color: #5b6875; }
+  .margin { margin-top: 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .margin.bad { color: #d0321d; }
+  .note { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* chapter menu */
+  .menu { position: absolute; left: 1580px; top: 130px; border-left: 3px solid #c9cfd4; padding-left: 16px; }
+  .menu button {
+    display: block; background: none; border: 0; padding: 7px 0; font: inherit; font-size: 21px; font-weight: 600;
+    color: var(--muted); cursor: pointer; text-align: left;
+  }
+  .menu button:hover { color: #4f5a64; }
+  .menu button.on { color: var(--text); }
+
+  /* caption / info box */
+  .caption {
+    box-sizing: border-box; position: absolute; left: 1560px; top: 420px; width: 380px; min-height: 280px; padding: 16px 18px 18px;
+    background: var(--info-bg); border-radius: 12px; font-size: 16px; line-height: 1.45;
+  }
+  .caption h3 { margin: 0 0 8px; color: var(--info-title); font-size: 19px; }
+  .caption p { margin: 0 0 8px; }
+  .caption .close { position: absolute; right: 10px; top: 8px; border: 0; background: none; font-size: 22px; cursor: pointer; color: #4f5a64; }
+  .caption .stepno { font-size: 12px; color: #4f6f86; margin-bottom: 2px; }
+  .nav { position: absolute; left: 1560px; top: 980px; width: 380px; display: flex; justify-content: space-between; align-items: center; }
+  .nav button {
+    width: 60px; height: 60px; border-radius: 50%; border: 4px solid #1c2630; background: #fff; cursor: pointer;
+    display: grid; place-items: center; box-shadow: 0 2px 0 #9aa1a8;
+  }
+  .nav button:disabled { opacity: .25; cursor: default; }
+  .tri { width: 0; height: 0; border-top: 12px solid transparent; border-bottom: 12px solid transparent; }
+  .tri.r { border-left: 19px solid #1c2630; margin-left: 5px; }
+  .tri.l { border-right: 19px solid #1c2630; margin-right: 5px; }
+  .nav .lbl { font-size: 15px; color: var(--muted); font-weight: 600; }
+
+  /* (i) buttons */
+  .info {
+    position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+    border: 2.5px solid var(--accent); background: #fff; color: var(--accent); font: italic 700 18px Georgia, serif;
+    cursor: pointer; display: grid; place-items: center; padding: 0; transition: transform .12s;
+  }
+  .info:hover { transform: scale(1.15); }
+  .info.on { background: var(--accent); color: #fff; }
+
+  .tag { position: absolute; font-size: 14px; color: #5b6875; font-weight: 600; pointer-events: none; }
+  .ro { fill: #5cff7a; font: 600 20px ui-monospace, "DejaVu Sans Mono", monospace; font-variant-numeric: tabular-nums; pointer-events: none; }
+  .ro.alarm { fill: #ff6b57; }
+  .gas-label { font-size: 14px; font-weight: 700; fill: #5b6875; }
+
+  @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: .85; } }
+  .hl { animation: pulse 1.4s ease-in-out infinite; pointer-events: none; }
+  .card .row { display: flex; justify-content: space-between; align-items: baseline; margin: 3px 0; }
+  .card .row b { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .card input[type=range] { width: 100%; margin: 4px 0 2px; accent-color: var(--accent); }
+  .slab { display: flex; justify-content: space-between; font-size: 13px; color: #5b6875; margin-top: 9px; }
+  .slab b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .mode { position: absolute; left: 690px; top: 36px; display: flex; border: 2px solid var(--accent); border-radius: 22px; overflow: hidden; }
+  .mode button { border: 0; background: #fff; color: var(--accent); font: inherit; font-size: 17px; font-weight: 600; padding: 9px 20px; cursor: pointer; }
+  .mode button.on { background: var(--accent); color: #fff; }
+  .sig { fill: none; stroke: #0a86c8; stroke-width: 2.5; stroke-dasharray: 9 6; }
+  .imp { fill: none; stroke: #5b6875; stroke-width: 3; }
+  .bub { fill: #fff; stroke: #1c2630; stroke-width: 2.5; }
+  .bt { font-size: 15px; font-weight: 700; text-anchor: middle; fill: #1c2630; }
+  .sm { font-size: 14px; font-weight: 600; fill: #5b6875; }
+  .mode { left: 640px; top: 30px; }
+  .mode button { font-size: 16px; padding: 8px 16px; }
+  .px { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #5b6875; margin-top: 10px; }
+  .px button { border: 1.5px solid var(--accent); background: #fff; color: var(--accent); font: inherit; font-weight: 600; border-radius: 12px; padding: 2px 12px; cursor: pointer; }
+  .px button.on { background: var(--accent); color: #fff; }
+  .panel { box-sizing: border-box; position: absolute; left: 1150px; top: 560px; width: 390px; padding: 12px 14px; background: #f4f7f9; border: 1px solid #dfe5ea; border-radius: 10px; }
+  .panel h4 { margin: 0 0 8px; font-size: 14px; color: #1c2630; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tile { border-radius: 6px; background: #dfe5ea; color: #7c8791; font-size: 13px; font-weight: 600; text-align: center; padding: 9px 4px; line-height: 1.25; }
+  .tile.warn { background: #ffb02e; color: #1c2630; } .tile.trip { background: #d0321d; color: #fff; }
+  .read { margin-top: 10px; font-size: 14.5px; line-height: 1.4; min-height: 82px; }
+  .read b { display: block; font-size: 16px; }
+  .pt path { stroke: #1c2630; stroke-width: 1.3; vector-effect: non-scaling-stroke; } .pt .crk { fill: none; stroke: #8a0f00; stroke-width: 3; stroke-linejoin: round; }
+  .menu { top: 116px; } .menu button { font-size: 20px; padding: 5px 0; }
+  .px { margin-top: 7px; } .slab { margin-top: 7px; }
+  .ax { font-size: 12px; fill: #5b6875; }
+  .card { padding: 8px 14px 9px; } .card input[type=range] { margin: 2px 0 0; } .slab { margin-top: 5px; } .px { margin-top: 6px; } .px button { padding: 2px 10px; }
+  .panel { top: 500px; height: 236px; } .panel h4 span { font-weight: 500; color: #5b6875; } .tile { padding: 6px 4px; } .tile.ok { background: #bfe8cd; color: #1c2630; } .read { margin-top: 8px; min-height: 0; }
+  .menu button { padding: 4px 0; } .caption { top: 440px; }
+  .panel { top: 448px; height: 292px; } .panel .score { float: right; font-weight: 500; color: #5b6875; }
+  .fnd { font-size: 14px; line-height: 1.35; margin-bottom: 7px; } .fnd b { display: block; color: #5b6875; font-size: 12.5px; } .fnd ul { margin: 0; padding-left: 17px; } .fnd.hint { margin-top: 14px; font-size: 15px; }
+  .newc { position: absolute; right: 14px; bottom: 10px; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font: inherit; font-size: 14px; font-weight: 600; padding: 5px 16px; cursor: pointer; }
+  .srcs { box-sizing: border-box; position: absolute; left: 1150px; top: 752px; width: 390px; height: 304px; padding: 10px 14px; background: #f4f7f9; border: 1px solid #dfe5ea; border-radius: 10px; } .srcs h4 { margin: 0 0 7px; font-size: 14px; }
+  .srcs button { display: block; width: 100%; margin-bottom: 4px; height: 28px; text-align: left; border: 1.5px solid #c9d3db; border-radius: 6px; background: #fff; color: var(--text); font: inherit; font-size: 14px; font-weight: 600; padding: 0 10px; cursor: pointer; }
+  .srcs button:hover { border-color: var(--accent); } .srcs button.on { background: var(--accent); border-color: var(--accent); color: #fff; } .srcs button.no { background: #f6dcd8; border-color: #d0321d; color: #8a2a1c; text-decoration: line-through; }
+  .card.off { opacity: .35; pointer-events: none; }
+  .tabs { position: absolute; left: 620px; top: 114px; display: flex; gap: 6px; } .tabs button { border: 1.5px solid #c9d3db; background: #fff; color: #5b6875; font: inherit; font-size: 14px; font-weight: 600; border-radius: 7px; padding: 4px 14px; cursor: pointer; } .tabs button.on { background: #1c2630; border-color: #1c2630; color: #fff; }
+  .sp { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding: 6px 0; border-bottom: 1px solid #dfe5ea; } .sp span { color: #5b6875; } .sp b { text-align: right; }
+</style>
+<script src="../assets/anim-bridge.js"></script>
+</head>
+<body>
+<div id="stage">
+<svg id="art" viewBox="0 0 1980 1080" xmlns="http://www.w3.org/2000/svg" aria-label="Section of a shaft with a dry gas seal that sits slightly tilted, and a close-up of the dynamic sealing element">
+  <defs>
+    <linearGradient id="gSh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c4044"/><stop offset=".45" stop-color="#7d8388"/><stop offset="1" stop-color="#3c4044"/></linearGradient>
+    <pattern id="pTh" width="7" height="10" patternUnits="userSpaceOnUse"><path d="M0 10L3.500 0L7 10" fill="none" stroke="#d5dadd" stroke-width="1.200"/></pattern>
+    <clipPath id="cE"><rect x="40" y="618" width="520" height="438" rx="10"/></clipPath>
+    <clipPath id="cT"><rect x="636" y="640" width="460" height="164"/></clipPath>
+  </defs>
+  <g id="sec"></g>
+  <g clip-path="url(#cE)"><g id="clo"></g></g><rect x="40" y="618" width="520" height="438" rx="10" fill="none" stroke="#c9cfd4" stroke-width="2"/>
+  <rect x="580" y="604" width="530" height="222" rx="10" fill="#f7f9fb" stroke="#e3e8ec" stroke-width="1.500"/><g id="tr1"></g>
+  <rect x="580" y="838" width="530" height="218" rx="10" fill="#f7f9fb" stroke="#e3e8ec" stroke-width="1.500"/><g id="tr2"></g>
+  <g id="highlights"></g>
+</svg>
+
+<div class="title">Misalignment and Swash<small>How a small tilt wears out the dynamic sealing element</small></div>
+<div class="mode" id="types"></div>
+<div class="card" id="card">
+  <div class="slab"><label for="s_err" id="l_err">Assembly error</label><b id="t_err">-</b></div>
+  <input type="range" id="s_err" min="0" max="60" step="2">
+  <div class="slab"><label for="s_load">Gas pressure on the seal</label><b id="t_load">-</b></div>
+  <input type="range" id="s_load" min="0" max="100" step="5">
+  <div class="slab"><label for="s_rpm">Shaft speed</label><b id="t_rpm">-</b></div>
+  <input type="range" id="s_rpm" min="3000" max="15000" step="500">
+  <div class="px"><span>Compressor</span><button id="bRun">-</button></div>
+  <div class="px"><span>Dynamic sealing element</span><button id="bTyp">-</button></div>
+  <div class="px"><span>Worn element</span><button id="bNew">fit a new one</button></div>
+  <div class="note">Simplified model. Example values, not design data.</div>
+</div>
+<div class="panel" id="panel"></div>
+<div class="srcs" id="spec"></div>
+
+<div class="menu" id="menu"></div>
+<div class="caption" id="caption"></div>
+<div class="nav">
+  <button id="prev" aria-label="Back"><i class="tri l"></i></button>
+  <span class="lbl" id="navLbl"></span>
+  <button id="next" aria-label="Next"><i class="tri r"></i></button>
+</div>
+</div>
+
+<script>
+/* =========================================================================
+   CONTENT - edit wording and example values here
+   Source: Compressor Seal & Systems Training, slides 364-368
+   ========================================================================= */
+var MODEL = {
+  force: 23,               // axial force at full pressure, t (slide 366)
+  noLoad: .25,             // part of the error that already shows without pressure (example)
+  flex: { o: 20, p: 10 },  // movement the element can take by flexing, µm: O-ring, PTFE lip seal (examples)
+  ratio: 1.5,              // movement of the ring for each µm of clearance in the thread: ring diameter / thread diameter (example)
+  life: 12000,             // rubbing distance until the element is worn out, m (example)
+  days: 2,                 // days of running shown per second
+  alarm: 2.5               // leakage alarm, times normal (slide 221)
+};
+var CAUSES = {
+  ok: { name: "All square" },
+  land: { name: "Landing surface" },
+  thread: { name: "Nut thread" },
+  nut: { name: "Deformed nut" }
+};
+var ELEM = { o: "O-ring", p: "PTFE lip seal" };
+var CASES = [
+  { q: "The seal sits crooked with every nut you try. Without a nut it also rocks on the shaft shoulder.", ok: "land", why: "The seal rocks before the nut is even on. The shoulder is not flat, or not square to the shaft." },
+  { q: "Without a nut the seal sits flat and square. With this nut it is crooked. With a new nut it is square again.", ok: "nut", why: "The fault goes away with the nut. The nut itself is deformed." },
+  { q: "Without a nut the seal sits flat and square. With the nut it is crooked. A new nut gives the same result.", ok: "thread", why: "Shoulder and nut are good. The thread on the shaft is worn or not in line. Every nut sits crooked on it and pushes on one side." },
+  { q: "At the last seal change a burr was left on the shaft shoulder. The nut is new and runs smoothly on its thread.", ok: "land", why: "Even a small burr lifts the seal on one side. Clean and check the landing surface before you fit a seal." }
+];
+
+var BASE = { cause: "land", err: 44, load: 100, rpm: 10000, run: 1, el: "o", wear: 0, quiz: 0 };
+var B = function (x) { return Object.assign({}, BASE, x || {}); };
+/* Each step:  title, text[], hl: parts to highlight, set: conditions. err in µm, load and wear in % */
+var CHAPTERS = [
+  { name: "Overview", steps: [
+    { title: "Square to the shaft", set: B({ cause: "ok" }), hl: ["sec"],
+      text: ["The seal sits against a shoulder on the shaft. A nut holds it there. Both must be exactly square to the shaft.",
+             "Then the rotating ring turns without moving to the left or right. The stationary ring behind it stays still."] },
+    { title: "A small tilt", set: B(), hl: ["sec"],
+      text: ["Now the seal sits slightly crooked. This is misalignment.",
+             "With every turn the ring moves forwards and backwards. This movement is called swash.",
+             "It is only some hundredths of a millimetre. The drawing shows it much larger and much slower."] }
+  ]},
+  { name: "Causes", steps: [
+    { title: "The landing surface", set: B({ cause: "land" }), hl: ["land"],
+      text: ["The shoulder where the seal lands is not flat, or not square to the shaft. A burr or dirt has the same effect.",
+             "The seal lies against it and takes over the tilt."] },
+    { title: "Clearance in the thread", set: B({ cause: "ok" }), hl: ["thr"],
+      text: ["A nut needs a little clearance on its thread, otherwise it could not turn.",
+             "Here the nut sits straight. The clearance is the same on all flanks, and the nut pushes evenly all around."] },
+    { title: "The nut tilts in its thread", set: B({ cause: "thread" }), hl: ["thr", "nut"],
+      text: ["The clearance also lets the nut sit crooked. It tilts until the flanks touch: on one side at the front, on the other side at the back.",
+             "Now the nut pushes on one side only. The seal follows, and a gap opens at the shoulder. A thread that is not in line with the shaft has the same effect.",
+             "Change the clearance with the slider: more clearance, more tilt."] },
+    { title: "A deformed nut", set: B({ cause: "nut" }), hl: ["nut"],
+      text: ["The thread is good, but the face of the nut is no longer flat and square. The result is the same.",
+             "A nut can be deformed by force, a hard impact or many uses."] },
+    { title: "Pressure brings it out", set: B({ cause: "thread", load: 0 }), hl: ["thr", "card"],
+      text: ["Without pressure the nut uses only a part of its clearance. The tilt can be so small that nobody sees it.",
+             "Gas pressure pushes the rotating part along the shaft with a great force. In the example on the slides it is 23 tonnes. This force presses the seal against the nut until the flanks touch. Now the full tilt shows.",
+             "Raise the gas pressure and compare."] }
+  ]},
+  { name: "Swash", steps: [
+    { title: "Once per turn", set: B(), hl: ["dial", "tr1"],
+      text: ["The red mark shows the high spot of the rotating ring. Each time it passes the top, the stationary ring there is pushed back.",
+             "Half a turn later the springs push it forward again. At 10 000 rpm this happens 167 times per second."] },
+    { title: "The ring can follow", set: B(), hl: ["sec"],
+      text: ["The springs keep the stationary ring close to the rotating ring. The gas film between them stays.",
+             "So the faces can still look good. The problem is behind the ring, at the dynamic sealing element."] }
+  ]},
+  { name: "The Element", steps: [
+    { title: "Small movement: it flexes", set: B({ err: 14 }), hl: ["clo", "tr1"],
+      text: ["The element sits behind the stationary ring and seals on the retainer.",
+             "When the movement is small, the element only bends. Its foot stays in place on the retainer. Nothing rubs, nothing wears.",
+             "In the chart the orange line is flat."] },
+    { title: "Large movement: it rubs", set: B(), hl: ["clo", "tr1"],
+      text: ["Now the element cannot bend far enough. Its foot starts to slide on the retainer, forwards and backwards, on every turn.",
+             "Move the slider for the assembly error and find the point where rubbing begins."] },
+    { title: "O-ring or PTFE lip seal", set: B({ err: 16, el: "p" }), hl: ["clo", "card"],
+      text: ["Some seals use an O-ring here, others a lip seal made of PTFE. Swash can wear out both.",
+             "In this example the lip seal can flex less, so it starts to rub earlier. Change the type and compare."] }
+  ]},
+  { name: "Wear", steps: [
+    { title: "Metres and kilometres", set: B(), hl: ["spec", "tr2"],
+      text: ["Each stroke is tiny. But at 10 000 rpm there are more than 14 million turns per day. The small strokes add up to hundreds of metres.",
+             "Here two days pass in each second. Watch the wear grow."] },
+    { title: "What you find: O-ring", set: B({ wear: 86 }), hl: ["clo"],
+      text: ["The O-ring is no longer round. The side that touches the retainer is worn flat, and rubber dust lies next to it.",
+             "Gas can now pass behind the stationary ring. The leakage goes up."] },
+    { title: "What you find: PTFE lip", set: B({ wear: 86, el: "p", err: 34 }), hl: ["clo"],
+      text: ["The lip has become thin and its edge is torn into threads.",
+             "If the faces look good but this element is worn, check how square the seal was sitting."] }
+  ]},
+  { name: "Find the Cause", steps: [
+    { title: "Your turn", set: B({ cause: "ok", quiz: 1 }), hl: ["types", "panel"],
+      text: ["Read what was found during assembly. Choose the cause with the buttons at the top.",
+             "When you are right, the drawing shows the fault."] }
+  ]},
+  { name: "Summary", steps: [
+    { title: "What to remember", set: B({ cause: "thread" }), hl: [],
+      text: ["A seal that is not square to the shaft moves forwards and backwards once per turn.",
+             "Causes: landing surface not flat or not square, too much clearance in the thread or a thread not in line, nut deformed. Pressure makes the error show.",
+             "Small movement: the element flexes. Large movement: it rubs and wears.",
+             "Before you fit a seal, check that the shoulder is clean, flat and square, and that thread and nut are good."] }
+  ]}
+];
+
+/* =========================================================================
+   ENGINE
+   ========================================================================= */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = $('stage'), W = 1980, H = 1080;
+  function fit() {
+    var s = Math.min(innerWidth / W, innerHeight / H);
+    stage.style.transform = 'scale(' + s + ') translate(-50%, -50%)';
+  }
+  addEventListener('resize', fit); fit();
+  function el(tag, attrs, parent, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  var TY = 280, TR = 58, TH = 22;                     // thread picture: axis, crest radius, thread depth
+  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); }, R = Math.random, PI2 = 2 * Math.PI, f1 = function (v) { return v.toFixed(1); };
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+
+  // ---- model. swash S: total axial movement of the ring per turn, µm; s: position now, c: position of the foot of the element ----
+  var S = Object.assign({}, BASE), M = MODEL, X, paused = false, speed = 1;
+  function start() { X = { th: .6, c: 0, s: 0, day: 0, wear: S.wear / 100, h1: [], h2: [[0, S.wear / 100]], rub: 0 }; X.t1 = 0; }
+  function calc() {
+    X.S = S.cause === 'ok' ? 0 : S.err * (M.noLoad + (1 - M.noLoad) * S.load / 100); X.flex = M.flex[S.el];
+    X.slip = Math.max(0, X.S - X.flex); X.hz = S.run ? S.rpm / 60 : 0; X.perDay = 2 * X.slip * 1e-6 * (S.run ? S.rpm : 0) * 1440;
+    X.leak = 1 + 6 * Math.pow(clamp((X.wear - .45) / .55, 0, 1), 1.6);
+  }
+  function advance(dt) {
+    calc(); if (!S.run) return;
+    X.th += dt * PI2 * (.28 + .32 * S.rpm / 15000); X.s = X.S / 2 * Math.cos(X.th);
+    var c = clamp(X.c, X.s - X.flex / 2, X.s + X.flex / 2); X.rub = c === X.c ? Math.max(0, X.rub - dt * 6) : 1; X.dir = c > X.c ? 1 : c < X.c ? -1 : X.dir || 0; X.c = c;
+    X.t1 += dt; X.h1.push([X.th / PI2, X.s, X.c]); while (X.h1.length > 2 && X.h1[0][0] < X.th / PI2 - 3) X.h1.shift();
+    if (X.day < 60) { X.day += dt * M.days; X.wear = Math.min(1, X.wear + dt * M.days * X.perDay / M.life); if (X.day - X.h2[X.h2.length - 1][0] > .25) X.h2.push([X.day, X.wear]); }
+  }
+
+  // ---- section: tandem GASPAC seal, traced from the artwork of the other seal pages. Artwork a, b -> stage: 40 + .32 (a - 130), upper half: AX - RS - .32 (835 - b) ----
+  var AX = 350, RS = 44, QZ = .32, ST = '#1c2630', SEC = $('sec'), G = {}, PX = .1, RR = 132;   // PX: drawn half-stroke in px per µm at ring radius RR
+  var lab = function (g, x, y, t, a, c, z) { return el('text', { x: x, y: y, 'text-anchor': a || 'middle', 'font-size': z || 14, 'font-weight': 700, fill: c || ST }, g, t); };
+  var ax = function (a) { return 40 + (a - 130) * QZ; }, HALF = [-1, 1].map(function (s) { return 'translate(' + (40 - 130 * QZ) + ' ' + (AX + s * (RS + 835 * QZ)) + ') scale(' + QZ + ' ' + (-s * QZ) + ')'; });
+  function lead(d) { el('path', { d: d, fill: 'none', stroke: ST, 'stroke-width': 1.2 }, SEC); }
+  (function drawSec() {
+    var GAS = '#ffd75e', VENT = '#dfe39a', N2 = '#aee7bd', SV = '#cfe6f2', GR = '#b0b0b0', SL_ = '#a3a8a8', L = { stroke: ST, 'stroke-width': 4 };
+    var p = function (g, d, f, n) { return el('path', Object.assign({ d: d, fill: f }, n ? {} : L), g); }, ring = function (g, x, y, rx, ry, bx, by, bw, bh, f) { el('rect', Object.assign({ x: bx, y: by, width: bw, height: bh, fill: f || '#fff' }, L), g); el('ellipse', { cx: x, cy: y, rx: rx, ry: ry, fill: '#000' }, g); };
+    HALF.forEach(function (T, i) {                       // parts that do not turn
+      var g = el('g', { transform: T }, SEC), t = 'M130 230 H313 V715 '; for (var j = 0; j < 7; j++) t += 'L' + (300 - j * 26) + ' 760 L' + (287 - j * 26) + ' 715 ';
+      p(g, 'M130 230 H1000 V835 H130 Z', GAS, 1); p(g, 'M695 603 H1212 V700 H695 Z', VENT, 1); p(g, 'M1212 382 H1840 V700 H1212 Z', N2, 1); p(g, 'M1544 612 H1990 V700 H1544 Z M1840 470 H1990 V700 H1840 Z', SV, 1); p(g, t + 'H130 Z', '#d4aa00');
+      p(g, 'M473 230 V406 H588 L640 430 H929 V487 H971 V572 H929 V615 H780 V670 H977 V652 H1225 L1265 430 V382 H1493 V436 H1549 L1556 430 H1778 V487 H1820 V572 H1778 V615 H1629 V670 H1828 L1850 585 V480 H1917 L1990 405 V230 Z', GR);
+      if (!i) { p(g, 'M995 652 V405 L978 388 H947 V326 H965 L875 230 H1000 L1087 326 H1093 V388 H1082 L1069 405 V652 Z', VENT); p(g, 'M1266 384 L1249 230 H1370 L1381 384', N2); }
+      ring(g, 894, 371, 29, 18, 866, 351, 57, 37); ring(g, 1152, 370, 29, 18, 1123, 351, 57, 37); ring(g, 1748, 361, 28, 16, 1720, 344, 56, 33);
+    });
+    // shaft with shoulder and thread
+    var x1 = ax(424), x2 = ax(2060); el('rect', { x: 40, y: AX - 59, width: x1 - 40, height: 118, fill: 'url(#gSh)', stroke: ST, 'stroke-width': 1.3 }, SEC); el('rect', { x: x1, y: AX - RS, width: 745 - x1, height: 2 * RS, fill: 'url(#gSh)', stroke: ST, 'stroke-width': 1.3 }, SEC);
+    el('rect', { x: x2 - 4, y: AX - RS, width: 84, height: 8, fill: 'url(#pTh)' }, SEC); el('rect', { x: x2 - 4, y: AX + RS - 8, width: 84, height: 8, fill: 'url(#pTh)' }, SEC);
+    G.m1 = el('rect', { x: 50, width: 74, fill: '#ff5a3c', rx: 2 }, SEC); G.m2 = el('rect', { x: 300, width: 250, fill: '#ff5a3c', rx: 2 }, SEC); G.m2.style.display = 'none';
+    el('path', { d: 'M30 ' + AX + 'H752', stroke: '#fff', 'stroke-width': 1.2, 'stroke-dasharray': '26 6 4 6', opacity: .8 }, SEC);
+    G.wedge = el('path', { fill: '#d0321d', stroke: ST, 'stroke-width': 1 }, SEC); G.gap = el('path', { fill: '#fff', stroke: 'none' }, SEC);
+    G.rot = el('g', {}, SEC); G.sta = el('g', {}, SEC); G.spr = [];
+    HALF.forEach(function (T) {
+      var g = el('g', { transform: T }, G.rot);          // turning parts: sleeves, rotating rings
+      p(g, 'M424 600 L493 456 H559 V689 H700 V738 H1513 L1530 757 H1905 V835 H438 L424 820 Z', GR); p(g, 'M700 677 H728 L742 689 H1075 l8 -20 l11 20 l11 -20 l11 20 l11 -20 l11 20 l11 -20 l11 20 l11 -20 l11 20 l11 -20 l11 20 l11 -20 l11 20 H1270 L1333 450 H1408 V689 H1549 V738 H700 Z', SL_); p(g, 'M1549 677 H1580 L1598 696 H2058 V835 H1905 V757 H1578 L1549 730 Z', SL_);
+      ring(g, 524, 815, 33, 18, 491, 794, 68, 41); ring(g, 921, 753, 31, 15, 890, 738, 62, 31); ring(g, 1554, 815, 36, 18, 1518, 794, 73, 41); ring(g, 1884, 744, 20, 13, 1863, 727, 42, 29);
+      [0, 849].forEach(function (d) { p(g, 'M' + (523 + d) + ' 554 h36 v44 h-36 Z', '#fff'); el('path', { d: 'M' + (528 + d) + ' 560 l13 34 l13 -34', fill: 'none', stroke: '#111', 'stroke-width': 10 }, g); el('rect', Object.assign({ x: 609 + d, y: 690, width: 40, height: 28, fill: '#fff' }, L), g); el('circle', { cx: 628 + d, cy: 704, r: 11, fill: '#fff', stroke: '#8a0f0f', 'stroke-width': 7 }, g); p(g, 'M' + (559 + d) + ' 450 h136 v239 h-136 Z', '#ffb10f'); });
+      var h = el('g', { transform: T }, G.sta), c = el('g', { transform: T }, SEC);
+      [0, 849].forEach(function (d) {                    // stationary ring, follower, dynamic sealing element, springs
+        var m = el('g', { transform: 'translate(' + d + ' 0)' }, h); p(m, 'M699 463 H743 V394 H805 V474 H836 V608 H787 V603 H743 V652 H699 Z', '#0099ff'); p(m, 'M836 469 H854 V437 H891 V608 H862 V585 H836 Z', d ? '#7a8a7e' : '#666'); el('circle', { cx: 848, cy: 600, r: 14, fill: '#000' }, m);
+        G.spr.push({ d: d, e: el('path', { fill: 'none', stroke: '#26292c', 'stroke-width': 7, 'stroke-linejoin': 'round' }, c) });
+      });
+    });
+    G.nut = [-1, 1].map(function () { return el('path', { fill: '#ef9f7f', stroke: ST, 'stroke-width': 1.4 }, SEC); }); G.nutH = el('path', { fill: 'none', stroke: '#d0321d', 'stroke-width': 4 }, SEC);
+    lab(SEC, 82, AX - 8, 'shaft', 'middle', '#fff'); lab(SEC, ax(1100), AX + RS + 23, 'shaft sleeve', 'middle', ST, 13); lab(SEC, 698, 240, 'shaft nut'); lab(SEC, ax(1650), 142, 'retainer');
+    lab(SEC, ax(700), AX - 14, 'PRIMARY SEAL', 'middle', '#fff', 13); lab(SEC, ax(1560), AX - 14, 'SECONDARY SEAL', 'middle', '#fff', 13); lab(SEC, 40, 603, 'PROCESS SIDE', 'start', '#5b6875', 13); lab(SEC, 745, 600, 'BEARING SIDE', 'end', '#5b6875', 13);
+    lab(SEC, 205, 582, 'rotating ring'); lead('M199 568 V' + (AX + 140)); lab(SEC, 316, 582, 'stationary ring'); lead('M290 568 L248 ' + (AX + 152)); lab(SEC, 468, 582, 'dynamic sealing element'); lead('M400 568 L271 ' + (AX + 119));
+    // thread and nut, enlarged
+    el('rect', { x: 760, y: 118, width: 350, height: 322, rx: 10, fill: '#fff', stroke: '#c9cfd4', 'stroke-width': 2 }, SEC); lab(SEC, 774, 141, 'Thread and nut', 'start', ST, 16); lab(SEC, 1098, 141, 'clearance enlarged', 'end', '#5b6875', 13);
+    G.tS = el('path', { fill: 'url(#gSh)', stroke: ST, 'stroke-width': 1.4 }, SEC); G.tL = [-1, 1].map(function () { return el('path', { fill: SL_, stroke: ST, 'stroke-width': 1.4 }, SEC); }); G.tN = [-1, 1].map(function () { return el('path', { fill: '#ef9f7f', stroke: ST, 'stroke-width': 1.4, 'stroke-linejoin': 'round' }, SEC); }); G.tC = el('path', { fill: 'none', stroke: '#d0321d', 'stroke-width': 5, 'stroke-linecap': 'round' }, SEC);
+    var d = 'M761 ' + (TY - TR) + 'H868', e = ''; for (var j = 0; j < 5; j++) d += 'H' + (871 + j * 40) + 'l13 ' + TH + 'h8l13 ' + -TH; d += 'H1109 V' + (TY + TR); for (j = 4; j >= 0; j--) d += 'H' + (905 + j * 40) + 'l-13 ' + -TH + 'h-8l-13 ' + TH; G.tS.setAttribute('d', d + 'H761 Z');
+    el('path', { d: 'M765 ' + TY + 'H1106', stroke: '#fff', 'stroke-width': 1.2, 'stroke-dasharray': '26 6 4 6', opacity: .8 }, SEC); lab(SEC, 815, TY - 8, 'shaft', 'middle', '#fff'); lab(SEC, 948, TY - 80, 'nut'); lab(SEC, 812, TY - 76, 'seal sleeve', 'middle', ST, 13); G.tM = lab(SEC, 935, 429, '', 'middle', ST, 15);
+    // seen from the end of the shaft
+    var o = el('g', { transform: 'translate(828 524) scale(.8) translate(-1012 -262)' }, SEC); el('circle', { cx: 1012, cy: 262, r: 78, fill: '#ffb10f', stroke: ST, 'stroke-width': 1.4 }, o); G.high = el('path', { d: 'M1012 262 L984 187 A80 80 0 0 1 1040 187 Z', fill: '#8a3d00' }, o); el('circle', { cx: 1012, cy: 262, r: 50, fill: SL_, stroke: ST }, o); el('circle', { cx: 1012, cy: 262, r: 41, fill: 'url(#gSh)', stroke: ST }, o);
+    G.arrow = el('path', { d: 'M990 262 A22 22 0 1 1 1012 284 M1020 276 L1010 284 L1020 292', fill: 'none', stroke: '#fff', 'stroke-width': 4 }, o);
+    lab(SEC, 906, 476, 'Seen from the end', 'start'); G.hs = lab(SEC, 906, 495, 'dark: high spot of the ring', 'start', '#8a3d00', 13); lab(SEC, 906, 524, 'Top of the ring now:', 'start', '#5b6875'); G.pos = lab(SEC, 906, 545, '', 'start', '#0a86c8', 16); lab(SEC, 906, 573, 'Tilt several hundred times', 'start', '#5b6875', 13); lab(SEC, 906, 589, 'too large, turning slowed', 'start', '#5b6875', 13);
+  })();
+  function renderSec() {
+    var amp = X.S * PX, c = Math.cos(X.th), k = amp * c / RR, off = amp / RR * 59;
+    var at = function (y) { return off - k * (y - AX); }, T = 'matrix(1 0 ' + (-k).toFixed(5) + ' 1 ' + (k * AX + off).toFixed(2) + ' 0)';
+    G.rot.setAttribute('transform', T); G.sta.setAttribute('transform', T);
+    G.spr.forEach(function (q, i) { var s = i < 2 ? -1 : 1, x0 = 892 + at(AX + s * (RS + (835 - 530) * QZ)) / QZ, d = 'M' + f1(x0 + q.d) + ' 566'; for (var j = 1; j <= 12; j++) d += 'L' + f1(q.d + x0 + (970 - x0) * j / 12) + ' ' + (j % 2 ? 494 : 566); q.e.setAttribute('d', d); });
+    var xn = ax(2060), one = [-1, 1];
+    one.forEach(function (s, i) { var a = AX + s * RS, b = AX + s * 98, t = S.cause === 'nut' ? 0 : 1, r = function (y) { return f1(xn + 66 + off + (at(y) - off) * t); }; G.nut[i].setAttribute('d', 'M' + f1(xn + at(a)) + ' ' + a + 'L' + f1(xn + at(b)) + ' ' + b + 'L' + r(b) + ' ' + b + 'L' + r(a) + ' ' + a + 'Z'); });
+    var on = X.S > 0, x1 = ax(424), w = function (y) { return f1(x1 + at(y)); }, dW = one.map(function (s) { var a = AX + s * 59, b = AX + s * (RS + 1); return 'M' + x1 + ' ' + a + 'L' + w(a) + ' ' + a + 'L' + w(b) + ' ' + b + 'H' + x1 + 'Z'; }).join('');
+    G.wedge.setAttribute('d', on && S.cause === 'land' ? dW : ''); G.gap.setAttribute('d', on && S.cause !== 'land' ? dW : '');
+    G.nutH.setAttribute('d', on && S.cause === 'nut' ? one.map(function (s) { var a = AX + s * 46, b = AX + s * 96; return 'M' + f1(xn + 2 + at(a)) + ' ' + a + 'L' + f1(xn + 2 + at(b)) + ' ' + b; }).join('') : on && S.cause === 'thread' ? one.map(function (s) { var y = AX + s * (RS + 1); return 'M' + f1(xn + 2 + at(y)) + ' ' + y + 'h62'; }).join('') : '');
+    var h = Math.max(1, 12 * Math.abs(Math.sin(X.th))); G.m1.setAttribute('y', f1(AX - 58 * c - h / 2)); G.m1.setAttribute('height', f1(h)); G.m1.setAttribute('opacity', Math.sin(X.th) > 0 && on ? .9 : 0);
+    G.high.setAttribute('transform', 'rotate(' + f1(X.th * 180 / Math.PI) + ' 1012 262)'); G.high.setAttribute('opacity', on ? 1 : 0); G.hs.setAttribute('opacity', on ? 1 : 0); G.arrow.setAttribute('opacity', S.run ? 1 : .2);
+    G.pos.textContent = !on ? 'does not move' : (X.s > 0 ? '+' : X.s < 0 ? '−' : '') + Math.abs(X.s).toFixed(0) + ' µm';
+    renderThread();
+  }
+  // ---- thread and nut. The picture turns with the shaft, so the tilt stands still. g: clearance at each flank, px; d: shift of the nut at thread radius, px ----
+  function renderThread() {
+    var tl = S.cause === 'land' || S.cause === 'thread', used = X.S && S.err ? X.S / S.err : 0, g = tl ? 1.5 + S.err / 60 * 7.5 : 4, d = tl ? g * used : 0, face = S.cause === 'nut' ? used * (S.err / 60) * 8 : d, touch = tl && used > .97;
+    var dep = Math.min(18, (15.5 - g) * TH / 13), hit = '';
+    [-1, 1].forEach(function (s, i) {
+      var Y = function (r) { return f1(TY + s * r); }, x = function (v, r) { return f1(v - s * d * r / TR); }, xf = function (r) { return f1(868 - s * face * r / TR); };
+      G.tL[i].setAttribute('d', 'M761 ' + Y(TR + 1) + 'L' + xf(TR + 1) + ' ' + Y(TR + 1) + 'L' + xf(102) + ' ' + Y(102) + 'H761Z');
+      var p = 'M' + xf(118) + ' ' + Y(118) + 'L' + x(1028, 118) + ' ' + Y(118) + 'L' + x(1028, TR + 2) + ' ' + Y(TR + 2);
+      for (var j = 3; j >= 0; j--) { var c = 888 + j * 40, a = 17 - g, b = a - 13 * dep / TH; p += 'L' + f1(c + a - s * d) + ' ' + Y(TR + 2) + 'L' + f1(c + a - s * d) + ' ' + Y(TR) + 'L' + f1(c + b - s * d) + ' ' + Y(TR - dep) + 'L' + f1(c - b - s * d) + ' ' + Y(TR - dep) + 'L' + f1(c - a - s * d) + ' ' + Y(TR) + 'L' + f1(c - a - s * d) + ' ' + Y(TR + 2);
+        if (touch) hit += 'M' + f1(c - s * 17) + ' ' + Y(TR) + 'L' + f1(c - s * (17 - 13 * dep / TH)) + ' ' + Y(TR - dep); }
+      G.tN[i].setAttribute('d', p + 'L' + xf(TR + 2) + ' ' + Y(TR + 2) + 'Z');
+    });
+    if (S.cause === 'nut' && X.S) hit = [-1, 1].map(function (s) { return 'M' + f1(869 - s * face * 62 / TR) + ' ' + (TY + s * 62) + 'L' + f1(869 - s * face * 101 / TR) + ' ' + (TY + s * 101); }).join('');
+    G.tC.setAttribute('d', hit); var bad = !!X.S; G.tM.setAttribute('fill', bad ? '#d0321d' : '#1f7a43');
+    G.tM.textContent = !X.S ? 'clearance equal on all flanks: nut is square' : S.cause === 'nut' ? 'thread is good, face of the nut is crooked' : S.cause === 'land' ? 'the tilted seal pushes the nut crooked' : touch ? 'red: flanks touch, the nut is tilted' : 'the nut begins to tilt in its clearance';
+  }
+
+  // ---- close-up of the dynamic sealing element ----
+  var CL = $('clo'), K = {}, SY = 930, ZX = 1.5, deb = [], gas = [];           // SY: surface of the retainer, ZX: px per µm
+  (function drawClo() {
+    el('rect', { x: 40, y: 604, width: 520, height: 452, fill: '#ffe9a6' }, CL); el('rect', { x: 40, y: SY, width: 520, height: 130, fill: '#b0b0b0', stroke: ST, 'stroke-width': 1.6 }, CL);
+    K.band = el('rect', { y: SY, height: 7, fill: '#6b2a10', opacity: 0 }, CL);
+    K.move = el('g', {}, CL); el('path', { d: 'M-100 590 H190 V' + (SY - 14) + ' H-100 Z', fill: '#0099ff', stroke: ST, 'stroke-width': 1.6 }, K.move); el('path', { d: 'M190 590 H440 V' + (SY - 22) + ' H372 V738 H190 Z', fill: '#666', stroke: ST, 'stroke-width': 1.6 }, K.move);
+    lab(K.move, 118, 742, 'stationary', 'middle', '#fff', 16); lab(K.move, 118, 762, 'ring', 'middle', '#fff', 16); lab(K.move, 300, 690, 'follower', 'middle', '#fff', 15); K.sp = el('path', { fill: 'none', stroke: '#26292c', 'stroke-width': 5, 'stroke-linejoin': 'round' }, CL);
+    K.gas = el('g', {}, CL); K.el = el('path', { fill: '#23282d', stroke: '#000', 'stroke-width': 1.6, 'stroke-linejoin': 'round' }, CL); K.thr = el('path', { fill: 'none', stroke: '#c9b98a', 'stroke-width': 2.5 }, CL); K.deb = el('g', {}, CL); K.name = lab(CL, 0, 0, '', 'middle', '#fff', 15);
+    lab(CL, 300, 1034, 'retainer', 'middle', ST, 16); K.foot = el('path', { d: 'M0 ' + (SY + 34) + 'l-11 20h22z', fill: '#ffb10f', stroke: ST }, CL); K.tick = el('path', { stroke: ST, 'stroke-width': 2, 'stroke-dasharray': '4 4' }, CL);
+    K.aBox = el('rect', { x: 50, y: 628, width: 214, height: 34, rx: 5, fill: '#fff', opacity: .93 }, CL); K.msg = lab(CL, 62, 651, '', 'start', ST, 16); lab(CL, 548, 1034, 'movement enlarged', 'end', ST, 13);
+    K.ar = el('path', { fill: '#0a86c8' }, CL);
+    for (var i = 0; i < 46; i++) deb.push({ x: (R() < .5 ? -1 : 1) * (62 + R() * 62), y: R() * R() * 14, e: el('circle', { r: (1.5 + R() * 2.6).toFixed(1), fill: '#23282d', opacity: 0 }, K.deb) });
+    for (i = 0; i < 16; i++) gas.push({ x: R(), e: el('circle', { r: 3.4, fill: '#ffcf3a', stroke: '#b58a10', 'stroke-width': .7, opacity: 0 }, K.gas) });
+  })();
+  function renderClo(dt) {
+    var s = X.s * ZX, c = X.c * ZX, w = X.wear, pt = S.el === 'p', P = [], i, d; K.move.setAttribute('transform', 'translate(' + f1(s) + ' 0)');
+    var xs = 442 + s; d = 'M' + f1(xs) + ' 760'; for (i = 1; i <= 6; i++) d += 'L' + f1(xs + (570 - xs) * i / 6) + ' ' + (i % 2 ? 820 : 760); K.sp.setAttribute('d', d);
+    // element: the top moves with the ring (s), the foot stays at c
+    if (!pt) { var r = 86, cy = SY - r + 9 + w * 34; for (i = 0; i < 64; i++) { var a = i / 64 * PI2; P.push([281 + r * 1.02 * Math.cos(a), Math.min(SY, cy + r * Math.sin(a))]); } }
+    else { var th = 34 - 25 * w; P = [[326, 748], [364, 748], [364, 800], [364, SY - 30], [360, SY], [330, SY], [290, SY], [250, SY], [212, SY], [210, SY - th * .6], [214, SY - th - 6], [226, SY - th - 6], [240, SY - th], [290, SY - th], [326, SY - th - 4], [326, 800]]; }
+    d = P.map(function (p, i) { var u = clamp((SY - p[1]) / 150, 0, 1), x = p[0] + s * u + c * (1 - u); return (i ? 'L' : 'M') + f1(x) + ' ' + f1(p[1]); }).join('') + 'Z';
+    K.el.setAttribute('d', d); K.el.setAttribute('fill', pt ? '#f4f1e6' : '#23282d'); K.el.setAttribute('stroke', pt ? ST : '#000');
+    K.thr.setAttribute('d', pt && w > .55 ? 'M' + f1(214 + c) + ' ' + (SY - 6) + 'q-22 -26 -34 -8 q-8 12 -20 2 M' + f1(216 + c) + ' ' + (SY - 4) + 'q-16 -4 -30 2 q-10 4 -16 -4' : '');
+    K.name.textContent = pt ? 'PTFE lip' : 'O-ring'; K.name.setAttribute('fill', pt ? ST : '#fff'); K.name.setAttribute('x', f1(pt ? 274 + s * .4 + c * .6 : 281 + s * .5 + c * .5)); K.name.setAttribute('y', pt ? 872 : 866 + w * 8);
+    var fx = pt ? 285 : 281, half = pt ? 76 : 40 + 34 * w, sl = X.slip * ZX / 2; K.band.setAttribute('x', f1(fx - half - sl)); K.band.setAttribute('width', f1(2 * (half + sl))); K.band.setAttribute('opacity', X.wear > .02 ? clamp(.25 + X.wear, 0, .85).toFixed(2) : 0);
+    K.foot.setAttribute('transform', 'translate(' + f1(fx + c) + ' 0)'); K.tick.setAttribute('d', 'M' + fx + ' ' + (SY + 28) + 'V' + (SY + 62));
+    deb.forEach(function (p, i) { p.e.setAttribute('cx', f1(fx + p.x * (half + sl + 12) / 62)); p.e.setAttribute('cy', f1(SY - 2 - p.y)); p.e.setAttribute('fill', pt ? '#b9a878' : '#23282d'); p.e.setAttribute('opacity', i / deb.length < (w - .05) * 1.1 ? 1 : 0); });
+    var n = (X.leak - 1) / 6 * 16; gas.forEach(function (p, i) { p.x += dt * .35 * (1 + n / 16); if (p.x > 1) p.x -= 1; var x = 440 - p.x * 400; p.e.setAttribute('cx', f1(x)); p.e.setAttribute('cy', SY - 7 + 3 * Math.sin(p.x * 20 + i)); p.e.setAttribute('opacity', i < n ? 1 : 0); });
+    var mv = S.run && X.S > .5, v = -Math.sin(X.th), t = !S.run ? 'compressor stopped' : !mv ? 'nothing moves' : X.rub > .3 ? 'the foot slides' : 'the element flexes'; K.msg.textContent = t; K.msg.setAttribute('fill', X.rub > .3 && mv ? '#d0321d' : mv ? '#1f7a43' : ST);
+    var L = mv ? 44 * v : 0; K.ar.setAttribute('d', Math.abs(L) < 6 ? '' : 'M' + (118 - L * .5) + ' 791 h' + f1(L * .7) + ' v-8 l' + f1(L * .5) + ' 13 l' + f1(-L * .5) + ' 13 v-8 h' + f1(-L * .7) + ' z'); K.ar.setAttribute('fill', '#fff'); K.ar.setAttribute('transform', 'translate(' + f1(s) + ' 0)');
+  }
+
+  // ---- charts ----
+  var T1 = $('tr1'), T2 = $('tr2'), Q = {};
+  (function () {
+    lab(T1, 594, 627, 'Movement in the last 3 turns, µm', 'start', ST, 16); lab(T1, 1096, 627, 'foot of the element', 'end', '#d9700f'); lab(T1, 944, 627, 'ring', 'end', '#0a86c8');
+    var g = el('g', {}, T1); [-30, -15, 0, 15, 30].forEach(function (v) { var y = 722 - v * 2.6; el('path', { d: 'M636 ' + y + 'H1096', stroke: v ? '#e1e6ea' : '#9fb0bd', 'stroke-width': 1.2 }, g); el('text', { x: 628, y: y + 5, 'text-anchor': 'end', 'font-size': 13, fill: '#5b6875' }, g, (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v)); });
+    Q.a = el('path', { fill: 'none', stroke: '#0a86c8', 'stroke-width': 3, 'clip-path': 'url(#cT)' }, T1); Q.b = el('path', { fill: 'none', stroke: '#ee8a1d', 'stroke-width': 3.4, 'clip-path': 'url(#cT)' }, T1); lab(T1, 866, 818, 'orange line flat: the element only flexes', 'middle', '#5b6875', 13);
+    lab(T2, 594, 861, 'Wear, %', 'start', '#8e3fa8', 16); lab(T2, 1096, 861, 'Leakage, times normal', 'end', '#0a86c8', 16);
+    [0, 50, 100].forEach(function (v) { var y = 1018 - v * 1.4; el('path', { d: 'M636 ' + y + 'H1060', stroke: '#e1e6ea', 'stroke-width': 1.2 }, T2); el('text', { x: 628, y: y + 5, 'text-anchor': 'end', 'font-size': 13, fill: '#8e3fa8' }, T2, v); el('text', { x: 1068, y: y + 5, 'font-size': 13, fill: '#0a86c8' }, T2, (v / 100 * 8).toFixed(0)); });
+    var ya = 1018 - M.alarm / 8 * 140; el('path', { d: 'M636 ' + ya + 'H1060', stroke: '#e58a00', 'stroke-width': 1.6, 'stroke-dasharray': '7 5' }, T2); lab(T2, 1056, ya - 5, 'leakage alarm', 'end', '#b56a00', 13);
+    [0, 20, 40, 60].forEach(function (v) { el('text', { x: 636 + v / 60 * 424, y: 1036, 'text-anchor': 'middle', 'font-size': 13, fill: '#5b6875' }, T2, v); }); lab(T2, 848, 1050, 'days of running', 'middle', '#5b6875', 13);
+    Q.w = el('path', { fill: 'none', stroke: '#8e3fa8', 'stroke-width': 3 }, T2); Q.l = el('path', { fill: 'none', stroke: '#0a86c8', 'stroke-width': 3 }, T2);
+  })();
+  function leakAt(w) { return 1 + 6 * Math.pow(clamp((w - .45) / .55, 0, 1), 1.6); }
+  function renderCharts() {
+    var t = X.th / PI2, ln = function (j) { return X.h1.map(function (p, i) { return (i ? 'L' : 'M') + f1(1096 - (t - p[0]) / 3 * 460) + ' ' + f1(722 - p[j] * 2.6); }).join(''); }; Q.a.setAttribute('d', ln(1)); Q.b.setAttribute('d', ln(2));
+    var h = X.h2.concat([[X.day, X.wear]]), l2 = function (f) { return h.map(function (p, i) { return (i ? 'L' : 'M') + f1(636 + p[0] / 60 * 424) + ' ' + f1(1018 - f(p[1]) * 140); }).join(''); }; Q.w.setAttribute('d', l2(function (w) { return w; })); Q.l.setAttribute('d', l2(function (w) { return leakAt(w) / 8; }));
+  }
+
+  // ---- panel ----
+  var quiz = { i: 0, pick: null, ok: 0, first: true };
+  function verdict() {
+    if (X.wear >= 1) return ['Element worn out', 'Fit a new one, but find the cause of the tilt first. Otherwise it will wear again.'];
+    if (X.leak > M.alarm) return ['Leakage alarm', 'Gas passes the worn element behind the stationary ring.'];
+    if (!S.run) return ['Compressor stopped', X.S ? 'The seal is still tilted, but nothing moves.' : 'Nothing moves.'];
+    if (!X.S) return ['Seal sits square', 'The ring turns without moving to the side.'];
+    if (X.slip > 0) return ['The element rubs on every turn', 'The movement is larger than the element can take by flexing.'];
+    return ['The element only flexes', 'There is a tilt, but it is small enough.'];
+  }
+  function row(a, b) { return '<div class="sp"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  function setHTML(id, h) { if (setHTML[id] !== h) { setHTML[id] = h; $(id).innerHTML = h; return true; } }
+  function drawPanel() {
+    var h, c = CASES[quiz.i];
+    if (S.quiz) {
+      var good = quiz.pick === c.ok;
+      h = '<h4>Case ' + (quiz.i + 1) + ' of ' + CASES.length + '<span class="score">right at the first try: ' + quiz.ok + '</span></h4><div class="fnd" style="font-size:16px">' + esc(c.q) + '</div>' + (good ? '<div class="fnd hint"><b style="color:#1f7a43;font-size:16px">Right: ' + esc(CAUSES[c.ok].name) + '</b>' + esc(c.why) + '</div><button class="newc" id="newc">' + (quiz.i < CASES.length - 1 ? 'Next case' : 'Start again') + '</button>' : '<div class="fnd hint">' + (quiz.pick ? '<b style="color:#d0321d;font-size:16px">Not this one: ' + esc(CAUSES[quiz.pick].name) + '</b>Read the case again. What changes when the nut changes?' : 'Choose the cause at the top.') + '</div>');
+    } else {
+      var w = verdict(), rub = S.run && X.slip > 0, t = [['Seal', X.S ? 'tilted' : 'square', X.S ? 'warn' : 'ok'], ['Element', rub ? 'rubs' : X.S && S.run ? 'flexes' : 'at rest', rub ? 'trip' : 'ok'], ['Wear', Math.round(X.wear * 100) + ' %', X.wear > .75 ? 'trip' : X.wear > .3 ? 'warn' : ''], ['Leakage', X.leak.toFixed(1) + ' × normal', X.leak > M.alarm ? 'trip' : '']];
+      h = '<h4>State of the seal</h4><div class="tiles">' + t.map(function (q) { return '<div class="tile ' + q[2] + '">' + q[0] + '<br>' + q[1] + '</div>'; }).join('') + '</div><div class="read"><b>' + w[0] + '</b>' + w[1] + '</div>';
+    }
+    if (setHTML('panel', h) && $('newc')) $('newc').onclick = function () { if (quiz.i === CASES.length - 1) quiz = { i: 0, pick: null, ok: 0, first: true }; else { quiz.i++; quiz.pick = null; quiz.first = true; } S.cause = 'ok'; start(); calc(); sync(); drawPanel(); };
+    setHTML('spec', '<h4>The numbers</h4>' + row('Axial force from the pressure', (M.force * S.load / 100).toFixed(0) + ' t') + row('Turns per second', X.hz.toFixed(0)) + row('Movement of the ring per turn', X.S.toFixed(0) + ' µm') + row('The element can flex', X.flex + ' µm') + row('Foot slides, there and back', (2 * X.slip).toFixed(0) + ' µm per turn') + row('Rubbing distance', X.perDay.toFixed(0) + ' m per day') + '<div class="note">Force: example from the slides. Other limits: own examples.</div>');
+  }
+
+  // ---- controls ----
+  var SL = { err: function (v) { return S.cause === 'ok' ? 'none' : S.cause === 'thread' ? (v / M.ratio).toFixed(0) + ' µm' : v + ' µm'; }, load: function (v) { return v + ' %'; }, rpm: function (v) { return String(v).replace(/(\d)(\d{3})$/, '$1 $2') + ' rpm'; } };
+  Object.keys(CAUSES).forEach(function (k) {
+    var b = document.createElement('button'); b.textContent = CAUSES[k].name; CAUSES[k].btn = b; $('types').appendChild(b);
+    b.onclick = function () {
+      if (S.quiz) { var c = CASES[quiz.i]; if (quiz.pick === c.ok) return; quiz.pick = k; if (k === c.ok) { if (quiz.first) quiz.ok++; S.cause = k; start(); } quiz.first = false; }
+      else { S.cause = k; if (k !== 'ok' && S.err < 2) S.err = BASE.err; setHighlights([]); }
+      calc(); sync(); drawPanel();
+    };
+  });
+  function sync() {
+    Object.keys(SL).forEach(function (k) { $('s_' + k).value = S[k]; $('t_' + k).textContent = SL[k](S[k]); }); $('s_err').disabled = S.cause === 'ok'; $('l_err').textContent = S.cause === 'thread' ? 'Clearance in the thread' : 'Assembly error';
+    Object.keys(CAUSES).forEach(function (k) { CAUSES[k].btn.classList.toggle('on', S.quiz ? quiz.pick === k : S.cause === k); }); CAUSES.ok.btn.style.display = S.quiz ? 'none' : '';
+    $('bRun').textContent = S.run ? 'running' : 'stopped'; $('bRun').classList.toggle('on', !!S.run); $('bTyp').textContent = ELEM[S.el];
+  }
+  function fresh() { X.day = 0; X.wear = 0; X.h2 = [[0, 0]]; }
+  Object.keys(SL).forEach(function (k) { $('s_' + k).oninput = function () { S[k] = +this.value; calc(); sync(); }; });
+  $('bRun').onclick = function () { S.run = S.run ? 0 : 1; sync(); };
+  $('bTyp').onclick = function () { S.el = S.el === 'o' ? 'p' : 'o'; fresh(); X.c = X.s; calc(); sync(); };
+  $('bNew').onclick = function () { fresh(); calc(); sync(); };
+
+  // ---- highlights ----
+  var HL = { sec: [30, 103, 722, 492], thr: [752, 110, 366, 338], dial: [752, 450, 366, 146], land: [104, 276, 62, 148], nut: [644, 222, 104, 236], clo: [32, 610, 536, 454], tr1: [572, 596, 546, 238], tr2: [572, 830, 546, 234], types: [0, 22, 0, 58], card: [1142, 122, 406, 0], panel: [1142, 440, 406, 308], spec: [1142, 744, 406, 320] };
+  function setHighlights(list) {
+    var g = $('highlights'); g.innerHTML = ''; HL.card[3] = $('card').offsetHeight + 16; HL.types[0] = $('types').offsetLeft - 7; HL.types[2] = $('types').offsetWidth + 14;
+    (list || []).forEach(function (k) { var r = HL[k]; el('rect', { x: r[0], y: r[1], width: r[2], height: r[3], rx: 10, fill: 'none', stroke: '#0a86c8', 'stroke-width': 5, 'class': 'hl' }, g); });
+  }
+
+  // ---- chapters / steps ----
+  var ch = 0, st = 0, menu = $('menu');
+  CHAPTERS.forEach(function (c, i) {
+    var b = document.createElement('button'); b.textContent = c.name;
+    b.onclick = function () { go(i, 0); }; menu.appendChild(b);
+  });
+  function renderCaption() {
+    var s = CHAPTERS[ch].steps[st], n = CHAPTERS[ch].steps.length;
+    $('caption').innerHTML = (n > 1 ? '<div class="stepno">' + esc(CHAPTERS[ch].name) + ' · ' + (st + 1) + ' / ' + n + '</div>' : '') + '<h3>' + esc(s.title) + '</h3>' + s.text.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('');
+  }
+  function go(c, s) {
+    ch = c; st = s;
+    var steps = CHAPTERS[ch].steps;
+    Object.assign(S, steps[st].set); quiz = { i: 0, pick: null, ok: 0, first: true }; start(); calc(); sync();
+    Array.prototype.forEach.call(menu.children, function (b, i) { b.classList.toggle('on', i === ch); });
+    renderCaption(); drawPanel(); setHighlights(steps[st].hl);
+    var last = ch === CHAPTERS.length - 1 && st === steps.length - 1;
+    $('prev').disabled = ch === 0 && st === 0;
+    $('next').disabled = last;
+    $('navLbl').textContent = last ? '' : (st < steps.length - 1 ? 'Next' : 'Next: ' + CHAPTERS[ch + 1].name);
+  }
+  function step(dir) {
+    var n = CHAPTERS[ch].steps.length;
+    if (dir > 0) { if (st < n - 1) go(ch, st + 1); else if (ch < CHAPTERS.length - 1) go(ch + 1, 0); }
+    else { if (st > 0) go(ch, st - 1); else if (ch > 0) go(ch - 1, CHAPTERS[ch - 1].steps.length - 1); }
+  }
+  $('next').onclick = function () { step(1); };
+  $('prev').onclick = function () { step(-1); };
+  addEventListener('keydown', function (e) {
+    if (e.target.type === 'range') return;           // arrows move the slider there
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') step(1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') step(-1);
+  });
+
+  // ---- loop ----
+  function render(dt) { renderSec(); renderClo(dt); renderCharts(); drawPanel(); }
+  var last = performance.now();
+  function frame(t) {
+    var dt = Math.max(0, Math.min(0.05, (t - last) / 1000)); last = t;
+    if (!paused) { dt *= speed; for (var n = Math.ceil(dt / .02) || 1, i = 0; i < n; i++) advance(dt / n); render(dt); }
+    requestAnimationFrame(frame);
+  }
+  // optional deep link: ?ch=2&st=1  (chapter / step, 0-based); warm=5 skips ahead 5 s
+  var q = new URLSearchParams(location.search);
+  var qc = Math.min(CHAPTERS.length - 1, Math.max(0, +q.get('ch') || 0));
+  go(qc, Math.min(CHAPTERS[qc].steps.length - 1, Math.max(0, +q.get('st') || 0)));
+  for (var w = +q.get('warm') || 0; w > 0; w -= 0.02) advance(0.02);
+  advance(0); render(0);
+  requestAnimationFrame(frame);
+
+  // ---- player bridge API (see assets/anim-bridge.js) ----
+  window.AnimAPI = {
+    width: W, height: H,
+    pause: function () { paused = true; },
+    play: function () { paused = false; last = performance.now(); },
+    setSpeed: function (s) { speed = s; },
+    goTo: function (c, s) { go(c, s || 0); }
+  };
+})();
+</script>
+</body>
+</html>

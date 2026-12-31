@@ -239,7 +239,7 @@ var CHAPTERS = [
       text: ["The gas flows between bent plates and changes direction many times. Drops go straight on, hit the plates and stick.",
              "More drops arrive at the same place and join. When they are heavy enough, they run down."] },
     { title: "Stage 2: coalescing filter", set: B("F", { view: "coal" }), hl: ["elem", "zoom"],
-      text: ["Now only fine mist is left. The gas flows through the element from the inside to the outside.",
+      text: ["Now only fine mist is left. The element is closed at the top, so all the gas must flow through it from the inside to the outside.",
              "Mist collects on the fine fibres and joins into larger drops. The outer layer lets them run down. Clean, dry gas leaves at the top."] },
     { title: "Two separate drains", set: B("F", { liq: 8 }), hl: ["up", "low"],
       text: ["Bulk liquid from the vanes goes to the lower chamber. Liquid from the filter goes to the upper chamber.",
@@ -358,10 +358,10 @@ var CHAPTERS = [
       el('rect', { x: 320 + foot * 192 - 7, y: bot + 44, width: 14, height: 72, rx: 2, fill: '#9aa3aa', stroke: ST }, V); el('text', { x: 320 + foot * 200, y: bot + 34, 'text-anchor': 'middle', 'class': 'sm' }, V, 'drain'); }
   }
   var note = function (x, y, t, a, col) { el('text', { x: x, y: y, 'text-anchor': a || 'middle', 'font-size': 14, 'font-weight': 700, fill: col || ST, style: 'paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round' }, VT, t); };
-  function element(cx, y0, y1, ro, ri) {
+  function element(cx, y0, y1, ro, ri, top) {   // top: underside of the cover; the element is sealed against it, no bypass
     el('rect', { x: cx - ri, y: y0, width: 2 * ri, height: y1 - y0, fill: GAS }, V);
     [-1, 1].forEach(function (s) { var x = s < 0 ? cx - ro : cx + ri; el('rect', { x: x, y: y0, width: ro - ri, height: y1 - y0, fill: 'url(#pEl)', stroke: ST }, V); el('rect', { 'class': 'eld', 'data-v': cx > 400 ? 1 : 0, x: x, y: y0, width: ro - ri, height: y1 - y0, fill: '#5a3a1a', opacity: 0 }, V); });
-    el('rect', { x: cx - ro - 3, y: y0 - 9, width: 2 * ro + 6, height: 10, fill: '#59636c', stroke: ST }, V); el('path', { d: 'M' + (cx - ro - 3) + ' ' + (y1 + 5) + 'H' + (cx - ri) + 'M' + (cx + ri) + ' ' + (y1 + 5) + 'H' + (cx + ro + 3), stroke: '#59636c', 'stroke-width': 10 }, V);
+    el('rect', { x: cx - ro - 3, y: top, width: 2 * ro + 6, height: y0 - top, fill: '#59636c', stroke: ST }, V); el('path', { d: 'M' + (cx - ro - 3) + ' ' + (y1 + 5) + 'H' + (cx - ri) + 'M' + (cx + ri) + ' ' + (y1 + 5) + 'H' + (cx + ro + 3), stroke: '#59636c', 'stroke-width': 10 }, V);
   }
   var lvl = null, lvu = null, hand = null, tagA, tagB;
   function level(x, w, yb, h, shape) { var r = el('rect', { x: x, width: w, fill: LIQ, opacity: .75 }, V); r.yb = yb; r.h = h; return r; }
@@ -382,7 +382,7 @@ var CHAPTERS = [
       el('rect', { x: 226, y: 183, width: 188, height: 417, fill: DRY }, V); lvu = level(226, 188, 600, 60);
       nozzle(-1, 688, 'wet gas in', GAS); nozzle(1, 250, 'dry gas out', DRY); nozzle(1, 572, 'upper drain', '#bfe0f7');
       el('rect', { x: 292, y: 436, width: 56, height: 206, fill: GAS, stroke: ST, 'stroke-width': 1.3 }, V);
-      element(CX, 212, 430, 62, 27); el('path', { d: 'M226 441 H250 M390 441 H414 M262 441 H290 M350 441 H378', stroke: '#59636c', 'stroke-width': 8 }, V);
+      element(CX, 212, 430, 62, 27, 183); el('path', { d: 'M226 441 H250 M390 441 H414 M262 441 H290 M350 441 H378', stroke: '#59636c', 'stroke-width': 8 }, V);
       el('path', { d: 'M226 606 H290 M350 606 H414', stroke: '#59636c', 'stroke-width': 12 }, V);
       el('rect', { x: 250, y: 642, width: 140, height: 94, fill: 'url(#pVa)', stroke: ST, 'stroke-width': 1.5 }, V); el('rect', { x: 296, y: 642, width: 48, height: 92, fill: GAS, opacity: .8 }, V);
       el('path', { d: 'M238 742 H300 M340 742 H402', stroke: '#59636c', 'stroke-width': 9 }, V);
@@ -397,13 +397,13 @@ var CHAPTERS = [
       el('path', { d: 'M225 650 H250 V722 L307 846 V858 H225 Z M415 650 H390 V722 L333 846 V858 H415 Z', fill: 'url(#pHat)', stroke: ST, 'stroke-width': 1.6 }, V); el('rect', { x: 200, y: 679, width: 52, height: 22, fill: GAS, stroke: ST }, V); el('path', { d: 'M251 680 V700', stroke: GAS, 'stroke-width': 4 }, V);
       lvl = level(226, 188, 918, 58);
       el('rect', { x: 294, y: 480, width: 52, height: 254, fill: '#aeb6bd', stroke: ST, 'stroke-width': 1.3 }, V); el('rect', { x: 304, y: 470, width: 32, height: 265, fill: GAS, stroke: ST }, V);
-      element(CX, 212, 470, 62, 27); note(320, 505, 'coalescing filter'); note(376, 830, 'cyclone'); note(320, 914, 'liquid', 'middle', '#0d4f8a');
+      element(CX, 212, 470, 62, 27, 183); el('path', { d: 'M291 475 H304 M336 475 H349', stroke: '#59636c', 'stroke-width': 10 }, V); note(320, 505, 'coalescing filter'); note(376, 830, 'cyclone'); note(320, 914, 'liquid', 'middle', '#0d4f8a');
     }
     if (t === 'DL') {
       [150, 490].forEach(function (cx, i) {
         el('path', { d: 'M' + (i ? cx - 60 : cx + 60) + ' 272 H320 V312 H' + (i ? cx - 60 : cx + 60) + ' Z M' + (i ? cx - 60 : cx + 60) + ' 790 H320 V830 H' + (i ? cx - 60 : cx + 60) + ' Z', fill: '#b4bbc1', stroke: ST }, V);
         el('rect', { x: cx - 74, y: 228, width: 148, height: 640, fill: 'url(#gW)', stroke: ST, 'stroke-width': 1.5 }, V); el('rect', { x: cx - 84, y: 200, width: 168, height: 34, fill: '#c3c9ce', stroke: ST, 'stroke-width': 1.5 }, V); el('rect', { x: cx - 84, y: 862, width: 168, height: 30, fill: '#c3c9ce', stroke: ST, 'stroke-width': 1.5 }, V); el('circle', { cx: cx, cy: 192, r: 8, fill: 'none', stroke: '#7c858d', 'stroke-width': 5 }, V);
-        el('rect', { x: cx - 54, y: 240, width: 108, height: 616, fill: DRY, stroke: ST, 'stroke-width': 1.3 }, V); element(cx, 282, 750, 36, 15);
+        el('rect', { x: cx - 54, y: 240, width: 108, height: 616, fill: DRY, stroke: ST, 'stroke-width': 1.3 }, V); element(cx, 282, 750, 36, 15, 241);
         el('path', { d: i ? 'M320 800 H475 V750 H505 V820 H320 Z' : 'M320 800 H165 V750 H135 V820 H320 Z', fill: GAS, stroke: 'none' }, V); el('path', { d: i ? 'M320 800 H475 V750 M320 820 H505 V750' : 'M320 800 H165 V750 M320 820 H135 V750', fill: 'none', stroke: ST, 'stroke-width': 1.3 }, V);
         el('rect', { x: i ? 320 : cx + 53, y: 282, width: i ? cx - 53 - 320 : 320 - cx - 53, height: 20, fill: DRY }, V); el('path', { d: 'M' + (i ? cx - 54 : cx + 54) + ' 282 H320 M' + (i ? cx - 54 : cx + 54) + ' 302 H320', stroke: ST }, V);
         el('path', { d: 'M' + (cx - 7) + ' 892 V930 H' + (cx + 7) + ' V892', fill: '#bfe0f7', stroke: ST }, V); note(cx, 948, 'drain', 'middle', '#5b6875'); el('rect', { 'class': 'vac', 'data-v': i, x: cx - 54, y: 240, width: 108, height: 616, fill: '#fff', opacity: 0 }, V);
@@ -421,8 +421,8 @@ var CHAPTERS = [
   function route(k) {                       // [x, y, stage passed at this point]
     var o = R() * 2 - 1, s = R() < .5 ? -1 : 1, p, i, y;
     if (S.type === 'D') return [[128, 560 + o * 7], [246, 560 + o * 8], [262 + o * 8, 578 + o * 6], [352, 662 + o * 8], [384 + o * 12, 650, 1], [386 + o * 14, 590], [320 + o * 80, 480], [320 + o * 82, 434, 2], [320 + o * 84, 372, 3], [320 + o * 80, 325], [400, 262 + o * 8], [512, 262 + o * 8]];
-    if (S.type === 'DL') { var cx = X.use ? 490 : 150, d = X.use ? 1 : -1; y = 310 + R() * 420; return [[320 + o * 6, 950], [320 + o * 6, 815], [cx, 810 + o * 6], [cx + o * 8, 750], [cx + o * 9, y], [cx + s * 25, y, 1], [cx + s * 45, y - 6], [cx + s * 45, 262], [cx, 256], [cx - d * 45, 262], [cx - d * 50, 292 + o * 6], [320, 292 + o * 5], [320 + o * 6, 160]]; }
-    y = 230 + R() * (S.type === 'C' ? 220 : 180); var out = [[320 + o * 16, y + 30], [320 + s * 27, y], [320 + s * 45, y, S.type === 'C' ? 2 : 2], [320 + s * 80, y - 4]].concat(s < 0 ? [[238, 196], [402, 196]] : []).concat([[404, 250 + o * 7], [512, 250 + o * 7]]);
+    if (S.type === 'DL') { var cx = X.use ? 490 : 150, d = X.use ? 1 : -1; y = 310 + R() * 420; return [[320 + o * 6, 950], [320 + o * 6, 815], [cx, 810 + o * 6], [cx + o * 8, 750], [cx + o * 9, y], [cx + s * 25, y, 1], [cx + s * 45, y - 6], [cx + s * 45, 292 + o * 6]].concat(s === d ? [[cx + s * 37, 292 + o * 6, 0, .001], [cx - s * 37, 292 + o * 6]] : [], [[320, 292 + o * 5], [320 + o * 6, 160]]); }
+    y = 230 + R() * (S.type === 'C' ? 220 : 180); var out = [[320 + o * 16, y + 30], [320 + s * 27, y], [320 + s * 45, y, S.type === 'C' ? 2 : 2], [320 + s * 80, y - 4]].concat(s < 0 ? [[240, 250 + o * 7], [257, 250 + o * 7, 0, .001], [384, 250 + o * 7]] : []).concat([[404, 250 + o * 7], [512, 250 + o * 7]]);
     if (S.type === 'F') return [[128, 688 + o * 7], [232, 688 + o * 10], [240, 690 + o * 36], [262, 692 + o * 34], [272, 684 + o * 34], [282, 692 + o * 34, 1], [302, 686 + o * 26], [320 + o * 12, 640], [320 + o * 16, 445]].concat(out);
     p = [[128, 690 + o * 7], [252, 690 + o * 7]]; var h = 0, n = k < 5 && k !== 3 ? 44 : 31 + Math.floor(R() * 12), rr;
     for (i = 0; i <= n; i++) { h = Math.PI + i * .5; y = 690 + i * 3.2; rr = coneR(y) - (k === 5 ? 7 : 3); p.push([320 + rr * Math.cos(h), y + rr * .1 * Math.sin(h), i === 28 ? 1 : 0, Math.sin(h) < 0 ? .45 : 1]); }

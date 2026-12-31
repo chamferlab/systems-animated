@@ -716,6 +716,56 @@ window.CATALOG = /*CATALOG-START*/
     "added": "2026-12-31"
   },
   {
+    "id": "dgs-low-pressure",
+    "title": "Low Pressure Applications",
+    "subtitle": "Keeping the pressures in the right order",
+    "category": "dgs",
+    "summary": "See why a dry gas seal gets into trouble when the suction pressure is close to atmospheric or the flare pressure rises, and how a process side carbon ring or a double seal keeps the gas flowing the right way.",
+    "description": [
+      "A dry gas seal needs a higher pressure in front of its faces than behind them, at least 0.2 to 0.5 bar. With a suction pressure close to atmospheric, the pressure in the primary vent can become higher than the seal gas pressure. Then the gas flows backwards through the primary seal.",
+      "The section shows a tandem GASPAC seal with the vent line to the flare header, or a GASPAC D double seal. Change the suction pressure, the flare pressure and the seal gas flow and watch the pressures, the gas and the close-up of the seal faces. A table compares labyrinth, carbon ring and double seal at the same conditions.",
+      "This animation is built in SVG and JavaScript. The pressure order and the solutions come from the training slides; the pressures and flows are simplified examples, not design data."
+    ],
+    "keyPoints": [
+      "Tandem seal: P1 > P2 < P3 > P4, with at least 0.2 to 0.5 bar across each seal.",
+      "Low suction pressure or high flare pressure can turn the order around.",
+      "A check valve stops flare gas, but it does not lower the pressure in the primary vent.",
+      "With a labyrinth, more seal gas hardly raises the pressure. With a process side carbon ring it does.",
+      "Double seal: the barrier gas has its own supply and always the highest pressure."
+    ],
+    "chapters": [
+      "Overview",
+      "The Right Order",
+      "What Goes Wrong",
+      "Carbon Ring",
+      "Double Seal",
+      "Try It",
+      "Right Choice",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through and the menu on the right to switch chapters. Choose labyrinth, carbon ring or double seal at the top. Change the pressures and the gas flow with the sliders, and switch the nitrogen on and off. In \"Right Choice\" read the case and choose the best measure.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "dry gas seal",
+      "DGS",
+      "low pressure",
+      "suction pressure",
+      "flare",
+      "primary vent",
+      "check valve",
+      "reverse pressure",
+      "differential pressure",
+      "carbon ring",
+      "CIRCPAC",
+      "double seal",
+      "Gaspac D",
+      "barrier gas",
+      "exercise"
+    ],
+    "added": "2026-12-31"
+  },
+  {
     "id": "dgs-panel-troubleshooting",
     "title": "Gas Panel Troubleshooting",
     "subtitle": "Read the vents and alarms, find the cause",

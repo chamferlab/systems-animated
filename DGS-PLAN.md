@@ -26,7 +26,7 @@ Suggested order, from a read-through of the whole deck (2026-12-30).
 | 10 | Contamination and hang-up (`dgs-contamination`) | Liquid, solids and a stuck ring; eight sources and their traces; find-the-source exercise | 329–363 | first version, to review |
 | 11 | Cleanpac (`dgs-cleanpac`) | D, F, F Cyclone and DL duplex: droplets through mesh pad, vanes, cyclone, coalescing filter; changeover; which-one exercise | 244–256, 390 | first version, to review |
 | 12 | Misalignment and swash (`dgs-misalignment`) | Three causes of a tilted seal; dynamic sealing element flexes, then rubs on every turn; find-the-cause exercise | 364–368 | first version, to review |
-| 13 | Low pressure applications | Keeping the pressure order with almost no suction pressure | 374–378 | |
+| 13 | Low pressure applications (`dgs-low-pressure`) | Pressure order with almost no suction pressure; flare back pressure; labyrinth, process side carbon ring or double seal; which-measure exercise | 374–378 | first version, to review |
 
 Later: wet seals / Turbopac as a series of its own (411–455, 470–486), Ampliflow G-Boost (288–291), Genpac (263–268).
 Not suited: materials, gaskets, repair process (mostly tables and photos).
@@ -58,3 +58,7 @@ Overlap: "Dry Gas Seal" (`dgs-gas-film`) already shows lift-off, vibration and h
 - `dgs-cleanpac`: the F Cyclone is drawn with a cone that gets narrower downwards, like a Plan 31 cyclone separator, as asked for in the review. The section on slides 250–251 shows a short cone that opens downwards into the lower chamber.
 - `dgs-misalignment`: the slides give the causes, the 23 t axial force and the effect, but no other numbers. Assembly error in µm, movement the element can take by flexing (O-ring 20 µm, PTFE lip 10 µm), wear after 12 km of rubbing and the leakage curve are own examples. That the lip seal can flex less than the O-ring is also an own assumption. The cases in "Find the Cause" are own examples.
 - `dgs-misalignment`: seal traced from the tandem GASPAC artwork of the other pages; the shaft is drawn thinner, and the nut sits directly behind the seal (no separation seal shown). Thread clearance as a cause was asked for in the review; slide 366 only names a misaligned thread. The clearance values (up to 40 µm) and the factor 1.5 between clearance and ring movement are own examples.
+- Slide 376: "0.3 bar" stands next to the valve in the primary vent line without explanation. `dgs-low-pressure` reads it as the pressure that is needed to flow through the check valve to the flare, so P2 = flare pressure + 0.3 bar.
+- Slide 376 only says that a check valve cannot avoid pressure equalisation across the primary seal. That nitrogen then flows backwards through the primary seal (P2 > P1) is an own conclusion, from the supply arrangement on slide 211.
+- `dgs-low-pressure`: the slides give only the 0.2 to 0.5 bar. Pressure in front of the seal (labyrinth 0.05 bar, carbon ring 0.9 bar at normal flow), nitrogen 0.3 bar above P2, barrier gas 2 barg and the four cases are own examples. The unsteady gap at too low a difference is a simplified picture; slide 370 only names "too low pressure differential" as a cause of failure.
+- `dgs-low-pressure`: the process side carbon ring is drawn after the section on slide 377, fitted into the place of the labyrinth in the GASPAC artwork.

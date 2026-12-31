@@ -156,6 +156,56 @@ window.CATALOG = /*CATALOG-START*/
     "added": "2026-11-01"
   },
   {
+    "id": "plan-52",
+    "title": "Plan 52",
+    "subtitle": "Unpressurized buffer liquid between two seals",
+    "category": "api682",
+    "summary": "Dual seal with a buffer liquid at almost no pressure. See where the leakage goes, why pressure or level gives the alarm, and what a closed vent, lost cooling or gas in the loop does.",
+    "description": [
+      "Plan 52 supports a dual unpressurized (arrangement 2) seal. A pumping ring moves clean buffer liquid between the two seals and an external reservoir with a cooling coil. The reservoir is open to the flare or a vapour recovery system, so the buffer pressure stays lower than the pressure in the pump.",
+      "The small leakage of the inner seal goes into the buffer liquid. Product that turns to vapour leaves through an orifice in the vent line; more leakage raises the pressure. Product that stays liquid raises the level. The outer seal is the back-up.",
+      "This animation is built in SVG and JavaScript. The dual seal and the reservoir follow the training slides; pressures, alarms, temperatures and times are simplified examples, not design data."
+    ],
+    "keyPoints": [
+      "Buffer pressure is lower than pump pressure: product leaks into the buffer liquid, not the other way round.",
+      "High pressure or high level points to the inner seal, low level to the outer seal.",
+      "A closed vent also raises the pressure, even with a good seal.",
+      "Lines must rise all the way to the reservoir, so gas can escape and thermosyphon works.",
+      "If product leakage is not acceptable, use a pressurized plan such as Plan 53A."
+    ],
+    "chapters": [
+      "Overview",
+      "Basic Function",
+      "Inner Seal Leaks",
+      "Outer Seal Leaks",
+      "Vent and Cooling",
+      "Plan 52 or 53A?",
+      "Find the Fault",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through, the menu on the right to switch chapters and the (i) icons for component details. Damage the seals with the sliders, and stop the pump, the vent or the cooling water with the buttons. In \"Find the Fault\" compare the readings and choose the cause.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "buffer",
+      "reservoir",
+      "arrangement 2",
+      "dual unpressurized",
+      "pumping ring",
+      "cooling coil",
+      "vent",
+      "flare",
+      "orifice",
+      "level switch",
+      "thermosyphon",
+      "leakage",
+      "troubleshooting",
+      "exercise",
+      "Plan 53A"
+    ],
+    "added": "2026-12-31"
+  },
+  {
     "id": "plan-53a",
     "title": "Plan 53A",
     "subtitle": "Pressurized reservoir, gas-blanketed barrier fluid",

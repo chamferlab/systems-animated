@@ -31,7 +31,22 @@ Suggested order, from a read-through of the whole deck (2026-12-30).
 | 15 | Genpac (`dgs-genpac`) | Panel with air filters, carbon filters and membranes, inside a membrane, purity and flow, air quality; find-the-fault exercise | 239, 263–268, 304 | first version, to review |
 | 16 | Wet seal basics (`wet-seal-basics`) | Turbopac with floating ring, double seal and bushing seal in section; oil film, heat, seal oil system, reverse pressure; find-the-fault exercise | 43–46, 81–84, 411–423, 427–433, 438, 447–455, 470–484 | first version, to review |
 
-Later: Turbopac 368, 375, 378 and 2100 with their limits (425–445), and wet seal damage in detail (472–486). Ampliflow G-Boost (288–291) is not planned: almost obsolete, T-Boost and the pneumatic Ampliflow are the main products.
+## Pump seals (Mechanical Seal Fundamentals)
+
+Source: `OneDrive_1_12-31-2026.zip`, four lessons, extra slides and videos. All slide decks are in `ppt_courses/`, which is kept out of git.
+Piping plans come first, as decided on 2026-12-31.
+
+| # | Topic | What it shows | Slides | Status |
+|---|---|---|---|---|
+| P1 | Plan 52 (`plan-52`) | Dual seal with buffer liquid; leakage seen as pressure or level, vent, cooling, comparison with 53A; find-the-fault exercise | Lesson 3: 57–61; lesson 4: 15–20 | first version, to review |
+| P2 | Plans 72, 75 and 76 | Buffer gas, liquid collector and vent of a containment seal, on one page | Lesson 3: 84–87, 92–99 | next |
+| P3 | Plan 74 | Pressurized barrier gas for a dual gas seal | Lesson 3: 88–91 | next |
+| – | Plans 31 and 41, 62 and 65, 32 and 54 | Cyclone, quench and leakage detection, external sources | Lesson 3: 39–55, 78–82 | later |
+| – | How a mechanical seal is built, balance and film, face deformation, types and arrangements, air in the seal chamber | Basics | Lessons 2 and 4, balance deck, vortex video | later |
+
+## Later
+
+Turbopac 368, 375, 378 and 2100 with their limits (425–445), and wet seal damage in detail (472–486). Ampliflow G-Boost (288–291) is not planned: almost obsolete, T-Boost and the pneumatic Ampliflow are the main products.
 Not suited: materials, gaskets, repair process (mostly tables and photos).
 Overlap: "Dry Gas Seal" (`dgs-gas-film`) already shows lift-off, vibration and hang-up. Topic 6 adds the force balance; topic 10 should link to it.
 
@@ -81,3 +96,7 @@ Overlap: "Dry Gas Seal" (`dgs-gas-film`) already shows lift-off, vibration and h
 - `wet-seal-basics`: heat and oil flow are read by eye from the Turbopac 375 double seal chart (slide 417) for a 120 mm shaft. The page uses them for the single seal too.
 - `wet-seal-basics`: the oil channel from the inlet to the faces is drawn open; on slide 418 it is partly hidden behind the drive key. The wavy face (slide 419) is shown in general; slide 442 names it only for the atmospheric side of the Turbopac 2100.
 - `wet-seal-basics`: the oil system is simplified after slide 471. Face temperatures, growth of coke and damage, effect of cold oil and all times are own examples. Coke from 150 °C is taken from the temperature limit at the seal (slide 433).
+- `plan-52`: the slides give the parts, the 0.9 m (3 ft) level above the shaft and the 18 mm (3/4 in) tubing, but no pressures or alarm values. Seal chamber 8 barg, flare 0.1 barg, pressure alarm 0.7 barg, levels, temperatures, leakage and all times are own examples.
+- `plan-52`: the dual seal is traced from lesson 4, slide 18. That section shows no pumping ring; the page adds one on the spring holder of the outer seal. The connections follow lesson 3, slide 58 (outlet at the top, inlet at the bottom).
+- `plan-52`: slide 58 of lesson 3 calls item D a temperature indicator. It sits next to the pressure gauge on the block and bleed valve, so the page shows a pressure transmitter there.
+- Film thickness: 0.5 µm in lesson 2, slide 42, but "3 µm or less" in the leakage video.

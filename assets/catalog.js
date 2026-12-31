@@ -156,6 +156,60 @@ window.CATALOG = /*CATALOG-START*/
     "added": "2026-11-01"
   },
   {
+    "id": "plan-31-41",
+    "title": "Plans 31 and 41",
+    "subtitle": "Flush through a cyclone separator",
+    "category": "api682",
+    "summary": "A cyclone takes the solids out of the seal flush. Look inside it, see when it works and when it does not, and add the cooler of Plan 41 for hot products.",
+    "description": [
+      "Plan 31 takes product from the pump discharge through a cyclone separator. Clean liquid goes to the seal, and the solids go back to the pump suction. Plan 41 has a cooler after the cyclone for hot products.",
+      "Switch between the two plans, change the weight of the solids and the pressure difference, block a line, wear the cyclone or make the cooler dirty. The cyclone in section, the seal faces, the pipe temperatures and the trend respond together.",
+      "This animation is built in SVG and JavaScript. Piping and cyclone follow the training slides; flows, temperatures, separation and wear are simplified examples, not design data."
+    ],
+    "keyPoints": [
+      "The solids should be at least twice as heavy as the liquid.",
+      "The cyclone needs enough pressure difference to spin the liquid.",
+      "Clean liquid leaves at the top, solids leave at the bottom and go to the pump suction.",
+      "A cold pipe has no flow: check the pipe temperatures to find a blocked line.",
+      "Plan 41 cools after the cyclone, so only clean liquid passes the cooler."
+    ],
+    "chapters": [
+      "Overview",
+      "Plan 31: the Path",
+      "Inside the Cyclone",
+      "When It Fails",
+      "Plan 41: Hot Product",
+      "Which Plan?",
+      "Find the Fault",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through, the menu on the right to switch chapters and the (i) icons for component details. Choose the plan and the product in the panel, and use the sliders and buttons to create faults. In \"Find the Fault\" compare solids, flow and pipe temperatures and choose the cause.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "Plan 31",
+      "Plan 41",
+      "cyclone separator",
+      "solids",
+      "abrasive",
+      "sand",
+      "flush",
+      "seal cooler",
+      "suction",
+      "discharge",
+      "vortex finder",
+      "apex",
+      "single seal",
+      "wear",
+      "troubleshooting",
+      "exercise",
+      "Plan 11",
+      "Plan 21",
+      "Plan 32"
+    ],
+    "added": "2026-12-31"
+  },
+  {
     "id": "plan-52",
     "title": "Plan 52",
     "subtitle": "Unpressurized buffer liquid between two seals",

@@ -41,7 +41,8 @@ Piping plans come first, as decided on 2026-12-31.
 | P1 | Plan 52 (`plan-52`) | Dual seal with buffer liquid; leakage seen as pressure or level, vent, cooling, comparison with 53A; find-the-fault exercise | Lesson 3: 57–61; lesson 4: 15–20 | first version, to review |
 | P2 | Plans 72, 75 and 76 (`plan-72-75-76`) | Buffer gas, liquid collector and vent of a containment seal, on one page; plans can be switched on and off; find-the-fault exercise | Lesson 3: 84–87, 92–99 | first version, to review |
 | P3 | Plan 74 (`plan-74`) | Pressurized barrier gas for a dual gas seal, face to face; comparison with 72 and 53A; find-the-fault exercise | Lesson 3: 88–91; lesson 4: 17 | first version, to review |
-| – | Plans 31 and 41, 62 and 65, 32 and 54 | Cyclone, quench and leakage detection, external sources | Lesson 3: 39–55, 78–82 | later |
+| P4 | Plans 31 and 41 (`plan-31-41`) | Flush through a cyclone, with or without cooler; cyclone in section; find-the-fault exercise | Lesson 3: 39–42, 47–48 | first version, to review |
+| – | Plans 62 and 65, 32 and 54 | Quench and leakage detection, external sources | Lesson 3: 43–46, 49–55, 78–82 | later |
 | – | How a mechanical seal is built, balance and film, face deformation, types and arrangements, air in the seal chamber | Basics | Lessons 2 and 4, balance deck, vortex video | later |
 
 ## Later
@@ -108,3 +109,7 @@ Overlap: "Dry Gas Seal" (`dgs-gas-film`) already shows lift-off, vibration and h
 - `plan-74`: one drawing on slide 88 has a flush line (F) to the seal chamber, the other has none. The page shows none.
 - `plan-74`: the legend of slide 88 says "pressure switch (HIGH)". For a barrier gas the page uses a low pressure alarm.
 - `plan-74`: the slides give no values. Nitrogen 10 barg, 2 bar above the product, alarms (1 bar difference, 15 NL/min), flows and times are own examples. "Dirty nitrogen", "too much for the panel" and "product pressure rises" are own cases.
+- `plan-31-41`: the notes of lesson 3, slide 39 say that the book (page 11) gives a lower value for the weight of the solids; the page follows the slide: at least twice as heavy as the liquid.
+- `plan-31-41`: the slides give no pressure difference, flow or efficiency. The normal 6 bar, 10 L/min, the alarms (20 % solids, 100 °C) and the separation curve are own examples. The page gives no minimum pressure difference.
+- `plan-31-41`: the readouts for flow and for the temperature of the inlet and solids lines are teaching aids after the note "check temperature at pipe ends"; the slides show an indicator only in the flush line of Plan 41. Vents and drain of the cooler (slide 47) are not drawn.
+- `plan-31-41`: the worn cyclone, solids that are too light and pressure that is too low are own cases; the slides name only the clogged cyclone.

@@ -1,4 +1,4 @@
-"""Shared by build_plan52.py and build_plan72.py: pump artwork, parts of the dual seal, valves.
+"""Shared by build_plan52.py, build_plan72.py, build_plan74.py and build_plan31.py: pump artwork, parts of the dual seal, valves.
 
 Pump and bearing housing come from assets/plan-23 new.svg. The single seal, cooler and Plan 23 piping are dropped.
 """
@@ -46,17 +46,17 @@ def add(parent, xml, first=False):
     n = ET.fromstring(f'<g xmlns="{SVG}" xmlns:xlink="{XL}">{xml}</g>')
     parent.insert(0, n) if first else parent.append(n)
 
-def load_pump(src=SRC):
+def load_pump(src=SRC, rename=RENAME, drop_ids=DROP_IDS):
     root = ET.parse(src).getroot()
     drop(root, lambda e: e.tag in (f'{{{SOD}}}namedview', f'{{{SVG}}}metadata')
-         or e.get('id') in DROP_IDS or e.tag.startswith(f'{{{INK}}}'))
+         or e.get('id') in drop_ids or e.tag.startswith(f'{{{INK}}}'))
     for e in root.iter():
         for k in list(e.attrib):
             if k.startswith(f'{{{INK}}}') or k.startswith(f'{{{SOD}}}'):
                 del e.attrib[k]
-        if e.get('id') in RENAME:
-            e.set('id', RENAME[e.get('id')])
-    missing = set(RENAME.values()) - {e.get('id') for e in root.iter()}
+        if e.get('id') in rename:
+            e.set('id', rename[e.get('id')])
+    missing = set(rename.values()) - {e.get('id') for e in root.iter()}
     assert not missing, missing
     return root
 

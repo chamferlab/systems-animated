@@ -724,6 +724,55 @@ window.CATALOG = /*CATALOG-START*/
     "added": "2026-12-31"
   },
   {
+    "id": "dgs-genpac",
+    "title": "Genpac",
+    "subtitle": "Making nitrogen from compressed air",
+    "category": "dgs",
+    "summary": "Follow compressed air through the filters and membranes of a Genpac nitrogen generator to the separation seal, look inside a membrane, and see why purity and flow belong together.",
+    "description": [
+      "Separation seals need an inert gas, normally nitrogen. Where no nitrogen is available, a Genpac makes it on site from compressed air.",
+      "The panel is shown with its air filters, carbon filters and three membranes in series, up to the separation seal of a GASPAC. A second view opens a membrane: oxygen and water vapour leave through the walls of thin hollow fibres, nitrogen stays inside. Change flow, air pressure, temperature and dew point, let oil pass the carbon filter, and find five typical faults.",
+      "This animation is built in SVG and JavaScript. Order of the parts, standard sizes and air limits come from the training slides; membrane values, times and faults are simplified examples, not design data."
+    ],
+    "keyPoints": [
+      "The Genpac takes the oxygen out of the air. What is left is nitrogen.",
+      "Oxygen and water vapour pass the fibre wall much faster than nitrogen.",
+      "More flow means less purity. The standard sizes give 95 %, 99 % is possible.",
+      "Water makes the membrane less effective for a time, oil destroys it.",
+      "The air must be instrument air: dry, free of oil, 2.2 to 40 °C.",
+      "Two filters per stage: change one while the other one works."
+    ],
+    "chapters": [
+      "Overview",
+      "The Panel",
+      "The Membrane",
+      "Purity and Flow",
+      "Air Quality",
+      "Find the Fault",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through and the menu on the right to switch chapters. Switch between the complete panel and the inside of a membrane at the top. Change the flow and the air with the sliders, and choose panel size, oil, carbon filter and air filter with the buttons. In \"Find the Fault\" compare the readings and choose the cause.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "dry gas seal",
+      "DGS",
+      "Genpac",
+      "nitrogen",
+      "nitrogen generator",
+      "membrane",
+      "separation seal",
+      "separation gas",
+      "instrument air",
+      "purity",
+      "oxygen",
+      "carbon filter",
+      "troubleshooting",
+      "exercise"
+    ],
+    "added": "2026-12-31"
+  },
+  {
     "id": "dgs-misalignment",
     "title": "Misalignment and Swash",
     "subtitle": "How a small tilt wears out the dynamic sealing element",

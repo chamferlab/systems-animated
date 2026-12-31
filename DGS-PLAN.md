@@ -28,8 +28,9 @@ Suggested order, from a read-through of the whole deck (2026-12-30).
 | 12 | Misalignment and swash (`dgs-misalignment`) | Three causes of a tilted seal; dynamic sealing element flexes, then rubs on every turn; find-the-cause exercise | 364–368 | first version, to review |
 | 13 | Low pressure applications (`dgs-low-pressure`) | Pressure order with almost no suction pressure; flare back pressure; labyrinth, process side carbon ring or double seal; which-measure exercise | 374–378 | first version, to review |
 | 14 | Drypac (`dgs-drypac`) | Heater in section, outlet temperature control, conditioning skid with Cleanpac and Ampliflow, sulfur on the seal faces, standstill and start-up; find-the-fault exercise | 193, 239, 257–262, 348, 387; Sulfur deck 3–8, 14, 16, 18–21 | first version, to review |
+| 15 | Genpac (`dgs-genpac`) | Panel with air filters, carbon filters and membranes, inside a membrane, purity and flow, air quality; find-the-fault exercise | 239, 263–268, 304 | first version, to review |
 
-Later: wet seals / Turbopac as a series of its own (411–455, 470–486), Ampliflow G-Boost (288–291), Genpac (263–268).
+Later: wet seals / Turbopac as a series of its own (411–455, 470–486). Ampliflow G-Boost (288–291) is not planned: almost obsolete, T-Boost and the pneumatic Ampliflow are the main products.
 Not suited: materials, gaskets, repair process (mostly tables and photos).
 Overlap: "Dry Gas Seal" (`dgs-gas-film`) already shows lift-off, vibration and hang-up. Topic 6 adds the force balance; topic 10 should link to it.
 
@@ -69,3 +70,7 @@ Overlap: "Dry Gas Seal" (`dgs-gas-film`) already shows lift-off, vibration and h
 - `dgs-drypac`: heater power (16 kW), setting (82 °C), warm-up time, flow from the Ampliflow (50 %), dew point change by liquid and the four faults are own examples. Dew line and 0.276 °C per bar are the same as in `dgs-joule-thomson`.
 - `dgs-drypac`, sulfur: the curves are read by eye from slide 3 of `Sulfur_3.pptx`; values between the curves are interpolated. Slide 21 says heating up to 120 °C is sufficient. With the example pressures the page agrees for 1 and 3 mg/Nm³, but at 10 and 25 mg/Nm³ it still shows powder at 120 °C.
 - `dgs-drypac`, sulfur: layer on the dam and wider gap are from slide 6. How fast the layer grows, how much the gap opens (up to twice) and the leakage (gap to the power of three) are own examples. The layer is drawn on the rotating ring only.
+- `dgs-genpac`: the speaker notes of slide 266 explain the membrane in two contradicting ways. The page follows the older text (Revision A.01): oxygen and water pass the fibre wall, nitrogen stays inside, and more flow means less purity. The newer text (nitrogen passes because it is the smallest molecule) is wrong: nitrogen is slightly larger than oxygen.
+- `dgs-genpac`: slide 268 notes say that the pressure behind the membranes falls to 1.02 barg at most. In a membrane the nitrogen stays under pressure. The page shows a pressure control valve behind the panel instead and gives no value.
+- `dgs-genpac`: three membranes in series are read from the photo on slide 267. The path through the carbon filters (bottom to top) is read from the same photo.
+- `dgs-genpac`: air pressure (8 barg), membrane values, recovery, effect of water, oil and temperature, filter pressure loss and the five faults are own examples.

@@ -1577,29 +1577,31 @@ window.CATALOG = /*CATALOG-START*/
     "title": "Joule-Thomson Effect",
     "subtitle": "Why seal gas needs superheat",
     "category": "dgs",
-    "summary": "Follow seal gas through the control valve and seal faces while it cools at every pressure drop. See when it crosses the dew line and how a heater keeps it dry.",
+    "summary": "Follow seal gas through the heater, control valve and seal faces while it cools at every pressure drop. See why it cools, when it crosses the dew line and how hot the heater must be.",
     "description": [
       "Most gases cool down when they expand. Seal gas that looks dry at the supply can therefore form liquid in the control valve or between the seal faces, where it can damage the seal.",
-      "The seal gas line and the pressure-temperature chart run together, so you can see each pressure drop in both. Change the pressures, temperature and gas, and switch the heater on or off.",
-      "This animation is built in SVG and JavaScript. It uses one example dew line and a fixed Joule-Thomson coefficient per gas, so it is not suitable for heater sizing."
+      "The seal gas line and the pressure-temperature chart run together, so you can see each pressure drop in both. Change the heater, the pressures, the gas composition and the cooling in the vent line.",
+      "This animation is built in SVG and JavaScript. It uses one example dew line and a fixed Joule-Thomson coefficient, so it is not suitable for heater sizing."
     ],
     "keyPoints": [
       "Most gases cool when their pressure drops without heat or work: the Joule-Thomson effect.",
       "Hydrogen warms up slightly instead.",
       "Liquid forms when the gas crosses its dew line, even if the supply was dry.",
+      "A heavier gas or a cold vent line can use up the margin while the heater setting stays the same.",
       "Keep seal gas at least 20 °C (36 °F) above its dew point along the whole path to the vent.",
       "Higher supply pressure means more cooling, so the gas has to start hotter."
     ],
     "chapters": [
       "Overview",
-      "The Effect",
+      "Why It Cools",
       "The Dew Line",
       "At the Seal",
       "The Heater",
+      "What Can Change",
       "Try It",
       "Summary"
     ],
-    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through and the menu on the right to switch chapters. Switch the heater at the top, pick a gas, and use the sliders to change the conditions.",
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through and the menu on the right to switch chapters. Use the sliders to change the heater and the gas conditions, and compare gases at the top. In Try It, find the right heater setting for four cases.",
     "width": 1980,
     "height": 1080,
     "tags": [

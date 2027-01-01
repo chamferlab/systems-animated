@@ -45,7 +45,9 @@ Piping plans come first, as decided on 2026-12-31.
 | P5 | Plans 62 and 65 (`plan-62-65`) | Quench with steam, water or nitrogen, and leakage detection; plans can be switched on and off; find-the-fault exercise | Lesson 3: 49–55 | first version, to review |
 | P6 | Plans 32 and 54 (`plan-32-54`) | Flush and pressurized barrier liquid from an external source, on one page with a switch; find-the-fault exercise | Lesson 3: 43–46, 78–82 | first version, to review |
 | B1 | Balance and film (`seal-balance`) | Section with adjustable balance diameter; closing and opening force, film pressure, heat, boiling; pressure from inside and seal balanced from both sides; find-the-fault exercise | Balance Ratio deck 1–12; hydraulic balance deck 2–6; lesson 1: 31; lesson 2: 40–42; lesson 4: 21–23 | first version; to be redone later with an SVG from the user |
-| – | How a mechanical seal is built, face deformation, types and arrangements, air in the seal chamber | Basics | Lessons 2 and 4, balance deck, vortex video | later |
+| B2 | How a mechanical seal is built (`seal-build`) | Seal built part by part; every part can be taken out; leakage ways, what turns, wear; find-the-fault exercise | Lesson 2: 4–39 | first version, to review |
+| B3 | Types and arrangements (`seal-types`) | Cartridge or parts, types A/B/C, arrangements 1/2/3, three orientations, API 682 code, seal failure; choose-the-seal exercise | Lesson 4: 4–27 | first version, to review |
+| – | Face deformation, air in the seal chamber | Basics | Lesson 2, balance deck, vortex video | later |
 
 ## Later
 
@@ -125,3 +127,8 @@ Overlap: "Dry Gas Seal" (`dgs-gas-film`) already shows lift-off, vibration and h
 - `plan-32-54`: the worn throat bushing (more flow, less pressure), trapped air, and the fault signs in the exercise are own additions. The course names the throat bushing, a closed or plugged line, the wrong liquid, venting, and the failure of the system for all connected pumps.
 - `seal-balance`: layout, example size (OD 2.500, BD 2.000, ID 1.800 / 2.060 in), balance 0.75 and 1.12, typical range 0.65 to 0.85, the 150 psi limit and both formulas come from the "Balance Ratio (B)" deck. The film of 0.5 µm, the hair and the pressure profiles come from the other course slides. Spring force, load limits, heat, leakage and boiling are own simplified examples.
 - `seal-balance`: the ID balance diameter of 59.1 mm (balance 0.72) is an own example; slide 12 gives the formula but no size. That pressure from inside pushes the O-ring out of a seal with only one step is an own conclusion from slide 12, not stated in the slides.
+- `seal-build`: the order of the parts, the layout and the colours follow lesson 2, slides 4 to 14. Closing forces, leakage, 3.5 mm spring travel, the slipping ring, O-ring wear and the fault cases are own simplified examples.
+- `seal-types`: the sections are redrawn from lesson 4. Slide 13 has notes that stationary and rotating pictures are swapped in the book; the page shows type C with a stationary bellows.
+- `seal-types`: face to face is an own drawing with the parts of the other sections; the turning ring in the middle follows slide 17. The component seal reuses the type A section with a bare stepped shaft.
+- `seal-types`: 21 bar for a bellows, 42 and 22 bar, 260 and 400 °C, 22 m/s and 1.03 to 1.72 bar come from the course. The O-ring limit of 176 °C for types A and B is from API 682 and not from the slides; please check.
+- `seal-types`: leakage, the 0.5 barg buffer, and all six services in the exercise are own examples.

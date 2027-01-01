@@ -645,6 +645,115 @@ window.CATALOG = /*CATALOG-START*/
     "added": "2026-12-31"
   },
   {
+    "id": "seal-build",
+    "title": "How a Mechanical Seal Is Built",
+    "subtitle": "Every part solves one problem. Take a part away and see what happens",
+    "category": "pump",
+    "summary": "Build a mechanical seal part by part: primary ring, mating ring, O-rings, springs and drive. Take any part out and see where it leaks and what turns.",
+    "description": [
+      "A shaft goes through the wall of a pump, and the liquid wants to get out. This page starts with that gap and adds one part after the other until a working mechanical seal is complete.",
+      "Click on a part to take it out. The section, the front view, the three leakage ways and the trend show what is missing. Change pressure, speed and wear, or put the seal on the air side.",
+      "This animation is built in SVG and JavaScript. The order of the parts and the layout follow the training slides; leakage, forces and wear are simplified examples, not design data."
+    ],
+    "keyPoints": [
+      "Two flat rings seal: one turns with the shaft, the other stands still.",
+      "O-rings close the ways under the primary ring and around the mating ring.",
+      "Springs keep the faces closed when there is no pressure.",
+      "The drive makes the primary ring turn, the pin holds the mating ring.",
+      "With the seal in the liquid, the pressure helps to close the faces.",
+      "The springs push the ring forward when the faces wear.",
+      "Five basic parts: primary ring, mating ring, secondary seals, springs and drive."
+    ],
+    "chapters": [
+      "Overview",
+      "The First Idea",
+      "Keep It Closed",
+      "The Second Ring",
+      "Make It Turn",
+      "Ready for the Pump",
+      "Five Basic Parts",
+      "Find the Fault",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through, the menu on the right to switch chapters and the (i) icons for component details. Click on a part in the list to take it out or put it back. In \"Find the Fault\" read the values and choose the part that is missing or worn.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "mechanical seal",
+      "pump seal",
+      "primary ring",
+      "mating ring",
+      "O-ring",
+      "secondary seal",
+      "springs",
+      "drive",
+      "anti-rotation pin",
+      "gland",
+      "sleeve",
+      "basics",
+      "wear",
+      "leakage"
+    ],
+    "added": "2027-01-01"
+  },
+  {
+    "id": "seal-types",
+    "title": "Seal Types and Arrangements",
+    "subtitle": "One or two seals, springs or bellows, and which way they look",
+    "category": "pump",
+    "summary": "Choose cartridge or single parts, type A, B or C, arrangement 1, 2 or 3 and the orientation. The section, the pressures and the leakage change with your choice.",
+    "description": [
+      "Mechanical seals look very different, but four questions are enough to sort them: cartridge or single parts, which type, one seal or two, and which way two seals look.",
+      "Choose the seal and see it in section. Change the pressure in the seal chamber and between the seals, let a seal fail, and see which way it leaks. Then choose the right seal for six services.",
+      "This animation is built in SVG and JavaScript. The sections are redrawn from the training slides; limits and leakage are simplified examples, not design data."
+    ],
+    "keyPoints": [
+      "A cartridge seal is put together and tested before it goes to the pump.",
+      "Type A has springs and a sliding O-ring, type B a metal bellows, type C a bellows with graphite gaskets for hot products.",
+      "Arrangement 1 is one seal.",
+      "Arrangement 2 has a buffer with little or no pressure: product leaks into the buffer.",
+      "Arrangement 3 has a barrier with more pressure than the product: barrier leaks into the product.",
+      "Two seals can stand face to back, back to back or face to face.",
+      "When the barrier pressure is lost, product leaks into the barrier."
+    ],
+    "chapters": [
+      "Overview",
+      "Parts or Cartridge",
+      "Three Types",
+      "Three Arrangements",
+      "Three Orientations",
+      "When a Seal Fails",
+      "Read the Name",
+      "Choose the Seal",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through, the menu on the right to switch chapters and the (i) icons for component details. Choose the seal in the list beside the drawing. In \"Choose the Seal\" read the service and pick the best seal.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "mechanical seal",
+      "pump seal",
+      "API 682",
+      "type A",
+      "type B",
+      "type C",
+      "pusher",
+      "bellows",
+      "cartridge",
+      "component seal",
+      "arrangement 1",
+      "arrangement 2",
+      "arrangement 3",
+      "face to back",
+      "back to back",
+      "face to face",
+      "buffer",
+      "barrier",
+      "dual seal"
+    ],
+    "added": "2027-01-01"
+  },
+  {
     "id": "seal-balance",
     "title": "Balance and Film",
     "subtitle": "What closes the seal faces, and what keeps them apart",

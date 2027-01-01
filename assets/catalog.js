@@ -76,6 +76,64 @@ window.CATALOG = /*CATALOG-START*/
     "added": "2026-12-22"
   },
   {
+    "id": "plan-13",
+    "title": "Plan 13",
+    "subtitle": "From the seal chamber through an orifice back to the pump suction, on a vertical pump",
+    "category": "api682",
+    "summary": "A small flow vents, cools and cleans the seal chamber of a vertical pump. Change the pump, the orifice, the port and the pressures and see what happens at the seal faces.",
+    "description": [
+      "On a vertical pump the seal sits at the highest point of the liquid. Gas rises and collects exactly there. Plan 13 takes liquid from the seal chamber through an orifice back to the pump suction and carries gas, heat and solids away.",
+      "Compare four vertical pumps, move the port above or below the seal faces, change orifice and pressures, or block the orifice and the bushing. Then find the fault in six cases.",
+      "This animation is built in SVG and JavaScript. Pumps and seal chamber are redrawn from the training slides; flows, temperatures and times are simplified examples, not design data."
+    ],
+    "keyPoints": [
+      "In a vertical pump the seal is at the highest point, where gas collects.",
+      "Plan 13 vents the seal chamber all the time while the pump runs.",
+      "The port must be above the seal faces.",
+      "In most long vertical pumps the seal chamber is close to discharge pressure.",
+      "The orifice is normally 3 to 6 mm.",
+      "Clogged orifice: no flow, high chamber pressure, hot chamber.",
+      "Blocked bushing: low flow and low chamber pressure.",
+      "Plan 13 is not used on VS4 and VS5 sump pumps."
+    ],
+    "chapters": [
+      "Overview",
+      "The Vertical Pump",
+      "How Plan 13 Works",
+      "Pressure and Flow",
+      "Where Is the Port?",
+      "Different Pumps",
+      "What Can Go Wrong?",
+      "Find the Fault",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through, the menu on the right to switch chapters and the (i) icons for component details. Choose the pump, the port and the orifices beside the drawing. In \"Find the Fault\" compare the values with the normal values and choose the cause.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "Plan 13",
+      "vertical pump",
+      "VS1",
+      "VS4",
+      "VS6",
+      "OH3",
+      "orifice",
+      "seal chamber",
+      "venting",
+      "vapour",
+      "port",
+      "throat bushing",
+      "upper bushing",
+      "single seal",
+      "arrangement 1",
+      "flush",
+      "cavitation",
+      "troubleshooting",
+      "exercise"
+    ],
+    "added": "2027-01-01"
+  },
+  {
     "id": "plan-21",
     "title": "Plan 21",
     "subtitle": "Cooled flush from pump discharge",

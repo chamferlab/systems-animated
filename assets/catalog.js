@@ -1666,30 +1666,33 @@ window.CATALOG = /*CATALOG-START*/
   {
     "id": "ampliflow-tboost",
     "title": "Ampliflow™ T-Boost",
-    "subtitle": "Seal gas supply during recycle and standstill",
+    "subtitle": "Seal gas flow when the compressor cannot deliver it",
     "category": "dgs",
-    "summary": "Follow seal gas through a compressor cycle, compare seal protection with and without boosting, and explore the two-stage T-Boost cutaway.",
+    "summary": "See why seal gas stops in recycle and at standstill, and how the T-Boost keeps it moving. Look inside the booster, follow the gas around the impeller and find five faults.",
     "description": [
-      "Follow the yellow flow arrows from compressor discharge to both dry gas seals. Watch the pressure difference fall during recycle and see the control system start the booster.",
-      "The schematic and timing are illustrative. Booster training slides 9 and 12 use different pressure references for the 5 bar example. Verify the pressure taps and switching logic for the specific installation."
+      "A dry gas seal needs clean seal gas all the time. The compressor can only push this gas through the panel when its discharge pressure is well above the suction pressure. Below 5 bar difference, the T-Boost starts.",
+      "Three views belong together: the booster in the seal gas system, the booster in section with its magnetic coupling and ceramic shell, and the impeller with its side channel and performance curve. Change the compressor state and the booster speed, and compare the seal gas flow with and without a T-Boost.",
+      "The booster is shown with one impeller. This animation is built in SVG and JavaScript with a simplified model and example values, so it is not suitable for booster selection."
     ],
     "keyPoints": [
-      "Normal discharge pressure drives seal gas through the bypass.",
-      "The booster maintains flow during pressurized standstill.",
-      "A magnetic coupling transmits torque through a ceramic containment shell."
+      "In recycle and at standstill there is too little pressure difference to drive the seal gas.",
+      "The T-Boost starts below 5 bar and keeps the seal gas flowing while the compressor is under pressure.",
+      "A magnetic coupling drives the impeller through a ceramic shell, so no shaft seal is needed.",
+      "The gas passes the blades many times on its way around the wheel and gains pressure each time."
     ],
     "chapters": [
       "Overview",
-      "Normal operation",
-      "Recycle",
-      "Standstill",
-      "Restart",
-      "Seal protection",
-      "Inside T-Boost"
+      "The Problem",
+      "With T-Boost",
+      "Inside",
+      "The Impeller",
+      "Speed and Flow",
+      "Find the Fault",
+      "Summary"
     ],
-    "howTo": "Select Play all chapters for a guided tour, or choose a chapter on the right. Select a blue information icon for details. The last two chapters include comparison and cutaway controls.",
-    "width": 1600,
-    "height": 900,
+    "howTo": "Select Play all chapters for a guided tour, or choose a chapter on the right. Select a blue information icon for details. The buttons above the drawing switch between the system, the inside of the booster and the impeller.",
+    "width": 1980,
+    "height": 1080,
     "tags": [
       "dry gas seal",
       "DGS",

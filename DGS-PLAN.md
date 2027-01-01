@@ -8,7 +8,7 @@ The existing "Dry Gas Seal Auxiliary System" (Adobe Animate export) stays as the
 |---|---|---|---|
 | 1 | Seal gas control: flow vs differential pressure (`dgs-seal-gas-control`) | 197–208 | first version, to review |
 | 2a | Ampliflow piston booster (`ampliflow-piston-booster`) | 276–287 | first version, to review |
-| 2b | Ampliflow T-Boost (`ampliflow-tboost`) | 292–299 | done with Codex |
+| 2b | Ampliflow T-Boost (`ampliflow-tboost`) | 292–299; T-Boost deck 3–18 | rebuilt 2027-01-01 with one impeller, to review |
 | 3 | Joule-Thomson effect (`dgs-joule-thomson`) | 193, 258–262, 331, 344–345 | first version, to review |
 | 4 | Gaspac L: normal operation, primary and secondary seal failure (`dgs-gaspac-l`) | 219–222, 241, 319–328, 404–407 | first version, to review |
 
@@ -59,13 +59,15 @@ Overlap: "Dry Gas Seal" (`dgs-gas-film`) already shows lift-off, vibration and h
 
 ## Ideas per topic
 
-- **2 Ampliflow:** G-Boost (288–291) is left out for now. T-Boost has small gaps at the pipe joints that could be closed.
+- **2 Ampliflow:** G-Boost (288–291) is left out for now.
 
 ## To confirm in the deck
 
 - Slide 201 shows the reference pressure from the balance line; the API 692 extract on slide 199 says it shall not be taken there. The animation follows API 692.
 - Slides 322–323: a secondary seal failure shows as LOW primary vent flow. High secondary vent pressure is only seen when that vent is monitored (slides 327–328). Topic 4.3 should show both.
-- T-Boost rating: 320 barg on slides 295–296, 230 bar in their speaker notes.
+- T-Boost rating: 350 bar and −20 to 180 °C in the T-Boost deck (used on the page), 320 barg and −40 to 200 °C on slides 295–296, 230 bar in their speaker notes. Weight 700 kg or 500–700 kg.
+- `ampliflow-tboost`: shown with one impeller at the user's request. The slides show two stages, and the performance curve (flyer, slide 18: natural gas at 100 barg, 3000 and 3600 rpm) is probably for two stages. Flange positions, the bearing distance and the channel around one impeller are drawn to fit.
+- `ampliflow-tboost`: stop value (6 bar), pressure rise of the running compressor (11.5 bar), start-up time, motor load, gas temperatures, number of magnets, curves at other speeds and the five faults are own examples.
 - Piston booster cycle rate: maximum 60 cycles per minute on slide 283, but slide 286 mentions timers for 40 to 90. The animation uses 60.
 - Slide 261: the example arrow falls about 0.28 °C per bar, close to air (0.26) and well below methane (0.41). The slide does not name the gas behind the dew line.
 - Slides 323 and 328: the text says process leakage can enter the secondary seal, but the pressure row still shows P2 < P3. That flow needs P2 > P3, which is what the animation shows.

@@ -119,7 +119,7 @@
 <svg id="art" viewBox="0 0 1980 1080" xmlns="http://www.w3.org/2000/svg" aria-label="Gaspac D section with gas supplies and vent">
   <defs>
     <pattern id="pSpin" width="14" height="30" patternUnits="userSpaceOnUse"><path d="M0 30 L14 0" stroke="#fff" stroke-opacity=".35" stroke-width="3"/></pattern>
-    <clipPath id="cSh"><rect x="36" y="655" width="1060" height="56"/></clipPath>
+    <clipPath id="cSh"><rect x="36" y="655" width="1074" height="56"/></clipPath>
   </defs>
   <g><rect x="85" y="132" width="120" height="56" rx="5" fill="#1c2630"/><text x="95" y="154" fill="#9fb4c4" font-size="15" font-weight="700">P1</text><text x="95" y="178" fill="#9fb4c4" font-size="15" font-weight="700">F1</text>
     <text id="rP1" class="ro" x="197" y="154" text-anchor="end" style="font-size:14px">-</text><text id="rF1" class="ro" x="197" y="178" text-anchor="end" style="font-size:14px">-</text><text class="sm" x="145" y="122" text-anchor="middle">process side</text></g><g><rect x="480" y="132" width="120" height="56" rx="5" fill="#1c2630"/><text x="490" y="154" fill="#9fb4c4" font-size="15" font-weight="700">P2</text><text x="490" y="178" fill="#9fb4c4" font-size="15" font-weight="700">F2</text>
@@ -128,11 +128,11 @@
     <text id="rP4" class="ro" x="1074" y="154" text-anchor="end" style="font-size:14px">-</text><text id="rF4" class="ro" x="1074" y="178" text-anchor="end" style="font-size:14px">-</text><text class="sm" x="1022" y="122" text-anchor="middle">separation gas</text></g>
   <g font-size="26" font-weight="700" text-anchor="middle"><text id="g12" x="342" y="168">&lt;</text><text id="g23" x="703" y="168">&gt;</text><text id="g34" x="944" y="168">&lt;</text></g>
   <g id="sec">
-    <path d="M62 330 V262 Q200 224 400 232 T800 226 Q960 222 1072 254 V330 Z" fill="#dfe3e6" stroke="#8b949c" stroke-width="1.5"/>
+    <path d="M62 330 V262 Q200 224 400 232 T800 226 Q980 222 1110 256 V330 Z" fill="#dfe3e6" stroke="#8b949c" stroke-width="1.5"/>
     <path d="M62 330 H935 V640 H118 V560 H62 Z" fill="#8b949c" stroke="#4f5a64" stroke-width="1.5"/>
     <path id="cp" d="M62 330 V560 H64 V640 H122 V655 H36 V470 Q30 390 62 330 Z" fill="#e8837a" stroke="#8b949c"/>
-    <rect x="36" y="655" width="1060" height="56" fill="#b3b3b3" stroke="#4f5a64" stroke-width="1.5"/>
-    <g clip-path="url(#cSh)"><rect id="shaftSpin" x="36" y="620" width="1060" height="130" fill="url(#pSpin)"/></g>
+    <rect x="36" y="655" width="1074" height="56" fill="#b3b3b3" stroke="#4f5a64" stroke-width="1.5"/>
+    <g clip-path="url(#cSh)"><rect id="shaftSpin" x="36" y="620" width="1074" height="130" fill="url(#pSpin)"/></g>
     <!-- gas spaces -->
     <g stroke="#4f5a64" stroke-width="1">
       <path id="c1" d="M125 218 H165 V360 H199 V551.3 H440.5 V623.3 H150 V655 H118 V360 H125 Z"/><rect id="c1p" x="125" y="218" width="40" height="142"/>
@@ -140,13 +140,21 @@
       <path id="c3" d="M888 218 H928 V360 H935 V640 H905 V623.3 H639.5 V551.3 H881 V360 H888 Z"/>
     </g>
     <!-- atmosphere side housing with separation seal -->
-    <rect x="935" y="330" width="137" height="306" fill="#8b949c" stroke="#4f5a64" stroke-width="1.5"/>
-    <path d="M990 218 H1024 V340 H1014 V560 H1050 V636 H964 V560 H1000 V340 H990 Z M905 636 H1090 V641 H905 Z" fill="#a9dcf5" stroke="#4f5a64" stroke-width="1"/>
-    <g fill="#e9c98a" stroke="#1c2630"><rect x="968" y="580" width="28" height="54"/><rect x="1018" y="580" width="28" height="54"/></g>
-    <g fill="#1c2630"><circle cx="982" cy="591" r="5"/><circle cx="1032" cy="591" r="5"/></g>
+    <path d="M935 330 H1110 V636 H935 Z" fill="#8b949c" stroke="#4f5a64" stroke-width="1.5"/>
+    <path d="M1002 218 H1042 V488 H1084 V511 H960 V488 H1002 Z" fill="#a9dcf5" stroke="#4f5a64" stroke-width="1"/><rect x="905" y="634" width="205" height="7" fill="#a9dcf5"/>
+    <!-- separation seal: same parts as on the Gaspac L page (carrier, two carbon rings, garter springs, axial springs) -->
+    <g id="sepSeal" stroke="#1c2630" stroke-width="1.2" stroke-linejoin="round">
+      <rect x="941" y="511" width="162" height="37" fill="#aeb4ba"/><path d="M941 548 H1103 V641 H941 Z" fill="#a9dcf5" stroke="none"/><path d="M941 606 V548 H1103 V606" fill="none"/>
+      <path d="M970 511 H1001 V548 H970 Z M1043 511 H1074 V548 H1043 Z" fill="#a9dcf5"/><path d="M970.600 511 H1000.400 M1043.600 511 H1073.400 M970.600 548 H1000.400 M1043.600 548 H1073.400" stroke="#a9dcf5" stroke-width="2"/>
+      <path d="M1001 511 H1043 V548 H1037 V630 H1007 V548 H1001 Z" fill="#aeb4ba"/>
+      <path d="M946 564 L1000 564 L1000 582 L976 582 L976 614 L1000 614 L1000 627 L953 627 L953 638 L941 638 L941 606 L946 606 Z M1098 564 L1044 564 L1044 582 L1068 582 L1068 614 L1044 614 L1044 627 L1091 627 L1091 638 L1103 638 L1103 606 L1098 606 Z" fill="#c8a870"/><path d="M963 627 L1000 627 L1000 636 L963 636 Z M1081 627 L1044 627 L1044 636 L1081 636 Z" fill="#c4b84e"/>
+      <g fill="#dfe4e8"><rect x="976" y="584" width="31" height="28" stroke="none"/><rect x="1037" y="584" width="31" height="28" stroke="none"/></g>
+      <path d="M977.1 585 L979.3 611 M981.5 585 L983.8 611 M986.0 585 L988.2 611 M990.4 585 L992.6 611 M994.8 585 L997.0 611 M999.2 585 L1001.5 611 M1003.7 585 L1005.9 611 M1038.1 585 L1040.3 611 M1042.5 585 L1044.8 611 M1047.0 585 L1049.2 611 M1051.4 585 L1053.6 611 M1055.8 585 L1058.0 611 M1060.2 585 L1062.5 611 M1064.7 585 L1066.9 611 " fill="none" stroke-width="2.600"/>
+      <g fill="#a9dcf5" stroke="#800000" stroke-width="2.400"><circle cx="984" cy="566" r="6"/><circle cx="1060" cy="566" r="6"/></g>
+    </g>
     <!-- rotating parts -->
     <g fill="#6f7880" stroke="#1c2630" stroke-width="1.3">
-      <path d="M150 655 V631.3 L166 615.3 H389.8 L422.5 597.7 H514.0 V449.9 H566.0 V597.7 H657.5 L690.2 615.3 H905 V655 Z"/><path d="M905 641 H1086 V655 H905 Z"/>
+      <path d="M150 655 V631.3 L166 615.3 H389.8 L422.5 597.7 H514.0 V449.9 H566.0 V597.7 H657.5 L690.2 615.3 H905 V655 Z"/><path d="M905 641 H1110 V655 H905 Z"/>
     </g>
     <!-- process labyrinth -->
     <rect x="62" y="559" width="39" height="32" fill="#8b949c"/><path d="M64 640 V590 H100 V560 H118 V640 Z" fill="#d4a72c" stroke="#5a4a18"/><path d="M66 640h9l-4.5 9zM76 640h9l-4.5 9zM86 640h9l-4.5 9zM96 640h9l-4.5 9zM106 640h9l-4.5 9z" fill="#c79a22" stroke="#5a4a18"/>
@@ -178,7 +186,7 @@
     <rect x="322" y="264" width="96" height="32" rx="4" fill="#1c2630"/><text id="rDp" class="ro" x="410" y="287" text-anchor="end" style="font-size:17px">-</text>
     <text class="sm" x="370" y="256" text-anchor="middle">P2 − P1</text>
   </g>
-  <g class="sm"><text x="36" y="738">PROCESS SIDE</text><text x="1096" y="738" text-anchor="end">BEARING SIDE</text><text x="417.1" y="738" text-anchor="middle">process-side seal (1)</text><text x="662.9" y="738" text-anchor="middle">atmosphere-side seal (2)</text></g>
+  <g class="sm"><text x="36" y="738">PROCESS SIDE</text><text x="1110" y="738" text-anchor="end">BEARING SIDE</text><text x="417.1" y="738" text-anchor="middle">process-side seal (1)</text><text x="662.9" y="738" text-anchor="middle">atmosphere-side seal (2)</text></g>
   <g id="trend"></g>
   <g id="highlights"></g>
 </svg>
@@ -240,8 +248,8 @@ var COMPONENTS = {
            "There is also a D-IR version with the grooves machined into the sleeve itself (integrated rotor)."] },
   s2: { x: 750, y: 616, title: "Atmosphere-side seal",
     text: ["Seals the barrier gas against the vent. It takes almost the full barrier gas pressure, so in normal operation it leaks more than the process-side seal."] },
-  sep: { x: 955, y: 500, title: "Separation seal",
-    text: ["Keeps bearing oil out of the gas seal. If the atmosphere-side seal fails, it also keeps gas out of the bearing housing, as long as P4 is higher than P3."] }
+  sep: { x: 1078, y: 420, title: "Separation seal",
+    text: ["Two carbon rings with separation gas fed in between them. It keeps bearing oil out of the gas seal.", "If the atmosphere-side seal fails, it also keeps gas out of the bearing housing, as long as P4 is higher than P3."] }
 };
 
 var BASE = { d1: 0, d2: 0, ps: 20, src: 60, fix: 0, buf: 1, fm: 1 };
@@ -379,8 +387,8 @@ var CHAPTERS = [
   stream(IN + 'H' + XF2 + ' V592 ' + VENT, 60, function () { return NIT; }, function () { return share(R.q2 - R.rev, 2600); });
   stream('M44 647 H138 L158 612 L200 604 H393.7 L' + XF1 + ' 592 V424 H' + XF2 + ' V592 ' + VENT, 80, function () { return PROC; }, function () { return share(R.rev * R.procShare, 1500); });
   stream('M145 222 V585 L200 604 H393.7 L' + XF1 + ' 592 V424 H' + XF2 + ' V592 ' + VENT, 40, function () { return SEAL; }, function () { return R.f1 ? share(R.rev, 900) : 0; });
-  stream('M1007 222 V570 V618 L996 638 H926 L908 600 V222', 24, function () { return SEP; }, function () { return .6; });
-  stream('M1007 222 V570 V618 L1018 638 H1092 L1112 610', 22, function () { return SEP; }, function () { return .6; });
+  stream('M1022 222 V500 H986 V556 H1003.5 V632 L998 638 H926 L908 600 V222', 24, function () { return SEP; }, function () { return .6; });
+  stream('M1022 222 V500 H1058 V556 H1040.5 V632 L1046 638 H1112 L1128 612', 22, function () { return SEP; }, function () { return .6; });
   function drawStreams(dt) {
     streams.forEach(function (s) {
       var rate = s.rate(), v = dt * (70 + 150 * rate) / s.len, c = rgb(s.col());
@@ -440,7 +448,7 @@ var CHAPTERS = [
     b.onclick = function () { showInfo(activeInfo === k ? null : k); };
     stage.appendChild(b); c.btn = b;
   });
-  var HL = { f1: [114, 212, 62, 146], f2: [494, 212, 92, 146], f3: [878, 212, 60, 146], s1: [214.3, 392, 308, 208], s2: [557.6, 392, 308, 208], hub: [505, 440, 70, 170], plab: [58, 552, 68, 104], sep: [944, 552, 120, 100],
+  var HL = { f1: [114, 212, 62, 146], f2: [494, 212, 92, 146], f3: [878, 212, 60, 146], s1: [214.3, 392, 308, 208], s2: [557.6, 392, 308, 208], hub: [505, 440, 70, 170], plab: [58, 552, 68, 104], sep: [934, 482, 176, 164],
     chips: [78, 126, 1012, 68], g12: [318, 142, 48, 36], pd: [262, 238, 164, 66], tF: [36, 778, 358, 280], tP: [396, 778, 358, 280], tD: [756, 778, 358, 280], card: [1142, 122, 406, 0], panel: [1142, 552, 406, 0] };
   function setHighlights(list) {
     var g = $('highlights'); g.innerHTML = ''; HL.card[3] = $('card').offsetHeight + 16; HL.panel[3] = $('panel').offsetHeight + 16;

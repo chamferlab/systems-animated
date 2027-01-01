@@ -429,6 +429,62 @@ window.CATALOG = /*CATALOG-START*/
     ]
   },
   {
+    "id": "plan-62-65",
+    "title": "Plans 62 and 65",
+    "subtitle": "Quench and leakage detection",
+    "category": "api682",
+    "summary": "What happens on the air side of a single seal. See how a quench stops coke, crystals and ice, and how an overflow chamber gives an alarm when the seal leaks.",
+    "description": [
+      "Plan 62 brings steam, water or nitrogen at very low pressure to the air side of a seal, so that the small leakage cannot harden, crystallize or freeze. Plan 65 leads the leakage through an overflow chamber with a level switch and an orifice, and gives an alarm when too much liquid comes.",
+      "Switch each plan on or off, choose the product and the quench, damage the seal, change the quench pressure, or block a line. The section, the seal faces, the chamber and the trend respond together.",
+      "This animation is built in SVG and JavaScript. The piping follows the training slides; pressures, flows, levels and the growth of deposits are simplified examples, not design data."
+    ],
+    "keyPoints": [
+      "Choose the quench for the product: steam for hot oil, water for salt, dry nitrogen for cold products.",
+      "The quench pressure is very low: 0.2 bar or less.",
+      "A closed quench does not stop the seal at once, but deposits begin to grow.",
+      "Plan 65: a high level means that the seal leaks, or that the orifice is blocked.",
+      "An empty chamber can also mean a blocked drain line."
+    ],
+    "chapters": [
+      "Overview",
+      "Why the Air Side?",
+      "Plan 62: Quench",
+      "Quench Problems",
+      "Plan 65: Detection",
+      "Together",
+      "Find the Fault",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through, the menu on the right to switch chapters and the (i) icons for component details. Switch the plans, the quench and the product in the panel, and use the sliders and buttons to create faults. In \"Find the Fault\" compare pressure and level and choose the cause.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "Plan 62",
+      "Plan 65",
+      "quench",
+      "steam",
+      "water",
+      "nitrogen",
+      "coke",
+      "coking",
+      "crystals",
+      "caustic",
+      "icing",
+      "throttle bushing",
+      "steam trap",
+      "overflow chamber",
+      "level switch",
+      "leakage detection",
+      "single seal",
+      "drain",
+      "troubleshooting",
+      "exercise",
+      "Plan 75"
+    ],
+    "added": "2026-12-31"
+  },
+  {
     "id": "plan-72-75-76",
     "title": "Plans 72, 75 and 76",
     "subtitle": "Containment seal with buffer gas, collector and vent",

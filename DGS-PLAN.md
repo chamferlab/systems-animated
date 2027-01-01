@@ -42,7 +42,8 @@ Piping plans come first, as decided on 2026-12-31.
 | P2 | Plans 72, 75 and 76 (`plan-72-75-76`) | Buffer gas, liquid collector and vent of a containment seal, on one page; plans can be switched on and off; find-the-fault exercise | Lesson 3: 84–87, 92–99 | first version, to review |
 | P3 | Plan 74 (`plan-74`) | Pressurized barrier gas for a dual gas seal, face to face; comparison with 72 and 53A; find-the-fault exercise | Lesson 3: 88–91; lesson 4: 17 | first version, to review |
 | P4 | Plans 31 and 41 (`plan-31-41`) | Flush through a cyclone, with or without cooler; cyclone in section; find-the-fault exercise | Lesson 3: 39–42, 47–48 | first version, to review |
-| – | Plans 62 and 65, 32 and 54 | Quench and leakage detection, external sources | Lesson 3: 43–46, 49–55, 78–82 | later |
+| P5 | Plans 62 and 65 (`plan-62-65`) | Quench with steam, water or nitrogen, and leakage detection; plans can be switched on and off; find-the-fault exercise | Lesson 3: 49–55 | first version, to review |
+| – | Plans 32 and 54 | External sources | Lesson 3: 43–46, 78–82 | later |
 | – | How a mechanical seal is built, balance and film, face deformation, types and arrangements, air in the seal chamber | Basics | Lessons 2 and 4, balance deck, vortex video | later |
 
 ## Later
@@ -113,3 +114,7 @@ Overlap: "Dry Gas Seal" (`dgs-gas-film`) already shows lift-off, vibration and h
 - `plan-31-41`: the slides give no pressure difference, flow or efficiency. The normal 6 bar, 10 L/min, the alarms (20 % solids, 100 °C) and the separation curve are own examples. The page gives no minimum pressure difference.
 - `plan-31-41`: the readouts for flow and for the temperature of the inlet and solids lines are teaching aids after the note "check temperature at pipe ends"; the slides show an indicator only in the flush line of Plan 41. Vents and drain of the cooler (slide 47) are not drawn.
 - `plan-31-41`: the worn cyclone, solids that are too light and pressure that is too low are own cases; the slides name only the clogged cyclone.
+- `plan-62-65`: the notes of lesson 3, slide 50 say "quench inlet at 9 o'clock", but the end view on the same slide shows the quench at the top. The page shows it at the top and does not name a clock position. The drain is at 6 o'clock, as on slide 53.
+- `plan-62-65`: slides 50 and 51 show the steam trap in different places (in the quench line, or in a separate branch to the drain). The page follows the diagram on slide 50.
+- `plan-62-65`: the single seal is the inner seal of `plan-72-75-76` with a quench chamber and a throttle bushing. Both connections are drawn in the same plane; on slide 50 they are side by side.
+- `plan-62-65`: only "0.2 bar or less", "steam for hot oil" and "water for salty water" come from the course. Nitrogen for cold products, the effect of a wrong quench, the normal 0.15 barg, the level alarm at 50 %, flows, condensate and the speed of the deposits are own examples.

@@ -43,7 +43,7 @@ Piping plans come first, as decided on 2026-12-31.
 | P3 | Plan 74 (`plan-74`) | Pressurized barrier gas for a dual gas seal, face to face; comparison with 72 and 53A; find-the-fault exercise | Lesson 3: 88–91; lesson 4: 17 | first version, to review |
 | P4 | Plans 31 and 41 (`plan-31-41`) | Flush through a cyclone, with or without cooler; cyclone in section; find-the-fault exercise | Lesson 3: 39–42, 47–48 | first version, to review |
 | P5 | Plans 62 and 65 (`plan-62-65`) | Quench with steam, water or nitrogen, and leakage detection; plans can be switched on and off; find-the-fault exercise | Lesson 3: 49–55 | first version, to review |
-| – | Plans 32 and 54 | External sources | Lesson 3: 43–46, 78–82 | later |
+| P6 | Plans 32 and 54 (`plan-32-54`) | Flush and pressurized barrier liquid from an external source, on one page with a switch; find-the-fault exercise | Lesson 3: 43–46, 78–82 | first version, to review |
 | – | How a mechanical seal is built, balance and film, face deformation, types and arrangements, air in the seal chamber | Basics | Lessons 2 and 4, balance deck, vortex video | later |
 
 ## Later
@@ -118,3 +118,7 @@ Overlap: "Dry Gas Seal" (`dgs-gas-film`) already shows lift-off, vibration and h
 - `plan-62-65`: slides 50 and 51 show the steam trap in different places (in the quench line, or in a separate branch to the drain). The page follows the diagram on slide 50.
 - `plan-62-65`: the single seal is the inner seal of `plan-72-75-76` with a quench chamber and a throttle bushing. Both connections are drawn in the same plane; on slide 50 they are side by side.
 - `plan-62-65`: only "0.2 bar or less", "steam for hot oil" and "water for salty water" come from the course. Nitrogen for cold products, the effect of a wrong quench, the normal 0.15 barg, the level alarm at 50 %, flows, condensate and the speed of the deposits are own examples.
+- `plan-32-54`: slide 78 shows the barrier liquid of Plan 54 in at the bottom and out at the top; the end view on slide 79 shows both connections at an angle on one side. The page follows slide 78.
+- `plan-32-54`: the inside of the external system (tank, pump, fan cooler, back-pressure valve, branches to other pumps) is an own simple layout after the pictures on slides 79 and 80.
+- `plan-32-54`: pressures (3 / 4 / 6 barg for Plan 32, 8 barg product and 10 barg barrier for Plan 54), flows of 8 L/min, temperatures, alarms and wear are own examples. The course gives no values for these plans.
+- `plan-32-54`: the worn throat bushing (more flow, less pressure), trapped air, and the fault signs in the exercise are own additions. The course names the throat bushing, a closed or plugged line, the wrong liquid, venting, and the failure of the system for all connected pumps.

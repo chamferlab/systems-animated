@@ -210,6 +210,61 @@ window.CATALOG = /*CATALOG-START*/
     "added": "2026-12-31"
   },
   {
+    "id": "plan-32-54",
+    "title": "Plans 32 and 54",
+    "subtitle": "Clean liquid from an external source",
+    "category": "api682",
+    "summary": "Two ways to give a seal clean liquid from outside the pump: a flush into the seal chamber of a single seal, or a pressurized barrier liquid between the two seals of a dual seal.",
+    "description": [
+      "Plan 32 sends clean liquid into the seal chamber. It passes the throat bushing and ends up in the product. Plan 54 uses an external system with tank, pump and cooler that sends barrier liquid through a dual seal and back.",
+      "Switch between the two plans, change supply pressure and valve position, damage the seals, block the strainer, wear the throat bushing, or stop the external system. Pressure, flow, temperature, tank level and the seal section respond together.",
+      "This animation is built in SVG and JavaScript. The piping follows the training slides; pressures, flows, temperatures and levels are simplified examples, not design data."
+    ],
+    "keyPoints": [
+      "Plan 32: the flow meter is the most important instrument.",
+      "Plan 32 needs a throat bushing. All the clean liquid ends up in the product and must fit it.",
+      "A worn throat bushing gives more flow but less pressure in the seal chamber.",
+      "Plan 54: the barrier pressure must stay above the product pressure.",
+      "The seal of Plan 54 has no pumping ring. If the external system stops, flow and pressure are gone for every pump on it."
+    ],
+    "chapters": [
+      "Overview",
+      "Why Clean Liquid?",
+      "Plan 32: Flush",
+      "Plan 32: Problems",
+      "Plan 54: Barrier",
+      "Plan 54: Problems",
+      "Plan 32 or 54?",
+      "Find the Fault",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through, the menu on the right to switch chapters and the (i) icons for component details. Switch between Plan 32 and Plan 54 in the panel, and use the sliders and buttons to create faults. In \"Find the Fault\" read the instruments and choose the cause.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "Plan 32",
+      "Plan 54",
+      "flush",
+      "external source",
+      "clean liquid",
+      "throat bushing",
+      "strainer",
+      "flow meter",
+      "single seal",
+      "dual seal",
+      "barrier liquid",
+      "pressurized",
+      "external system",
+      "tank",
+      "cooler",
+      "dilution",
+      "solids",
+      "troubleshooting",
+      "exercise"
+    ],
+    "added": "2027-01-01"
+  },
+  {
     "id": "plan-52",
     "title": "Plan 52",
     "subtitle": "Unpressurized buffer liquid between two seals",

@@ -6,7 +6,7 @@ bushing on the air side; the piping follows lesson 3, slides 50 and 53 of the co
 Replaces everything between <!--SVG-START--> and <!--SVG-END--> in the target.
 """
 import sys
-from pump_art import HERE, RING, SRC, add, flexible, load_pump, spin_shaft, valve, write_page
+from pump_art import HERE, SRC, add, load_pump, single_half, spin_shaft, valve, write_page
 
 src = sys.argv[1] if len(sys.argv) > 1 else SRC
 target = sys.argv[2] if len(sys.argv) > 2 else HERE + '/../animations/plan-62-65.html'
@@ -26,30 +26,9 @@ add(root.find(".//*[@id='layer-fluids']"), '''
   <rect x="186" y="694" width="94" height="49" class="pr"/><rect x="186" y="803" width="94" height="49" class="pr"/>''')
 
 # ---- the seal ----
-def half(i, plug, extra=''):
-    return f'''
-  <g id="{i}">
-    <path d="M743 362 H 834 V 440 H 850 V 480 H 834 V 536 H 743 L 730 526 H 470 V 632 H 437 V 362 Z" class="pr"/>
-    <path d="M834 545 V 535 H 931 V 505 H 985 V 415 H 1097 V 440 H 1250 V 536 H 1345 V 545 Z" class="qc"/>{extra}
-    <path d="M766 129 H 1110 V 415 H 985 V 505 H 931 V 464 H 850 V 440 H 829 V 391 H 704 V 362 H 743 V 153 H 766 Z" class="gl1"/>
-    <path d="M862 129 H 1004 V 336 H 875 L 829 391 V 421 H 770 V 391 L 862 290 Z" class="pr" opacity=".85"/>
-    <path d="M862 129 V 290 L 770 391 M 829 391 L 875 336 H 1004 V 129" fill="none" stroke="#4a525a" stroke-width="3" stroke-dasharray="12 8"/>
-    <path d="M1134 129 H 1345 V 500 H 1250 V 440 H 1097 V 415 H 1110 V 153 H 1134 Z" class="gl2"/>
-    <rect x="1178" y="129" width="60" height="313" class="{'qp' if plug == 'pl62' else 'qd'}"/><path d="M1178 129 V 440 M 1238 129 V 440" stroke="#4a525a" stroke-width="3"/>
-    <path d="M1178 118 H 1238 V 215 H 1178 Z" class="plug {plug}"/>
-    <path d="M1256 500 H 1339 V 538 H 1256 Z" class="bush"/>
-    <rect x="850" y="468" width="81" height="68" class="sta"/><rect x="834" y="480" width="17" height="56" class="sta"/>
-    <ellipse cx="883" cy="479" rx="17" ry="13" class="oring"/><ellipse cx="753" cy="331" rx="11" ry="16" class="oring"/><ellipse cx="1122" cy="336" rx="11" ry="16" class="oring"/>
-    <path d="M470 526 H 730 L 743 545 H 1500 V 632 H 470 Z" class="slv"/>
-    <rect x="529" y="592" width="58" height="40" class="pr"/><circle cx="558" cy="611" r="20" class="oring"/>
-    {flexible(0, 0, RING)}
-    <path d="M1392 470 H 1512 V 632 H 1500 V 545 H 1392 Z" class="col"/>
-    <path d="M1421 470 H 1483 V 621 L 1468 637 L 1452 624 L 1437 637 L 1421 621 Z" class="scr"/>
-    <path d="M1345 300 H 1358 V 400 H 1345 Z M1358 310 H 1392 L 1402 322 V 380 L 1392 392 H 1358 Z" class="scr"/>
-  </g>'''
 defs = root.find('{http://www.w3.org/2000/svg}defs')
 DEP = '<path class="dep" d=""/>'
-add(defs, half('sealU', 'pl62', DEP) + half('sealL', 'plD', '<path class="pool" d=""/>' + DEP))
+add(defs, single_half('sealU', 'pl62', DEP) + single_half('sealL', 'plD', '<path class="pool" d=""/>' + DEP))
 add(root.find(".//*[@id='layer-equipment']"), '''
   <g transform="translate(278 742) scale(.18) translate(-743 -632)"><use xlink:href="#sealU"/></g>
   <g transform="translate(278 804) scale(.18 -.18) translate(-743 -632)"><use xlink:href="#sealL"/></g>''')

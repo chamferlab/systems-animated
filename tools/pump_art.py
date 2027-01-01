@@ -1,4 +1,4 @@
-"""Shared by build_plan52.py, build_plan72.py, build_plan74.py and build_plan31.py: pump artwork, parts of the dual seal, valves.
+"""Shared by the build_plan*.py scripts from Plan 31 on: pump artwork, single and dual seal, valves.
 
 Pump and bearing housing come from assets/plan-23 new.svg. The single seal, cooler and Plan 23 piping are dropped.
 """
@@ -80,6 +80,58 @@ RING = [(672, 466), (818, 466), (818, 491), (833, 491), (833, 535), (819, 535), 
 
 valve = lambda x, y, i, v='': (f'<g id="{i}" transform="translate({x} {y}){v}"><path d="M-14 -10 L 14 10 V -10 L -14 10 Z" fill="#c9cfd4" stroke="#4f5a64" stroke-width="2"/>'
                               '<path d="M0 0 V -17" stroke="#4f5a64" stroke-width="3"/><rect class="wheel" x="-11" y="-21" width="22" height="5" rx="2" fill="#c62f2f"/></g>')
+
+def single_half(i, plug, extra=''):
+    """half of the single seal with quench chamber and throttle bushing (Plans 62/65 and 32)"""
+    return f'''
+  <g id="{i}">
+    <path d="M743 362 H 834 V 440 H 850 V 480 H 834 V 536 H 743 L 730 526 H 470 V 632 H 437 V 362 Z" class="pr"/>
+    <path d="M834 545 V 535 H 931 V 505 H 985 V 415 H 1097 V 440 H 1250 V 536 H 1345 V 545 Z" class="qc"/>{extra}
+    <path d="M766 129 H 1110 V 415 H 985 V 505 H 931 V 464 H 850 V 440 H 829 V 391 H 704 V 362 H 743 V 153 H 766 Z" class="gl1"/>
+    <path d="M862 129 H 1004 V 336 H 875 L 829 391 V 421 H 770 V 391 L 862 290 Z" class="pr" opacity=".85"/>
+    <path d="M862 129 V 290 L 770 391 M 829 391 L 875 336 H 1004 V 129" fill="none" stroke="#4a525a" stroke-width="3" stroke-dasharray="12 8"/>
+    <path d="M1134 129 H 1345 V 500 H 1250 V 440 H 1097 V 415 H 1110 V 153 H 1134 Z" class="gl2"/>
+    <rect x="1178" y="129" width="60" height="313" class="{'qp' if plug == 'pl62' else 'qd'}"/><path d="M1178 129 V 440 M 1238 129 V 440" stroke="#4a525a" stroke-width="3"/>
+    <path d="M1178 118 H 1238 V 215 H 1178 Z" class="plug {plug}"/>
+    <path d="M1256 500 H 1339 V 538 H 1256 Z" class="bush"/>
+    <rect x="850" y="468" width="81" height="68" class="sta"/><rect x="834" y="480" width="17" height="56" class="sta"/>
+    <ellipse cx="883" cy="479" rx="17" ry="13" class="oring"/><ellipse cx="753" cy="331" rx="11" ry="16" class="oring"/><ellipse cx="1122" cy="336" rx="11" ry="16" class="oring"/>
+    <path d="M470 526 H 730 L 743 545 H 1500 V 632 H 470 Z" class="slv"/>
+    <rect x="529" y="592" width="58" height="40" class="pr"/><circle cx="558" cy="611" r="20" class="oring"/>
+    {flexible(0, 0, RING)}
+    <path d="M1392 470 H 1512 V 632 H 1500 V 545 H 1392 Z" class="col"/>
+    <path d="M1421 470 H 1483 V 621 L 1468 637 L 1452 624 L 1437 637 L 1421 621 Z" class="scr"/>
+    <path d="M1345 300 H 1358 V 400 H 1345 Z M1358 310 H 1392 L 1402 322 V 380 L 1392 392 H 1358 Z" class="scr"/>
+  </g>'''
+
+def dual_seal(vanes=True):
+    """two contacting wet seals, face to back (Plans 52 and 54); the vanes are the pumping ring"""
+    v = ''.join(f'<path d="M{1040 + i * 24} 470 l 9 -20 h 9 l -4 20 z"/>' for i in range(11)) if vanes else ''
+    return f'''
+  <g id="dual">
+    <path d="M743 362 H 834 V 440 H 850 V 480 H 834 V 536 H 743 L 730 526 H 470 V 632 H 437 V 362 Z" class="pr"/>
+    <path d="M743 545 V 535 H 931 V 505 H 985 V 415 H 1110 V 427 H 1217 V 129 H 1359 V 490 H 1375 V 506 H 1359 V 556 H 1257 V 569 H 1246 L 1246 545 Z" class="bu"/>
+    <path d="M1257 556 H 1359 V 552 H 1532 V 569 H 1257 Z" fill="#fff"/>
+    <path d="M766 129 H 1110 V 415 H 985 V 505 H 931 V 464 H 850 V 440 H 829 V 391 H 704 V 362 H 743 V 153 H 766 Z" class="gl1"/>
+    <path d="M862 129 H 1004 V 336 H 875 L 829 391 V 421 H 770 V 391 L 862 290 Z" class="pr" opacity=".85"/>
+    <path d="M862 129 V 290 L 770 391 M 829 391 L 875 336 H 1004 V 129" fill="none" stroke="#4a525a" stroke-width="3" stroke-dasharray="12 8"/>
+    <path d="M1134 129 H 1489 V 552 H 1470 V 529 H 1456 V 490 H 1359 V 427 H 1097 V 415 H 1110 V 153 H 1134 Z" class="gl2"/>
+    <rect x="1217" y="129" width="142" height="299" class="bu"/>
+    <path d="M1217 129 V 427 M 1359 129 V 427" stroke="#4a525a" stroke-width="3" fill="none"/>
+    <rect x="850" y="468" width="81" height="68" class="sta"/><rect x="834" y="480" width="17" height="56" class="sta"/>
+    <rect x="1375" y="494" width="81" height="68" class="sta"/><rect x="1359" y="506" width="17" height="56" class="sta"/>
+    <ellipse cx="883" cy="479" rx="17" ry="13" class="oring"/><ellipse cx="1408" cy="504" rx="17" ry="13" class="oring"/>
+    <ellipse cx="753" cy="331" rx="11" ry="16" class="oring"/><ellipse cx="1122" cy="336" rx="11" ry="16" class="oring"/>
+    <path d="M470 526 H 730 L 743 545 H 1246 L 1257 569 H 1653 V 632 H 470 Z" class="slv"/>
+    <rect x="529" y="592" width="58" height="40" class="pr"/><circle cx="558" cy="611" r="20" class="oring"/>
+    {flexible(0, 0, RING)}
+    {flexible(525, 18, RING)}
+    <g id="vanes" class="vane">{v}</g>
+    <path d="M1532 497 H 1671 V 581 H 1653 V 569 H 1532 Z" class="col"/>
+    <path d="M1561 497 H 1623 V 621 L 1608 637 L 1592 624 L 1577 637 L 1561 621 Z" class="scr"/>
+    <path d="M1489 352 H 1504 V 466 H 1489 Z M1504 362 H 1546 L 1556 376 V 442 L 1546 456 H 1504 Z" class="scr"/>
+    <path d="M1504 392 H 1556 M 1504 426 H 1556" stroke="#4a525a" stroke-width="3"/>
+  </g>'''
 
 def spin_shaft(root, defs):
     """shaft rotation overlay, as in Plan 23"""

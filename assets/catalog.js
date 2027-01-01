@@ -1477,6 +1477,54 @@ window.CATALOG = /*CATALOG-START*/
     "added": "2026-12-30"
   },
   {
+    "id": "dgs-trends",
+    "title": "Reading the Trends",
+    "subtitle": "Find the fault in 24 hours of readings",
+    "category": "dgs",
+    "summary": "Follow the pressure, flow and differential pressure trends of a Gaspac L gas panel over 24 hours. Switch readings on and off, mark what changes and find out what is wrong.",
+    "description": [
+      "An alarm only tells you that a limit is passed. A trend shows when a change began, how fast it went and which readings moved with it.",
+      "Fifteen readings can be switched on and off, each on its own scale or all together in percent of normal. Worked examples show slow and sudden changes, readings that belong together and odd shapes. Then the page hides a fault: mark the readings that change and choose the cause, if you can before the first alarm.",
+      "This animation is built in SVG and JavaScript. The trends are simulated with a simplified flow model, example values and example alarm limits, not design data."
+    ],
+    "keyPoints": [
+      "Slow change: something builds up. Sudden change: something happened.",
+      "Vent flow and pressure both up: a leaking seal. Pressure up and flow down: a blockage.",
+      "One reading that moves alone: doubt the instrument.",
+      "Two lines at the same minute: look for what they share.",
+      "A swinging or a completely flat reading gives no alarm, but it is not normal.",
+      "Compare with the compressor pressure before you blame the panel."
+    ],
+    "chapters": [
+      "Overview",
+      "How to Read",
+      "Compare Readings",
+      "Odd Shapes",
+      "Find the Fault",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through and the menu on the right to switch chapters. Switch readings on and off in the list or in the small drawing, and move over the chart to read values. In Find the Fault, mark the readings that change and choose the cause.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "dry gas seal",
+      "DGS",
+      "Gaspac L",
+      "trends",
+      "troubleshooting",
+      "simulator",
+      "seal gas panel",
+      "pressure",
+      "flow",
+      "differential pressure",
+      "alarm",
+      "transmitter",
+      "primary vent",
+      "secondary vent"
+    ],
+    "added": "2027-01-01"
+  },
+  {
     "id": "dgs-film-stiffness",
     "title": "Film Stiffness and Gap",
     "subtitle": "Why the seal faces stay about 3 µm apart",

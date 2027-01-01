@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balance and Film</title>
+<!--
+  Balance and lubricating film of a mechanical seal, interactive - hand-built SVG + JavaScript.
+  Source: "Balance Ratio (B)" slides 1-12 (layout, example size, formulas), "Explanation hydraulic balance" slides 2-6, lesson 1 slide 31, lesson 2 slides 40-42 and lesson 4 slides 21-23 of the pump seal course.
+
+  EDITING: wording and example values are in the CONTENT block of the <script>.
+-->
+<style>
+  :root {
+    --info-bg: #d3ebf8; --info-title: #0a86c8; --text: #1c2630; --muted: #8f9aa4;
+    --metal: #9aa1a8; --metal-dark: #6b737b; --metal-light: #d6dade; --accent: #0a86c8;
+  }
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  body { font-family: "Fira Sans", "Segoe UI", system-ui, -apple-system, Ubuntu, sans-serif; color: var(--text); }
+  #stage {
+    position: absolute; left: 50%; top: 50%; width: 1980px; height: 1080px;
+    transform-origin: 0 0; user-select: none;
+  }
+  #art { position: absolute; inset: 0; width: 1980px; height: 1080px; }
+  .title { position: absolute; left: 40px; top: 26px; font-size: 40px; font-weight: 600; font-style: italic; color: var(--info-title); }
+  .title small { display: block; font-size: 20px; font-weight: 500; color: var(--text); font-style: italic; margin-top: -2px; }
+
+  /* seal chamber readout */
+  .card {
+    box-sizing: border-box; position: absolute; left: 1170px; top: 150px; width: 320px; padding: 12px 14px 12px;
+    background: #f4f7f9; border: 1px solid #dfe5ea; border-radius: 10px; font-size: 14px;
+  }
+  .card .lbl { color: #5b6875; font-size: 13px; }
+  .card .big { font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .note { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* chapter menu */
+  .menu { position: absolute; left: 1580px; top: 130px; border-left: 3px solid #c9cfd4; padding-left: 16px; }
+  .menu button {
+    display: block; background: none; border: 0; padding: 7px 0; font: inherit; font-size: 21px; font-weight: 600;
+    color: var(--muted); cursor: pointer; text-align: left;
+  }
+  .menu button:hover { color: #4f5a64; }
+  .menu button.on { color: var(--text); }
+
+  /* caption / info box */
+  .caption {
+    box-sizing: border-box; position: absolute; left: 1560px; top: 370px; width: 380px; min-height: 280px; padding: 16px 18px 18px;
+    background: var(--info-bg); border-radius: 12px; font-size: 16px; line-height: 1.45;
+  }
+  .caption h3 { margin: 0 0 8px; color: var(--info-title); font-size: 19px; }
+  .caption p { margin: 0 0 8px; }
+  .caption .close { position: absolute; right: 10px; top: 8px; border: 0; background: none; font-size: 22px; cursor: pointer; color: #4f5a64; }
+  .caption .stepno { font-size: 12px; color: #4f6f86; margin-bottom: 2px; }
+  .nav { position: absolute; left: 1560px; top: 980px; width: 380px; display: flex; justify-content: space-between; align-items: center; }
+  .nav button {
+    width: 60px; height: 60px; border-radius: 50%; border: 4px solid #1c2630; background: #fff; cursor: pointer;
+    display: grid; place-items: center; box-shadow: 0 2px 0 #9aa1a8;
+  }
+  .nav button:disabled { opacity: .25; cursor: default; }
+  .tri { width: 0; height: 0; border-top: 12px solid transparent; border-bottom: 12px solid transparent; }
+  .tri.r { border-left: 19px solid #1c2630; margin-left: 5px; }
+  .tri.l { border-right: 19px solid #1c2630; margin-right: 5px; }
+  .nav .lbl { font-size: 15px; color: var(--muted); font-weight: 600; }
+
+  /* (i) buttons */
+  .info {
+    position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+    border: 2.5px solid var(--accent); background: #fff; color: var(--accent); font: italic 700 18px Georgia, serif;
+    cursor: pointer; display: grid; place-items: center; padding: 0; transition: transform .12s;
+  }
+  .info:hover { transform: scale(1.15); }
+  .info.on { background: var(--accent); color: #fff; }
+
+  .tag { position: absolute; font-size: 14px; color: #5b6875; font-weight: 600; pointer-events: none; }
+  .ro { fill: #5cff7a; font: 600 20px ui-monospace, "DejaVu Sans Mono", monospace; font-variant-numeric: tabular-nums; pointer-events: none; }
+  .ro.alarm { fill: #ff6b57; }
+  .gas-label { font-size: 14px; font-weight: 700; fill: #5b6875; }
+
+  @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: .85; } }
+  .hl { animation: pulse 1.4s ease-in-out infinite; pointer-events: none; }
+  .card .row { display: flex; justify-content: space-between; align-items: baseline; margin: 3px 0; }
+  .card .row b { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .card input[type=range] { width: 100%; margin: 4px 0 2px; accent-color: var(--accent); }
+  .card { left: 1170px; top: 100px; width: 365px; padding: 10px 14px; }
+  .card .row b { font-size: 16px; }
+  .caption { top: 470px; }
+  .menu button { font-size: 20px; padding: 6px 0; }
+  .menu { top: 100px; }
+  .pills { min-height: 24px; margin: 4px 0; }
+  .pills i { display: inline-block; font-style: normal; font-size: 12px; font-weight: 600; padding: 2px 9px; margin-right: 5px; border-radius: 10px; background: #d9efe0; color: #22693d; }
+  .pills i.bad { background: #fbd9d3; color: #b3240f; }
+  .seg { display: flex; margin-top: 3px; } .seg button { flex: 1; }
+  .card button { font: 600 13px inherit; font-family: inherit; padding: 5px 8px; border: 1px solid #b9c5ce; background: #fff; color: #33414d; border-radius: 6px; cursor: pointer; }
+  .seg button.on, .btns button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  #quiz button { display: block; width: 100%; text-align: left; margin-top: 5px; }
+  #quiz button.ok { background: #d9efe0; border-color: #3aa863; } #quiz button.no { background: #fbe3de; border-color: #e08a7a; }
+  #quiz button:disabled { opacity: .45; cursor: default; }
+  #quiz .clue { margin-top: 6px; font-weight: 600; } #quiz .res { min-height: 20px; margin-top: 6px; font-size: 13px; line-height: 1.35; }
+  #quiz button.newc { background: var(--accent); color: #fff; border-color: var(--accent); text-align: center; }
+  .legend { font-size: 12px; font-weight: 500; } .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin: 0 5px -1px 12px; }
+  .plab { font-size: 13px; background: rgba(255,255,255,.85); padding: 2px 8px; border-radius: 6px; color: #33414d; }
+   .card .note { line-height: 1.15; } .ro.sm { font-size: 16px; } #roQ { font-size: 18px; } .card input:disabled { opacity: .4; }
+  .card button:disabled { opacity: .4; cursor: default; }
+  .legend i:first-child { margin-left: 0; }
+  .pr { fill: var(--proc); } .bu { fill: var(--buf); } .bw { fill: var(--res); }
+  .pp { stroke: var(--proc); fill: none; } .ph { stroke: var(--hot); fill: none; } .pc { stroke: var(--cold); fill: none; }
+  .gl1 { fill: #7b828a; stroke: #3f474e; stroke-width: 3; } .gl2 { fill: #969da4; stroke: #3f474e; stroke-width: 3; }
+  .rot { fill: #37eef4; stroke: #10343a; stroke-width: 2.5; } .sta { fill: #ffee2b; stroke: #3b3710; stroke-width: 2.5; }
+  .hold { fill: #a9bfe3; stroke: #3b4d72; stroke-width: 2; } .slv { fill: #c6f7f8; stroke: #10343a; stroke-width: 2.5; }
+  .col { fill: #6f8fc9; stroke: #22355e; stroke-width: 3; } .scr { fill: #cfd5da; stroke: #4a525a; stroke-width: 2.5; }
+  #roP { font-size: 18px; }
+  .vane { fill: #d98a3d; stroke: #7a4a18; stroke-width: 2; } .oring { fill: #15191d; }
+  .panel rect { fill: #f7f9fb; stroke: #dfe5ea; stroke-width: 1.5; } .airr { fill: #eef6fb; } .barr { fill: #cdb0f3; }
+  .menu { left: 1562px; top: 24px; } .menu button { font-size: 16px; padding: 1px 0; }
+  .caption { left: 1550px; top: 246px; width: 390px; min-height: 212px; padding: 12px 16px; font-size: 15px; line-height: 1.4; } .caption h3 { margin-bottom: 5px; font-size: 18px; } .caption p { margin-bottom: 6px; }
+  .card { left: 1550px; top: 470px; width: 390px; } .nav { left: 1550px; width: 390px; top: 992px; }
+  #verdict { position: absolute; left: 512px; top: 760px; width: 412px; font-size: 14.5px; line-height: 1.3; } #verdict b { display: block; font-size: 19px; }
+  .tile { fill: #1c2630; } .tl { fill: #b9c5ce; font-size: 12.5px; }
+</style>
+<script src="../assets/anim-bridge.js"></script>
+</head>
+<body>
+<div id="stage">
+<!-- drawing: fixed parts here, moving parts are drawn by the script (radius in mm -> Y(r)) -->
+<svg id="art" viewBox="0 0 1980 1080" xmlns="http://www.w3.org/2000/svg" aria-label="Section through the faces of a mechanical seal">
+  <defs>
+    <pattern id="pSpin" width="26" height="60" patternUnits="userSpaceOnUse"><path d="M0 60 L26 0" stroke="#ffffff" stroke-opacity=".45" stroke-width="6"/></pattern>
+    <clipPath id="clipSec"><rect x="50" y="146" width="880" height="490" rx="6"/></clipPath>
+    <clipPath id="clipT"><rect x="1010" y="640" width="470" height="350"/></clipPath>
+    <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#0b6b5c"/></marker>
+    <marker id="aK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#1c2630"/></marker>
+    <marker id="aF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#e01b1b"/></marker>
+    <marker id="aR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#a3200f"/></marker>
+  </defs>
+  <g class="panel"><rect x="40" y="110" width="900" height="532" rx="12"/><rect x="40" y="722" width="440" height="328" rx="12"/><rect x="494" y="722" width="446" height="328" rx="12"/><rect x="955" y="110" width="575" height="455" rx="12"/><rect x="955" y="580" width="575" height="470" rx="12"/></g>
+  <g id="section"><g clip-path="url(#clipSec)">
+    <rect x="50" y="146" width="880" height="490" fill="#f6bfa9"/>
+    <path id="bore" class="airr"/><path id="gland" class="gl1"/>
+    <rect x="50" y="603" width="880" height="36" fill="#b3b3b3"/><clipPath id="clipSh"><rect x="50" y="603" width="880" height="36"/></clipPath><rect id="spinR" x="50" y="560" width="880" height="140" fill="url(#pSpin)" clip-path="url(#clipSh)"/>
+    <path id="sleeve" class="slv"/><path id="seat" class="sta"/><circle cx="759" cy="293" r="46" class="oring"/>
+    <g id="spr"><path id="cap" class="hold"/></g><g id="move"><path id="ring" class="rot"/><g id="fArr"><path d="M350 395 H 500" stroke="#e01b1b" stroke-width="4" marker-end="url(#aF)"/><text x="330" y="404" font-size="28" font-weight="600" fill="#1c2630" text-anchor="middle">F</text></g></g><circle id="oring" class="oring"/>
+    <path id="prof" fill="#e2412b" fill-opacity=".55" stroke="#a3200f" stroke-width="2"/><g id="arX"></g>
+    <g id="drops"></g>
+  </g>
+  <g stroke="#d01c1c" stroke-width="1.8" stroke-dasharray="7 5"><path id="odLine" d="M60 316 H 905"/><path id="idLine"/><path id="bdLine"/><path id="biLine"/></g></g>
+  <g id="cover" style="display:none"><rect x="50" y="146" width="880" height="490" rx="6" fill="#e9eef2"/><rect x="50" y="756" width="420" height="284" rx="6" fill="#e9eef2"/><rect x="504" y="756" width="426" height="284" rx="6" fill="#e9eef2"/><rect x="965" y="146" width="555" height="409" rx="6" fill="#e9eef2"/>
+    <g font-size="18" font-weight="600" fill="#5b6875" text-anchor="middle"><text x="490" y="395">Hidden during the exercise</text><text x="260" y="900">Hidden during the exercise</text><text x="717" y="900">Hidden during the exercise</text><text x="1242" y="355">Hidden during the exercise</text></g></g>
+  <g id="tiles"></g>
+  <!-- areas -->
+  <g id="pArea"><circle id="cOut" cx="150" cy="872" r="102" fill="#0f8a76"/><circle id="cBD" cx="150" cy="872" fill="#f7f9fb" stroke="#0b6b5c" stroke-width="1.5"/><circle cx="150" cy="872" r="102" fill="none" stroke="#8a9299" stroke-dasharray="4 4"/><circle cx="370" cy="872" r="102" fill="#e2412b"/><circle id="cID" cx="370" cy="872" fill="#f7f9fb" stroke="#a3200f" stroke-width="1.5"/>
+    <g font-size="15" font-weight="600" text-anchor="middle" fill="#33414d"><text x="150" y="866" id="aC"/><text x="150" y="886" font-weight="500" font-size="13">pressure closes here</text><text x="370" y="866" id="aO"/><text x="370" y="886" font-weight="500" font-size="13">film opens here</text></g>
+    <text id="form" x="260" y="1012" font-size="16" font-weight="600" text-anchor="middle" fill="#1c2630"/><text id="form2" x="260" y="1036" font-size="14" text-anchor="middle" fill="#5b6875"/></g>
+  <g id="pHair" style="display:none"><circle cx="170" cy="890" r="115" fill="#7b5a3c" stroke="#4b3420" stroke-width="2"/><path d="M110 840 Q 170 800 230 840 M 96 900 Q 170 870 244 900" stroke="#a98a68" stroke-width="5" fill="none"/>
+    <rect x="345" y="775" width="44" height="230" fill="#37eef4"/><rect id="hairGap" x="389" y="775" width="1.5" height="230" fill="#e4502c"/><rect id="hairS" x="390.5" y="775" width="44" height="230" fill="#ffee2b"/>
+    <g font-size="14" font-weight="600" text-anchor="middle" fill="#33414d"><text x="170" y="1034">human hair, 76 µm</text><text id="hairT" x="390" y="1034"/></g></g>
+  <!-- forces -->
+  <g id="pForce"><g font-size="14" font-weight="600" fill="#33414d"><text x="512" y="846">closing</text><text x="512" y="902">opening</text></g>
+    <rect id="bP" x="580" y="828" height="28" fill="#0f8a76"/><rect id="bS" y="828" height="28" fill="#7cc4b4"/><rect id="bF" x="580" y="884" height="28" fill="#e2412b"/><rect id="bL" y="884" height="28" fill="#f2b13c"/>
+    <g font-size="13" fill="#33414d"><rect x="512" y="938" width="12" height="12" fill="#0f8a76"/><text x="530" y="949" id="pLeg">product pressure</text><rect x="700" y="938" width="12" height="12" fill="#7cc4b4"/><text x="718" y="949">springs</text><rect x="512" y="962" width="12" height="12" fill="#e2412b"/><text x="530" y="973">pressure in the film</text><rect x="700" y="962" width="12" height="12" fill="#f2b13c"/><text x="718" y="973">rest load on film and faces</text></g>
+    <text id="fSum" x="512" y="1014" font-size="15" font-weight="600" fill="#1c2630"/></g>
+  <g id="chart1"></g><g id="chart2"></g>
+  <g id="anim"><g id="highlights"></g></g>
+</svg>
+
+<div class="title">Balance and Film<small>What closes the seal faces, and what keeps them apart</small></div>
+
+<div class="menu" id="menu"></div>
+<div class="caption" id="caption"></div>
+<div class="card" id="card">
+  <div class="pills" id="pills"></div>
+  <div id="controls">
+    <div class="seg" id="side"><button data-v="0">pressure from outside</button><button data-v="1">pressure from inside</button></div>
+    <div class="row"><label class="lbl" for="bd" id="bdName">Balance diameter</label><b id="bdTxt">-</b></div><input type="range" id="bd" min="46" max="57" step="0.1">
+    <div class="row"><label class="lbl" for="p" id="pLab">Pressure in the seal chamber</label><b id="pTxt">-</b></div><input type="range" id="p" min="0" max="40" step="0.5">
+    <div class="row"><label class="lbl" for="fs">Spring force</label><b id="fsTxt">-</b></div><input type="range" id="fs" min="0" max="500" step="10">
+    <div class="row"><label class="lbl" for="n">Speed</label><b id="nTxt">-</b></div><input type="range" id="n" min="0" max="3600" step="100">
+    <div class="row"><label class="lbl" for="t">Temperature of the liquid</label><b id="tTxt">-</b></div><input type="range" id="t" min="20" max="180" step="5">
+    <div class="seg" id="liq"><button data-v="0">very thin liquid</button><button data-v="1">water</button><button data-v="2">oil</button></div>
+    <div class="btns"><button id="bUn">unbalanced seal</button><button id="bBal">balanced seal</button><button id="bBoth">balanced, two steps</button><button id="bReset">back to normal values</button></div>
+  </div>
+  <div id="quiz"></div>
+  <div class="note" id="note"></div>
+</div>
+<div class="nav">
+  <button id="prev" aria-label="Back"><i class="tri l"></i></button>
+  <span class="lbl" id="navLbl"></span>
+  <button id="next" aria-label="Next"><i class="tri r"></i></button>
+</div>
+
+<div class="tag" style="left:56px;top:118px">SECTION, UPPER HALF <span style="font-weight:500">(film drawn much too thick)</span></div>
+<div class="tag legend own" style="left:560px;top:119px"><i style="background:#37eef4"></i>turns <i style="background:#ffee2b"></i>stands still <i style="background:#f6bfa9"></i>product <i id="inI" style="background:#eef6fb;border:1px solid #b9c5ce;box-sizing:border-box"></i><span id="inT">air</span></div>
+<div class="tag plab own" style="left:770px;top:345px;padding:1px 6px">face OD 63.5 mm</div>
+<div class="tag plab own" id="idLab" style="left:770px;padding:1px 6px">-</div>
+<div class="tag plab own" id="bdLab" style="left:254px;padding:1px 6px">-</div>
+<div class="tag plab own" id="biLab" style="left:60px;width:122px;line-height:1.15;padding:1px 6px">-</div>
+<div class="tag plab own" style="left:58px;top:152px" id="outLab">seal chamber</div>
+<div class="tag plab own" style="left:648px;padding:1px 6px" id="inLab">air</div>
+<div class="tag" style="left:56px;top:731px" id="tArea">TWO AREAS, SEEN FROM THE FRONT</div>
+<div class="tag" style="left:510px;top:731px">FORCES ON THE TURNING RING</div>
+<div class="own" id="verdict"><b id="vT"></b><span id="vS"></span></div>
+<div class="tag" style="left:972px;top:118px">LOAD THAT IS LEFT FOR THE FACES, FOR EACH BALANCE</div>
+<div class="tag" style="left:972px;top:589px">LAST MINUTE: <span style="color:#0a86c8">film (µm)</span> · <span style="color:#d0321d">face temperature (°C)</span></div>
+</div>
+
+<script>
+/* =========================================================================
+   CONTENT - edit wording and example values here
+   ========================================================================= */
+var SEAL = {
+  od: 63.5,              // face outer diameter, mm (slides: 2.500 in)
+  id: 45.7, idUn: 52.3,  // face inner diameter, mm: balanced (1.800 in) and unbalanced seal (2.060 in)
+  bd: 50.8,              // balance diameter, mm (slides: 2.000 in); with two steps this is the OD balance diameter
+  bi: 59.1,              // ID balance diameter of the seal with two steps, mm
+  p: 10, fs: 230, n: 3000, t: 60,   // barg, N, rpm, °C
+  film: 0.5,             // normal film, µm (course: about 0.5 µm)
+  hair: 76,              // human hair, µm (course)
+  hot: 130,              // face temperature alarm, °C
+  note: "Example seal and simplified model, not design data."
+};
+var LIQ = [{ name: "very thin liquid", visc: 0.3, boil: 60 }, { name: "water", visc: 1, boil: 0 }, { name: "oil", visc: 8, boil: -400 }];  // boil: how many °C earlier than water it boils
+
+var COMPONENTS = {
+  ring: { x: 560, y: 245, title: "Turning ring", text: ["It turns with the shaft and can slide along it. All forces on this page act on this ring.", "Pressure acts on every wetted surface. Only the surfaces across the shaft push the ring left or right."] },
+  film: { x: 690, y: 505, title: "Film between the faces", text: ["A very thin film, about 0.5 µm. It lubricates and cools the faces.", "A little always leaks through. A mechanical seal controls leakage, it does not stop it."] },
+  seat: { x: 850, y: 290, title: "Stationary ring", text: ["It stands still in the gland. Both faces must be very flat and smooth, or the film cannot form."] },
+  spring: { x: 150, y: 205, title: "Springs", text: ["They keep the faces closed when there is no pressure, for example before the start.", "In operation the pressure does most of the closing work."] },
+  oring: { x: 236, y: 0, title: "O-ring and balance diameter", text: ["The pressure pushes the O-ring against the shoulder of the ring. The O-ring passes the force on to the ring.", "So the pressure closes down to the sleeve under the O-ring. This is the balance diameter."],
+    textTwo: ["The O-ring can move a little. The higher pressure pushes it to one side.", "Pressure from outside: against the ring, the OD balance diameter counts. Pressure from inside: against the sleeve step, the ID balance diameter counts."] },
+  sleeve: { x: 560, y: 580, title: "Step in the sleeve", text: ["After the step the sleeve is smaller. So the face can go lower than the balance diameter, and the face area becomes larger than the closing area.", "Without this step the seal is unbalanced."],
+    textTwo: ["Two steps. The right one makes the seal balanced for pressure from outside. The left one holds the O-ring when the pressure comes from inside."] }
+};
+
+/* Each step: title, text[], hl: components to highlight, s: conditions (what is not named is normal), pan: 'hair' shows the hair picture,
+   arr: arrows on the ring: 'all' wetted surfaces, 'rad' only along the shaft, 'net' what cancels is grey, 'p2' contact pressure */
+var CHAPTERS = [
+  { name: "Overview", steps: [
+    { title: "Closed, but not too hard", s: {},
+      text: ["One face turns, the other stands still. Press them together too hard and they get hot. Press too little and they leak.",
+             "This page shows how pressure, springs and film find the right middle."] }
+  ]},
+  { name: "The Film", steps: [
+    { title: "Thinner than a hair", pan: "hair", hl: ["film"], s: {},
+      text: ["The faces run on a film of about 0.5 µm. A hair is about 150 times thicker. The film lubricates and cools, and a few drops leak."] },
+    { title: "Pressure falls across the face", hl: ["film"], s: {},
+      text: ["Outside is the seal chamber pressure, inside is air. In a thin film the pressure falls step by step, as the red shape shows. On average about half of it is left."] },
+    { title: "Too thick a film", pan: "hair", hl: ["film"], s: { bd: 57, p: 30 },
+      text: ["In a thick film the pressure does not fall. It pushes with almost full force on the whole face, and the seal leaks a lot."] }
+  ]},
+  { name: "What Closes the Faces?", steps: [
+    { title: "First the springs", hl: ["spring"], s: { p: 0, n: 0 },
+      text: ["The pump stands still without pressure. Only the springs hold the faces together."] },
+    { title: "Pressure acts everywhere", hl: [], arr: 'all', s: { p: 20 },
+      text: ["The product pressure pushes on all wetted surfaces of the turning ring. The springs are left out in this drawing."] },
+    { title: "Only some surfaces count", hl: [], arr: 'rad', s: { p: 20 },
+      text: ["Pressure from above cannot move the ring along the shaft. Only the surfaces across the shaft push it to the left or right."] },
+    { title: "Most of it cancels", hl: [], arr: 'net', s: { p: 20 },
+      text: ["Above the face OD the arrows left and right are equal. They cancel. What is left acts between the face OD and the balance diameter. This closes the faces."] }
+  ]},
+  { name: "The Balance", steps: [
+    { title: "Two areas", hl: [], arr: 'p2', s: { p: 20 },
+      text: ["P1 pushes on the closing area A1. The force F is carried by the face area A2. So the contact pressure is P2 = P1 · A1 / A2.", "A1 / A2 is the balance."] },
+    { title: "Unbalanced seal", hl: [], arr: 'p2', s: { un: 1 },
+      text: ["The sleeve has no step. A2 is smaller than A1 and the balance is 1.12. So 100 psi in the seal chamber gives 112 psi on the faces.", "Typical limit: about 10 bar (150 psi)."] },
+    { title: "Balanced seal", hl: ["sleeve"], arr: 'p2', s: {},
+      text: ["A step in the sleeve lets the face go lower. A1 is the same, but A2 is larger. The balance is 0.75: 100 psi gives 75 psi on the faces.", "Typical is 0.65 to 0.85."] },
+    { title: "Try the balance diameter", hl: ["oring"], s: { p: 20 },
+      text: ["Move the first slider. Watch the sleeve, the two areas and the formula. A larger balance diameter makes A1 smaller, so the balance falls."] }
+  ]},
+  { name: "Too High, Too Low", steps: [
+    { title: "Balance too high", hl: ["film"], s: { un: 1, p: 35 },
+      text: ["An unbalanced seal at high pressure. The film gets thin, the faces rub and become very hot. They wear out quickly."] },
+    { title: "Balance too low", hl: ["film"], s: { bd: 57, p: 35 },
+      text: ["The film pushes harder than pressure and springs together. The faces open and the seal leaks."] }
+  ]},
+  { name: "Pressure from Inside", steps: [
+    { title: "One step is not enough", hl: ["oring"], s: { side: 1, p: 20 },
+      text: ["Sometimes the higher pressure is inside, for example with high pressure in a Plan 52 system. Here nothing holds the O-ring on its left side. It is pushed out and the seal leaks."] },
+    { title: "Two steps in the sleeve", hl: ["sleeve", "oring"], s: { two: 1, p: 20 },
+      text: ["This seal has a second step behind the O-ring. With pressure from outside it works as before: the O-ring is pushed to the ring and the OD balance diameter counts."] },
+    { title: "Now from inside", hl: ["oring"], s: { side: 1, two: 1, p: 20 },
+      text: ["The O-ring is pushed against the sleeve step. The pressure now closes between the face ID and the ID balance diameter, the bore of the ring. The faces stay closed."] },
+    { title: "Try the ID balance diameter", hl: ["oring"], s: { side: 1, two: 1, p: 20 },
+      text: ["Now a larger balance diameter makes the balance higher, not lower. The inner seal of a pressurized dual seal (Arrangement 3, face to back) works this way."] }
+  ]},
+  { name: "Heat and Boiling", steps: [
+    { title: "The film boils", hl: ["film"], s: { t: 155 },
+      text: ["The liquid is hot and the faces make it hotter. It turns to vapour in the film and pushes the faces open. They cool down and close, then it starts again."] },
+    { title: "Why piping plans matter", hl: ["film"], s: { t: 155 },
+      text: ["A cooled flush (Plan 21 or 23) lowers the temperature. More chamber pressure also helps. Lower the temperature slider and see the film become quiet."] },
+    { title: "Thick or thin liquid", hl: ["film"], s: { liq: 2 },
+      text: ["Oil makes a thicker film, so more can leak. A very thin liquid makes a thin film and boils early. Compare the three liquids."] }
+  ]},
+  { name: "Find the Fault", steps: [
+    { title: "What is wrong?", s: { quiz: 1 },
+      text: ["Something is wrong with this seal. Read the values under the drawing and watch the trend. Then choose the cause."] }
+  ]},
+  { name: "Summary", steps: [
+    { title: "What to remember", s: {},
+      text: ["Springs and pressure close the faces, the film opens them. The balance sets how much load is left.",
+             "Too much load means heat and wear. Too little means leakage.",
+             "For pressure from inside the sleeve needs a second step behind the O-ring."] }
+  ]}
+];
+
+var CAUSES = ["The balance is too high", "The balance is too low", "The liquid is too hot", "The springs are stuck in dirt", "The liquid is thicker than planned", "The higher pressure is on the wrong side"];
+var CASES = [
+  { s: { un: 1, p: 35 }, a: 0, clue: "The faces show deep wear after a short time.", why: "Very little leakage, but very hot faces. The pressure presses them together too hard." },
+  { s: { bd: 57, p: 35 }, a: 1, clue: "At low pressure the seal was dry.", why: "The faces stay cool and the film is thick all the time. The film pressure has pushed them open." },
+  { s: { t: 155 }, a: 2, clue: "Small clouds come out again and again.", why: "Film and temperature go up and down. The film boils, opens the faces and closes again." },
+  { s: { p: 0.2, fs: 0, n: 0 }, a: 3, clue: "It leaks before the start. In operation it is dry.", why: "Without pressure only the springs can close the faces. Here they do not push." },
+  { s: { liq: 2 }, a: 4, clue: "The seal leaks a little more than with water. Nothing else is different.", why: "Cool faces and a steady, slightly thicker film. A thick liquid lifts the faces more." },
+  { s: { side: 1, p: 20 }, a: 5, clue: "Inner seal with a Plan 52 system. It leaks since the pressure in the tank went up.", why: "The film is good, but the seal leaks a lot. The pressure from inside has pushed the O-ring out. This sleeve has only one step." }
+];
+
+/* =========================================================================
+   ENGINE
+   ========================================================================= */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = $('stage'), art = $('art'), W = 1980, H = 1080;
+  function fit() {
+    var s = Math.min(innerWidth / W, innerHeight / H);
+    stage.style.transform = 'scale(' + s + ') translate(-50%, -50%)';
+  }
+  addEventListener('resize', fit); fit();
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function approach(v, target, tau, dt) { return v + (target - v) * Math.min(1, dt / tau); }
+
+  // ---- model ----
+  var DEF = { bd: SEAL.bd, p: SEAL.p, fs: SEAL.fs, n: SEAL.n, t: SEAL.t, liq: 1, side: 0, un: 0, two: 0, bi: SEAL.bi, quiz: 0 };
+  var S = Object.assign({}, DEF), X = {}, paused = false, speed = 1, spin = 0;
+  // un: unbalanced seal (no step); two: two steps; side 1: higher pressure inside. Formulas: "Balance Ratio" slides 9 and 12
+  function idNow() { return S.un ? SEAL.idUn : SEAL.id; }
+  function area() { return Math.PI / 4 * (SEAL.od * SEAL.od - idNow() * idNow()); }                        // face area A2, mm2
+  function bdNow() { return S.un ? SEAL.bd : S.two && S.side ? S.bi : S.bd; }
+  function held() { return !(S.side && !S.two); }                                                          // false: pressure from inside pushes the O-ring out
+  function bal(bd) { var i = idNow(); return (S.side ? bd * bd - i * i : SEAL.od * SEAL.od - bd * bd) / (SEAL.od * SEAL.od - i * i); }
+  function sleeveR() { return (S.un ? SEAL.bd : S.bd) / 2; }
+  function psat(T) { return Math.pow(Math.max(0, T + LIQ[S.liq].boil) / 100, 4) - 1; }                   // vapour pressure, barg (water, about)
+  // share of the chamber pressure that is left in the film on average: 0.5 in a thin liquid film, more when it boils
+  function filmK(T) { var f = S.p > 0.05 ? clamp(psat(T) / S.p, 0, 1) : 0; X.boil = f; return X.puff ? 0.95 : 0.5 + 0.3 * Math.sqrt(f); }
+  function settle() { for (var i = 0; i < 300; i++) calc(0.1); }
+  function calc(dt) {
+    var v = Math.PI * (SEAL.od + idNow()) / 2000 * S.n / 60, ps = S.fs / area() * 10;                       // m/s, bar
+    X.k = filmK(X.T);
+    // vapour collects in the film until it pushes the faces open; then it escapes and the faces close again
+    if (X.puff) { X.v -= dt / 1.6; if (X.v <= 0) { X.v = 0; X.puff = 0; } } else { X.v = clamp(X.v + (S.n > 0 && X.boil > 0.3 ? 0.15 + 0.5 * X.boil : -0.5) * dt, 0, 1); if (X.v >= 1) X.puff = 1; }
+    X.load = (held() ? S.p * (bal(bdNow()) - X.k) : 0) + ps;                                            // load left for film and faces, bar
+    var open = X.load < 0.1, h = open ? (X.puff ? 6 : 10) : Math.min(3, 0.15 + (SEAL.film - 0.15) * Math.sqrt(LIQ[S.liq].visc * (v / 8.58) / (X.load / 4.17)));
+    X.h = approach(X.h, h, open ? 1.2 : 0.5, dt);
+    var mu = X.h > 3 ? 0.004 : clamp(0.07 * Math.sqrt(0.5 / X.h), 0.03, 0.15);                         // friction
+    X.w = mu * Math.max(0, X.load) / 10 * 864 * v;                                                      // heat, W (one reference area, so that the temperature follows the load)
+    X.T = approach(X.T, S.t + 0.1 * X.w, 1.5, dt);
+    X.kd = Math.max(X.k, 0.5 + 0.48 * clamp((X.h - 1.5) / 6, 0, 1));                                     // for the drawing: in a thick film the pressure does not fall
+    X.leak = 2.08 * S.p * Math.pow(X.h, 3) / LIQ[S.liq].visc + (held() || S.p <= 1 ? 0 : 9000 * Math.sqrt(S.p));   // mL/h; last part: past the O-ring
+  }
+  function reset() { Object.assign(X, { h: 0.5, T: S.t, k: 0.5, v: 0, puff: 0, t: 0, tt: 0, hist: [] }); if (!(S.t > 120)) settle(); }
+  function model(dt) { X.t += dt; calc(dt); X.tt += dt; if (X.tt > 0.25) { X.tt = 0; X.hist.push([X.t, X.h, X.T]); if (X.hist.length > 245) X.hist.shift(); } }
+
+  // ---- section (shapes from the "Balance Ratio" slides): radius in mm -> y; the turning ring moves left by the (enlarged) film ----
+  function Y(r) { return 951 - 20 * r; }
+  var XF = 640, RO = SEAL.od / 2, RT = 36.8, RL = 33.1;                                                    // face x, face OD, top of the ring, top of its back end
+  function gapPx() { return clamp(2 + 9 * X.h, 3, 44); }
+  function len(p) { return 90 * Math.pow(p / 40, 0.4); }                                                   // arrow length for a pressure
+  var coil = []; for (var ci = 0; ci < 9; ci++) coil.push(el('path', { stroke: '#2f3b46', 'stroke-width': 7, 'stroke-linecap': 'round' }, $('spr')));
+  var arrows = '', lastArrows = '';
+  function arrow(x1, y1, x2, y2, kind) {
+    var c = { g: ['#0b6b5c', 'aG', 4], r: ['#a3200f', 'aR', 3], k: ['#1c2630', 'aK', 3], x: ['#1c2630', 'aK', 3] }[kind];
+    arrows += '<path d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' L' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '" stroke="' + c[0] + '" stroke-width="' + c[2] + '" marker-end="url(#' + c[1] + ')"' + (kind === 'x' ? ' opacity=".28"' : '') + '/>';
+  }
+  function big(x, y, s, c) { arrows += '<text x="' + x + '" y="' + y + '" font-size="24" font-weight="600" text-anchor="middle" fill="' + (c || '#1c2630') + '">' + s + '</text>'; }
+  function sub(a, n) { return a + '<tspan font-size="16" dy="6">' + n + '</tspan>'; }
+  function drawSection(dt) {
+    var rb = sleeveR(), ri = idNow() / 2, g = gapPx(), y = function (r) { return Y(r).toFixed(1); }, two = S.two, un = S.un, mode = CHAPTERS[ch].steps[st].arr || '';
+    var rl = two ? S.bi / 2 : rb + 3.4, or = (rl - rb) * 10 - 1, xb = two ? 160 : 205, xs = two ? 290 : 283, xo = two ? 330 : 274, stepX = 205;   // bore of the back end, O-ring radius (px), back end, shoulder, O-ring shoulder
+    // O-ring: against the ring (pressure from outside), against the left sleeve step (from inside), or pushed out (no step there)
+    var right = xo - g - or, ox = !S.side || (!two && S.p <= 1) ? right : two ? stepX + or : 120;
+    if (X.ox === undefined || X.des !== two) X.ox = right; X.des = two;
+    X.ox = Math.abs(X.ox - ox) < 0.5 || (!S.side && !two) ? ox : approach(X.ox, ox, 0.4, dt);
+    var rs = un ? rb : 20.5, rn = un ? 25.85 : 21.5;                                                       // sleeve after the step, bore of the stationary ring
+    $('sleeve').setAttribute('d', 'M50 604 V ' + (two ? y(rl - 0.2) + ' H ' + stepX + ' V ' : '') + y(rb) + (un ? '' : ' H 428 L 440 ' + y(rb - 0.5) + ' V ' + y(rs)) + ' H 931 V 604 Z');
+    $('bore').setAttribute('d', 'M' + X.ox.toFixed(1) + ' ' + y(rl) + ' H ' + (xo - g + 2).toFixed(1) + ' V ' + y(rb + 0.4) + ' H 590 V ' + y(ri) + ' H ' + (XF - g / 2).toFixed(1) + ' V ' + y(rn + 0.1) + ' H 874 V ' + y(rn + 1.6) + ' H 931 V 604 H ' + X.ox.toFixed(1) + ' Z');
+    $('ring').setAttribute('d', 'M' + xb + ' ' + y(RL) + ' H ' + xs + ' V ' + y(RT) + ' H 604 V ' + y(RO) + ' H ' + XF + ' V ' + y(ri) + ' H 604 V ' + (un ? y(rb + 0.3) : y(21.4) + ' H 516 V ' + y(rb + 0.3)) + ' H ' + xo + ' V ' + y(rl) + ' H ' + xb + ' Z');
+    $('seat').setAttribute('d', 'M' + XF + ' ' + y(35.2) + ' H 712 V 339 H 806 V ' + y(35.2) + ' H 875 V ' + y(rn) + ' H ' + XF + ' Z');
+    $('gland').setAttribute('d', 'M700 140 H 935 V ' + y(rn + 1.5) + ' H 879 V ' + y(35.3) + ' H 700 Z');
+    $('move').setAttribute('transform', 'translate(' + (-g).toFixed(1) + ' 0)');
+    $('oring').setAttribute('cx', X.ox.toFixed(1)); $('oring').setAttribute('cy', (Y(rb) - or - 1).toFixed(1)); $('oring').setAttribute('r', or.toFixed(1));
+    $('bore').setAttribute('class', S.side || two ? 'barr' : 'airr');
+    // springs, held by a plate on the sleeve; left out in the steps that explain the pressure
+    $('spr').style.display = mode ? 'none' : ''; $('cap').setAttribute('d', 'M62 212 H 76 V ' + y(two ? rl - 0.2 : rb) + ' H 62 Z');
+    var w = (xs - g - 78) / 9; coil.forEach(function (c, i) { c.setAttribute('d', 'M' + (78 + i * w + w * 0.75).toFixed(1) + ' 222 L ' + (78 + i * w + w * 0.25).toFixed(1) + ' 281'); });
+    // arrows
+    arrows = ''; var L = len(S.p), i, k, on = S.p >= 0.3, yo = Y(RO), ok = held(), c = mode === 'all' || mode === 'rad' ? 'k' : 'g', xg = mode === 'net' ? 'x' : 'k';
+    if (on && ok && !S.side) {
+      for (i = 0; i < 4; i++) { var yy = yo + (Y(rb) - yo) * (i + 0.5) / 4, lip = yy < Y(rl) - 4, tip = lip ? xb - g : X.ox - Math.sqrt(Math.max(0, or * or - Math.pow(yy - Y(rb) + or, 2)));
+        arrow(two && !lip ? Math.max(stepX + 2, tip - L) : tip - L, yy, tip, yy, c); }
+      if (mode && mode !== 'p2') {                                                                         // surfaces above the face OD: left and right cancel
+        arrow(xb - g - L, yo - 14, xb - g, yo - 14, xg);
+        [0.2, 0.5, 0.8].forEach(function (q) { var a = Y(RL) + (Y(RT) - Y(RL)) * q; arrow(xs - g - L, a, xs - g, a, xg); arrow(604 - g + L, a, 604 - g, a, xg); });
+        arrow(604 - g + L, yo - 14, 604 - g, yo - 14, xg);
+      }
+      if (mode === 'all') { for (i = 0; i < 12; i++) { k = xs - g + 14 + i * 26.5; arrow(k, 156, k, Y(RT), 'k'); } for (i = 0; i < 2; i++) { k = xb - g + 18 + i * 34; arrow(k, Y(RL) - 54, k, Y(RL), 'k'); } }
+    }
+    if (on && ok && S.side) {                                                                              // from inside: between the face ID and the bore of the back end
+      for (i = 0; i < 3; i++) { k = Y(rb + 0.3) + (Y(rl) - Y(rb + 0.3)) * (i + 0.5) / 3; arrow(X.ox + Math.sqrt(Math.max(0, or * or - Math.pow(k - Y(rb) + or, 2))) + 1, k, xo - g, k, 'g'); }
+      for (i = 0; i < 2; i++) { k = Y(ri) + (Y(rb + 0.3) - Y(ri)) * (i + 0.5) / 2; arrow(Math.max(442, 516 - g - L), k, 516 - g, k, 'g'); }
+    }
+    if (on && !ok) for (i = 0; i < 2; i++) { k = Y(rb) - or * (0.6 + 0.8 * i); arrow(X.ox + or + 48, k, X.ox + or, k, 'g'); }
+    // film pressure on the face, drawn in the stationary ring: u = 1 on the side of the higher pressure. 'p2': mean contact pressure instead
+    var n = (1 - X.kd) / X.kd, hf = Y(ri) - yo, U = function (s) { return S.side ? s : 1 - s; }, d = 'M' + XF + ' ' + yo;
+    if (mode === 'p2') { k = clamp(L * bal(bdNow()), 10, 130); for (i = 0; i < 4; i++) { var y2 = yo + hf * (i + 0.5) / 4; arrow(XF + k, y2, XF + 1, y2, 'r'); } d = ''; }
+    else if (on && ok && !mode) { for (i = 0; i <= 20; i++) d += ' L' + (XF + L * Math.pow(U(i / 20), n)).toFixed(1) + ' ' + (yo + hf * i / 20).toFixed(1); d += ' L' + XF + ' ' + Y(ri) + ' Z';
+      for (i = 0; i < 5; i++) { var s = (i + 0.5) / 5, l = L * Math.pow(U(s), n); if (l > 16) arrow(XF + l, yo + hf * s, XF + 1, yo + hf * s, 'r'); } }
+    else d = '';
+    if (mode === 'p2') {
+      big(92, 385, sub('P', 1)); big(XF + k + 24, yo + hf / 2 + 30, sub('P', 2));
+      big(110, 232, sub('A', 1), '#d01c1c'); big(664, 190, sub('A', 2), '#d01c1c');
+      arrows += '<path d="M 92 236 Q 70 300 ' + (xb - g - 3).toFixed(1) + ' 322" stroke="#e01b1b" stroke-width="2.5" fill="none" marker-end="url(#aF)"/><path d="M 682 200 Q 720 290 ' + (XF + 4) + ' 326" stroke="#e01b1b" stroke-width="2.5" fill="none" marker-end="url(#aF)"/>';
+    }
+    $('prof').setAttribute('d', d); if (arrows !== lastArrows) { $('arX').innerHTML = arrows; lastArrows = arrows; }
+    $('fArr').setAttribute('transform', 'translate(' + (two ? 45 : 0) + ' ' + Math.min(0, Y(rb) - 443).toFixed(1) + ')'); $('fArr').style.display = on && ok && mode !== 'all' && mode !== 'rad' ? '' : 'none';
+    // diameters
+    var put = function (id, top, show, dim) { $(id).style.top = top.toFixed(0) + 'px'; $(id).style.display = show ? '' : 'none'; $(id).style.opacity = dim ? 0.55 : 1; };
+    $('idLine').setAttribute('d', 'M560 ' + y(ri) + ' H 905'); $('idLab').style.top = (Y(ri) - 25).toFixed(0) + 'px';
+    $('bdLine').setAttribute('d', 'M' + (two ? 205 : 60) + ' ' + y(rb) + ' H 428'); put('bdLab', Y(rb) + 5, true, two && S.side);
+    $('biLine').setAttribute('d', two ? 'M60 ' + y(rl) + ' H 330' : ''); put('biLab', Y(rl) + 8, two, !S.side);
+    $('inLab').style.top = (Y(rs) + 5).toFixed(0) + 'px'; COMPONENTS.oring.btn.style.top = (Y(rb) + 26).toFixed(0) + 'px';
+  }
+  // drops through the film and out on the air side
+  var drops = [], dAcc = 0;
+  function moveDrops(dt) {
+    dAcc += (S.quiz || X.leak < 0.05 ? 0 : clamp(1.2 + 2 * Math.log(1 + X.leak) / Math.LN10 * (X.h > 1.5 ? 3 : 1), 0, 25)) * dt;
+    while (dAcc > 1) { dAcc -= 1; if (drops.length < 120) drops.push({ s: 0, k: 0.8 + 0.4 * Math.random(), v: Math.random() < 2 * X.boil, el: el('circle', { r: 4, stroke: '#a3200f', 'stroke-width': 1.3 }, $('drops')) }); }
+    drops = drops.filter(function (q) {
+      q.s += 75 * q.k * dt; var x, y, a = 190, b = 300;
+      if (!held()) { x = 500 - q.s * 1.3; y = Y(sleeveR()) - 3; if (x < X.ox + 30) { y -= (X.ox + 30 - x) * 0.9; } if (x < 70) { q.el.remove(); return false; } }
+      else if (S.side) { x = 640 - gapPx() / 2; y = Y(idNow() / 2) + 8 - q.s; if (y < 170) { q.el.remove(); return false; } }
+      else { a = Y(S.un ? 25.6 : 21) - 300; if (q.s < a) { x = 640 - gapPx() / 2; y = 300 + q.s; } else if (q.s < a + b) { x = 640 + (q.s - a); y = 300 + a; } else { q.el.remove(); return false; } }
+      if (q.v && q.s > 90) y -= Math.max(0, q.s - a) * 0.12;
+      q.el.setAttribute('cx', x.toFixed(1)); q.el.setAttribute('cy', y.toFixed(1)); q.el.setAttribute('fill', q.v && q.s > 90 ? '#ffffff' : S.side ? '#8a4fd0' : '#e4502c'); q.el.setAttribute('r', q.v && q.s > 90 ? 6 : 4); q.el.setAttribute('opacity', q.v && q.s > a ? 0.7 : 1); return true;
+    });
+  }
+  function clearDrops() { drops.forEach(function (q) { q.el.remove(); }); drops = []; }
+
+  // ---- readings under the drawing ----
+  var TILES = [['balance', 'vB'], ['closing force', 'vC'], ['opening force', 'vO'], ['film', 'vH'], ['face temperature', 'vT2'], ['leakage', 'vL']];
+  TILES.forEach(function (t, i) { var x = 40 + i * 151.4; el('rect', { x: x, y: 652, width: 143, height: 60, rx: 6, 'class': 'tile' }, $('tiles')); el('text', { x: x + 10, y: 671, 'class': 'tl' }, $('tiles')).textContent = t[0]; el('text', { x: x + 133, y: 701, id: t[1], 'class': 'ro', 'text-anchor': 'end' }, $('tiles')); });
+
+  // ---- chart 1: load over balance; chart 2: last minute ----
+  var c1 = $('chart1'), CX = function (b) { return 1020 + 470 * (b - 0.35) / 0.85; }, CY = function (l) { return 510 - 340 * (l + 5) / 30; };
+  function label(g, x, y, t, a, c) { var e = el('text', { x: x, y: y, 'font-size': 12.5, fill: c || '#5b6875', 'text-anchor': a || 'middle' }, g); e.textContent = t; return e; }
+  el('rect', { x: 1020, y: CY(25), width: 470, height: CY(10) - CY(25), fill: '#fbe0cf' }, c1); el('rect', { x: 1020, y: CY(10), width: 470, height: CY(0.1) - CY(10), fill: '#dcf1e2' }, c1); el('rect', { x: 1020, y: CY(0), width: 470, height: 510 - CY(0), fill: '#dbeaf6' }, c1);
+  label(c1, 1030, CY(25) + 20, 'much load: heat and wear', 'start', '#b3440f'); label(c1, 1030, CY(10) + 20, 'good range', 'start', '#22693d'); label(c1, 1030, 502, 'faces open: leakage', 'start', '#1f5f92');
+  el('rect', { x: CX(0.65), y: 170, width: CX(0.85) - CX(0.65), height: 340, fill: '#0f8a76', 'fill-opacity': 0.09 }, c1); label(c1, CX(0.75), 164, 'typical 0.65 to 0.85', 'middle', '#22693d');
+  [0, 5, 10, 15, 20, 25].forEach(function (v) { label(c1, 1012, CY(v) + 4, v, 'end'); el('path', { d: 'M1020 ' + CY(v) + ' H 1490', stroke: '#fff', 'stroke-width': 1 }, c1); });
+  [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2].forEach(function (v) { label(c1, CX(v), 528, v.toFixed(1)); }); label(c1, 1255, 550, 'balance'); label(c1, 1012, 158, 'bar', 'end'); label(c1, CX(1) + 4, 164, 'unbalanced', 'start');
+  el('path', { d: 'M' + CX(1) + ' 170 V 510', stroke: '#8a9299', 'stroke-dasharray': '5 4' }, c1);
+  el('clipPath', { id: 'clip1' }, c1).appendChild(el('rect', { x: 1020, y: 170, width: 470, height: 340 }));
+  var ln = el('path', { stroke: '#1c2630', 'stroke-width': 3, 'clip-path': 'url(#clip1)' }, c1), dot = el('circle', { r: 9, fill: '#fff', stroke: '#1c2630', 'stroke-width': 4 }, c1);
+  var c2 = $('chart2'), TX = 1010, TY = 625, TW = 470, TH = 375;
+  el('rect', { x: TX, y: TY, width: TW, height: TH, fill: '#fff', stroke: '#dfe5ea' }, c2);
+  [0, 1, 2, 3].forEach(function (v) { label(c2, TX - 8, TY + TH - TH * v / 3 + 4, v, 'end', '#0a86c8'); label(c2, TX + TW + 8, TY + TH - TH * v / 3 + 4, v * 100, 'start', '#d0321d'); el('path', { d: 'M' + TX + ' ' + (TY + TH - TH * v / 3) + ' h ' + TW, stroke: '#e9eef2' }, c2); });
+  label(c2, TX + 6, TY + TH + 24, 'The film line stops at 3 µm: then the faces are open.', 'start');
+  var trT = el('path', { fill: 'none', stroke: '#d0321d', 'stroke-width': 3 }, c2), trH = el('path', { fill: 'none', stroke: '#0a86c8', 'stroke-width': 3 }, c2);
+  function drawCharts() {
+    dot.style.display = held() ? '' : 'none'; var ps = S.fs / area() * 10, f = function (b) { return S.p * (b - X.k) + ps; };
+    ln.setAttribute('d', held() ? 'M' + CX(0.35) + ' ' + CY(f(0.35)).toFixed(1) + ' L' + CX(1.2) + ' ' + CY(f(1.2)).toFixed(1) : '');
+    dot.setAttribute('cx', clamp(CX(bal(bdNow())), 1020, 1490).toFixed(1)); dot.setAttribute('cy', clamp(CY(X.load), 170, 510).toFixed(1));
+    var a = '', b = '';
+    X.hist.concat([[X.t, X.h, X.T]]).forEach(function (q) { var x = TX + TW * (1 - (X.t - q[0]) / 60); if (x < TX) return; a += (a ? 'L' : 'M') + x.toFixed(1) + ' ' + (TY + TH * (1 - clamp(q[1] / 3, 0, 1))).toFixed(1); b += (b ? 'L' : 'M') + x.toFixed(1) + ' ' + (TY + TH * (1 - clamp(q[2] / 300, 0, 1))).toFixed(1); });
+    trH.setAttribute('d', a); trT.setAttribute('d', b);
+  }
+
+  // ---- controls ----
+  function each(list, f) { Array.prototype.forEach.call(list, f); }
+  each(['bd', 'p', 'fs', 'n', 't'], function (k) { $(k).oninput = function () { S[k] = +this.value; }; });
+  each($('liq').children, function (b) { b.onclick = function () { S.liq = +b.dataset.v; }; });
+  each($('side').children, function (b) { b.onclick = function () { S.side = +b.dataset.v; clearDrops(); }; });
+  $('bd').oninput = function () { S[S.two && S.side ? 'bi' : 'bd'] = +this.value; };
+  function design(un, two) { return function () { Object.assign(S, { un: un, two: two, bd: SEAL.bd, bi: SEAL.bi }); clearDrops(); }; }
+  $('bUn').onclick = design(1, 0); $('bBal').onclick = design(0, 0); $('bBoth').onclick = design(0, 1); $('bReset').onclick = function () { Object.assign(S, DEF); reset(); clearDrops(); };
+
+  // ---- exercise ----
+  var order = [], cur = 0, tried = {}, solved = false;
+  function newCase(n) {
+    if (n === undefined) {
+      if (!order.length) { order = CASES.map(function (_, i) { return i; }); for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = order[i]; order[i] = order[j]; order[j] = t; }
+        if (order[order.length - 1] === cur) order.unshift(order.pop()); }
+      n = order.pop();
+    }
+    cur = n; tried = {}; solved = false; Object.assign(S, DEF, { quiz: 1 }, CASES[cur].s); reset(); clearDrops(); drawQuiz();
+  }
+  function drawQuiz() {
+    var c = CASES[cur], h = '<div class="clue">' + esc(c.clue) + '</div>';
+    CAUSES.forEach(function (t, i) { if (!solved || i === c.a) h += '<button data-i="' + i + '" class="' + (tried[i] ? (i === c.a ? 'ok' : 'no') : '') + '">' + esc(t) + '</button>'; });
+    var wrong = !solved && Object.keys(tried).length;
+    h += '<div class="res">' + (solved ? '<b>Right.</b> ' + esc(c.why) : wrong ? 'No, that does not fit. Compare the values, the trend and the clue again.' : '') + '</div>';
+    if (solved) h += '<button id="newc" class="newc">New case</button>';
+    $('quiz').innerHTML = h;
+    Array.prototype.forEach.call($('quiz').querySelectorAll('[data-i]'), function (b) { b.onclick = function () { if (solved) return; tried[b.dataset.i] = 1; solved = +b.dataset.i === c.a; drawQuiz(); }; });
+    if (solved) $('newc').onclick = function () { newCase(); };
+  }
+
+  // ---- (i) buttons and highlights ----
+  var activeInfo = null;
+  Object.keys(COMPONENTS).forEach(function (k) {
+    var c = COMPONENTS[k], b = document.createElement('button');
+    b.className = 'info'; b.textContent = 'i'; b.title = c.title;
+    b.style.left = c.x + 'px'; b.style.top = c.y + 'px';
+    b.onclick = function () { showInfo(activeInfo === k ? null : k); };
+    stage.appendChild(b); c.btn = b;
+  });
+  function hlBox(k) {
+    var top = Y(sleeveR());
+    return k === 'ring' ? [150, 205, 490, 320] : k === 'film' ? [612, Y(RO) - 10, 42, Y(idNow() / 2) - Y(RO) + 20] : k === 'seat' ? [632, 238, 252, 292] : k === 'spring' ? [54, 204, 232, 90] :
+      k === 'oring' ? (S.two ? [194, top - 92, 138, 102] : S.side ? [78, top - 80, 196, 90] : [194, top - 76, 84, 86]) : S.two ? [50, Y(S.bi / 2) - 6, 400, Y(20.5) - Y(S.bi / 2) + 20] : [380, top - 12, 90, S.un ? 40 : Y(20.5) - top + 24];
+  }
+  function setHighlights(list) {
+    var g = $('highlights'); g.innerHTML = '';
+    each(list || [], function (k) { var r = hlBox(k);
+      el('rect', { x: r[0], y: r[1], width: r[2], height: r[3], rx: 10, fill: 'none', stroke: '#0a86c8', 'stroke-width': 4, 'class': 'hl' }, g); });
+  }
+
+  // ---- chapters / steps ----
+  var ch = 0, st = 0, menu = $('menu');
+  CHAPTERS.forEach(function (c, i) {
+    var b = document.createElement('button'); b.textContent = c.name;
+    b.onclick = function () { go(i, 0); }; menu.appendChild(b);
+  });
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function paras(t) { return t.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join(''); }
+  function renderCaption() {
+    var cap = $('caption');
+    if (activeInfo) {
+      var c = COMPONENTS[activeInfo];
+      cap.innerHTML = '<button class="close" aria-label="Close">×</button><h3>' + esc(c.title) + '</h3>' + paras(S.two && c.textTwo || S.side && c.textIn || c.text);
+      cap.querySelector('.close').onclick = function () { showInfo(null); };
+    } else {
+      var s = CHAPTERS[ch].steps[st], n = CHAPTERS[ch].steps.length;
+      cap.innerHTML = (n > 1 ? '<div class="stepno">' + esc(CHAPTERS[ch].name) + ' · ' + (st + 1) + ' / ' + n + '</div>' : '') +
+        '<h3>' + esc(s.title) + '</h3>' + paras(s.text);
+    }
+  }
+  function showInfo(k) {
+    activeInfo = k;
+    Object.keys(COMPONENTS).forEach(function (key) { COMPONENTS[key].btn.classList.toggle('on', key === k); });
+    renderCaption(); setHighlights(k ? [k] : CHAPTERS[ch].steps[st].hl);
+  }
+  function go(c, s) {
+    ch = c; st = s;
+    var steps = CHAPTERS[ch].steps, now = steps[st];
+    Object.assign(S, DEF, now.s || {});
+    if (S.quiz) newCase(); else { reset(); clearDrops(); $('quiz').innerHTML = ''; }
+    $('controls').style.display = S.quiz ? 'none' : ''; $('cover').style.display = S.quiz ? '' : 'none'; $('section').style.display = $('chart1').style.display = $('pForce').style.display = S.quiz ? 'none' : '';
+    each(document.querySelectorAll('.own'), function (e) { e.style.display = S.quiz ? 'none' : ''; });
+    $('pHair').style.display = now.pan ? '' : 'none'; $('pArea').style.display = now.pan || S.quiz ? 'none' : ''; $('tArea').textContent = now.pan ? 'DRAWN TO THE SAME SCALE' : 'TWO AREAS, SEEN FROM THE FRONT';
+    activeInfo = null;
+    each(Object.keys(COMPONENTS), function (k) { COMPONENTS[k].btn.classList.remove('on'); COMPONENTS[k].btn.style.display = S.quiz || k === 'spring' && now.arr ? 'none' : ''; });
+    Array.prototype.forEach.call(menu.children, function (b, i) { b.classList.toggle('on', i === ch); });
+    renderCaption(); setHighlights(now.hl);
+    var last = ch === CHAPTERS.length - 1 && st === steps.length - 1;
+    $('prev').disabled = ch === 0 && st === 0;
+    $('next').disabled = last;
+    $('navLbl').textContent = last ? '' : (st < steps.length - 1 ? 'Next' : 'Next: ' + CHAPTERS[ch + 1].name);
+  }
+  function step(dir) {
+    var n = CHAPTERS[ch].steps.length;
+    if (dir > 0) { if (st < n - 1) go(ch, st + 1); else if (ch < CHAPTERS.length - 1) go(ch + 1, 0); }
+    else { if (st > 0) go(ch, st - 1); else if (ch > 0) go(ch - 1, CHAPTERS[ch - 1].steps.length - 1); }
+  }
+  $('next').onclick = function () { step(1); };
+  $('prev').onclick = function () { step(-1); };
+  addEventListener('keydown', function (e) {
+    if (e.target.type === 'range') return;        // arrows move the slider there
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') step(1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') step(-1);
+  });
+
+  // ---- render ----
+  function text(id, t) { if ($(id).textContent !== t) $(id).textContent = t; }
+  function ro(id, t, bad) { text(id, t); $(id).classList.toggle('alarm', !!bad); }
+  function leakT(l) { return l < 1 ? '< 1 mL/h' : l < 100 ? Math.round(l) + ' mL/h' : l < 1000 ? Math.round(l / 10) * 10 + ' mL/h' : (l / 1000).toFixed(0) + ' L/h'; }
+  function bar(id, x, v) { $(id).setAttribute('x', x.toFixed(1)); $(id).setAttribute('width', Math.max(0, v).toFixed(1)); return x + Math.max(0, v); }
+  function render(dt) {
+    spin = (spin + dt * 160 * S.n / SEAL.n) % 60; $('spinR').setAttribute('transform', 'translate(0 ' + (-spin).toFixed(1) + ')');
+    var A2 = area(), ok = held(), B = bal(bdNow()), fp = ok ? S.p / 10 * A2 * B : 0, ff = ok ? S.p / 10 * A2 * X.k : 0, out = !ok && S.p > 1, open = X.h > 1.5 && X.load < 0.5 || X.h > 3.2, hot = X.T > SEAL.hot, boil = X.boil > 0.15 && S.n > 0, thin = X.h < 0.36 && S.n > 0 && S.p > 0, zero = S.p < 0.05;
+    if (!S.quiz) { drawSection(dt); var q = 102 / SEAL.od; $('cOut').setAttribute('r', (!held() ? 0 : S.side ? q * bdNow() : 102).toFixed(1)); $('cBD').setAttribute('r', (q * (S.side ? idNow() : bdNow())).toFixed(1)); $('cID').setAttribute('r', (q * idNow()).toFixed(1)); }
+    ro('vB', S.quiz ? '?' : ok ? B.toFixed(2) : 'none', !ok && !S.quiz); ro('vC', S.quiz ? '?' : Math.round(fp + S.fs) + ' N'); ro('vO', S.quiz ? '?' : Math.round(ff) + ' N'); ro('vH', open ? 'open' : X.h.toFixed(2) + ' µm', open); ro('vT2', Math.round(X.T) + ' °C', hot); ro('vL', leakT(X.leak), open && !zero || out);
+    var h = (out && !S.quiz ? '<i class="bad">O-ring pushed out</i>' : '') + (open ? '<i class="bad">faces open</i>' : '') + (hot ? '<i class="bad">faces hot</i>' : '') + (boil && !S.quiz ? '<i class="bad">film boils</i>' : '') + (thin ? '<i class="bad">film very thin</i>' : '');
+    if (!h) h = '<i>no alarm</i>'; if ($('pills').innerHTML !== h) $('pills').innerHTML = h;
+    var v = open ? ['The faces are open', zero ? 'Nothing closes them: no pressure and no springs.' :  boil ? 'Vapour in the film pushes them apart.' : 'The film pushes harder than pressure and springs.', '#d0321d'] :
+      out ? ['The O-ring is pushed out', 'The liquid leaks past the O-ring, not through the faces.', '#d0321d'] :
+      S.n === 0 ? ['Closed at standstill', 'The faces touch. Without speed there is no wear and no heat.', '#22693d'] :
+      X.load > 10 ? ['Too much load', 'The faces rub, get hot and wear out.', '#d0321d'] :
+      boil || hot ? ['The film begins to boil', 'Vapour pushes more than liquid. Less load is left.', '#b36b00'] : ['Good running film', 'A small load is left and holds the faces close together.', '#22693d'];
+    text('vT', v[0]); text('vS', v[1]); $('vT').style.color = v[2];
+    var k = 330 / Math.max(900, fp + S.fs, ff), x = bar('bP', 580, k * fp); bar('bS', x, k * S.fs); x = bar('bF', 580, k * ff); bar('bL', x, k * (fp + S.fs - ff));
+    var rest = Math.round(fp + S.fs - ff); text('fSum', rest >= 0 ? rest + ' N are left: ' + Math.max(0, X.load).toFixed(1) + ' bar on the face' : -rest + ' N too little to keep the faces closed');
+    text('aC', ok ? 'A1 = ' + Math.round(A2 * Math.max(0, B)) + ' mm²' : 'no closing area'); text('aO', 'A2 = ' + Math.round(A2) + ' mm²');
+    text('form', !ok ? 'no balance for pressure from inside' : 'balance = A1 / A2 = ' + (S.side ? '(BD² − ID²)' : '(OD² − BD²)') + ' / (OD² − ID²) = ' + B.toFixed(2));
+    text('form2', 'OD 63.5, ID ' + idNow().toFixed(1) + ', ' + (S.two ? (S.side ? 'ID' : 'OD') + ' balance diameter BD ' : 'balance diameter BD ') + bdNow().toFixed(1) + ' mm' + (!ok ? '' : B >= 1 ? ': unbalanced' : B < 0.5 ? ': too low' : ': balanced'));
+    text('bdLab', (S.two ? 'OD balance diameter ' : 'balance diameter ') + (2 * sleeveR()).toFixed(1) + ' mm'); text('biLab', 'ID balance diameter ' + S.bi.toFixed(1) + ' mm'); text('idLab', 'face ID ' + idNow().toFixed(1) + ' mm');
+    text('outLab', S.side ? 'lower pressure' : 'seal chamber, product'); text('inLab', S.side ? 'buffer / barrier liquid, higher pressure' : S.two ? 'buffer / barrier side, lower pressure' : 'air'); text('inT', S.side || S.two ? 'buffer / barrier' : 'air'); $('inI').style.background = S.side || S.two ? '#cdb0f3' : '#eef6fb';
+    text('pLeg', S.side ? 'pressure from inside' : 'product pressure'); text('pLab', S.side ? 'Pressure difference, inside to outside' : 'Pressure in the seal chamber'); $('bd').disabled = !!S.un;
+    each($('side').children, function (e) { e.classList.toggle('on', +e.dataset.v === S.side); });
+    $('bUn').classList.toggle('on', !!S.un); $('bBal').classList.toggle('on', !S.two && !S.un); $('bBoth').classList.toggle('on', !!S.two);
+    var gp = clamp(3.03 * X.h, 1, 40); $('hairGap').setAttribute('width', gp.toFixed(1)); $('hairS').setAttribute('x', (389 + gp).toFixed(1)); text('hairT', 'film, ' + X.h.toFixed(1) + ' µm');
+    each(['p', 'fs', 'n', 't'], function (k) { $(k).value = S[k]; });
+    var lim = S.two ? (S.side ? [57, 61] : [49, 53]) : [46, 57]; $('bd').min = lim[0]; $('bd').max = lim[1]; $('bd').value = bdNow(); text('bdName', S.two ? (S.side ? 'ID balance diameter' : 'OD balance diameter') : 'Balance diameter');
+    text('bdTxt', bdNow().toFixed(1) + ' mm'); text('pTxt', S.p.toFixed(1) + (S.side ? ' bar' : ' barg')); text('fsTxt', S.fs + ' N'); text('nTxt', S.n + ' rpm'); text('tTxt', S.t + ' °C');
+    each($('liq').children, function (e) { e.classList.toggle('on', +e.dataset.v === S.liq); });
+    drawCharts(); moveDrops(dt);
+  }
+
+  // ---- loop ----
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
+    if (!paused) { dt *= speed; model(dt); render(dt); }
+    requestAnimationFrame(frame);
+  }
+  $('note').textContent = SEAL.note;
+
+  // optional deep link: seal-balance.html?ch=2&st=1&case=0  (chapter / step / exercise case, 0-based)
+  var q = new URLSearchParams(location.search);
+  var qc = clamp(+q.get('ch') || 0, 0, CHAPTERS.length - 1);
+  go(qc, clamp(+q.get('st') || 0, 0, CHAPTERS[qc].steps.length - 1));
+  if (S.quiz && q.get('case')) newCase(clamp(+q.get('case'), 0, CASES.length - 1));
+  for (var w = +q.get('warm') || 0; w > 0; w -= 0.05) { model(0.05); if (!S.quiz) drawSection(0.05); moveDrops(0.05); }   // ?warm=10 skips ahead 10 s (for thumbnails and checks)
+  render(0);
+  requestAnimationFrame(frame);
+
+  // ---- player bridge API (see assets/anim-bridge.js) ----
+  window.AnimAPI = {
+    width: W, height: H,
+    pause: function () { paused = true; },
+    play: function () { paused = false; last = performance.now(); },
+    setSpeed: function (s) { speed = s; },
+    goTo: function (c, s) { go(c, s || 0); }
+  };
+})();
+</script>
+</body>
+</html>

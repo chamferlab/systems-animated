@@ -29,6 +29,7 @@ window.SITE = {
 
 window.CATEGORIES = [
   { id: "api682", name: "API 682 Piping Plans", blurb: "Barrier and buffer fluid systems for mechanical seals on pumps." },
+  { id: "pump", name: "Pump Seals", blurb: "How the mechanical seal of a pump works." },
   { id: "dgs", name: "Dry Gas Seals", blurb: "Gas seal support systems and components for compressors." },
   { id: "wet", name: "Wet Compressor Seals", blurb: "Oil lubricated seals for compressors and their seal oil systems." }
 ];
@@ -642,6 +643,70 @@ window.CATALOG = /*CATALOG-START*/
       "Plan 53A"
     ],
     "added": "2026-12-31"
+  },
+  {
+    "id": "seal-balance",
+    "title": "Balance and Film",
+    "subtitle": "What closes the seal faces, and what keeps them apart",
+    "category": "pump",
+    "summary": "Move the balance diameter of a mechanical seal and watch closing force, film pressure, face temperature and leakage. Shows why too much load makes heat and too little makes leakage.",
+    "description": [
+      "Product pressure and springs close the faces of a mechanical seal. The thin liquid film between them pushes back. The balance of the seal sets how much load is left for the faces.",
+      "Change the balance diameter, pressure, spring force, speed, temperature and liquid. The section, the forces, the two areas and the trends respond together. Compare an unbalanced and a balanced seal, and see what happens when the film boils. Then put the higher pressure on the inside, as in a pressurized dual seal, and see why such a seal needs two steps in the sleeve and an ID balance diameter.",
+      "This animation is built in SVG and JavaScript. The seal layout, the example size, the formulas, the pressure profiles and the film thickness come from the training slides; the model for load, heat and leakage are simplified examples, not design data."
+    ],
+    "keyPoints": [
+      "The film is about 0.5 µm thick, a hair about 76 µm.",
+      "The balance is the closing area divided by the face area.",
+      "An unbalanced seal has a balance of 1 or more: much load at high pressure.",
+      "Too much load makes heat and wear. Too little lets the faces open.",
+      "Pressure acts on all wetted surfaces, but only the area between face OD and balance diameter closes the faces.",
+      "A balanced seal is typically 0.65 to 0.85: a step in the sleeve makes the face area larger than the closing area.",
+      "For pressure from inside the ID balance diameter counts: balance = (ID BD² − ID²) / (OD² − ID²).",
+      "With two steps in the sleeve the faces stay closed with pressure from outside and from inside.",
+      "A film that boils pushes the faces open again and again."
+    ],
+    "chapters": [
+      "Overview",
+      "The Film",
+      "What Closes the Faces?",
+      "The Balance",
+      "Too High, Too Low",
+      "Pressure from Inside",
+      "Heat and Boiling",
+      "Find the Fault",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through, the menu on the right to switch chapters and the (i) icons for component details. The sliders work in every chapter. In \"Find the Fault\" read the values under the drawing and the trend, and choose the cause.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "mechanical seal",
+      "pump seal",
+      "balance",
+      "balance ratio",
+      "balance diameter",
+      "ID balance",
+      "pressure from inside",
+      "double balanced",
+      "barrier",
+      "dual seal",
+      "balanced",
+      "unbalanced",
+      "film",
+      "lubrication",
+      "closing force",
+      "opening force",
+      "springs",
+      "face load",
+      "heat",
+      "boiling",
+      "vapour",
+      "leakage",
+      "troubleshooting",
+      "exercise"
+    ],
+    "added": "2027-01-01"
   },
   {
     "id": "dgs-seal-gas-control",

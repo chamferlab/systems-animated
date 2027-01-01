@@ -1601,7 +1601,7 @@ window.CATALOG = /*CATALOG-START*/
       "Try It",
       "Summary"
     ],
-    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through and the menu on the right to switch chapters. Use the sliders to change the heater and the gas conditions, and compare gases at the top. In Try It, find the right heater setting for four cases.",
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through and the menu on the right to switch chapters. Use the sliders to change the heater and the gas conditions, compare gases at the top, and choose a gas above the graph to see its slope. In Try It, find the right heater setting for four cases.",
     "width": 1980,
     "height": 1080,
     "tags": [

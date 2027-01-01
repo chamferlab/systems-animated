@@ -109,6 +109,8 @@
   .tot { border-top: 1px solid #d5dde3; margin-top: 6px; padding-top: 7px; } .big2 { font-size: 26px; font-weight: 700; line-height: 1.15; } .where { color: #5b6875; font-size: 13.5px; }
   #chk p { margin: 0 0 7px; line-height: 1.4; } #chk .r { display: flex; justify-content: space-between; margin: 3px 0; color: #5b6875; } #chk .r b { color: var(--text); font-variant-numeric: tabular-nums; } .verd { font-weight: 700; margin-top: 8px; line-height: 1.35; } #chk .btns { position: absolute; left: 14px; bottom: 12px; display: flex; gap: 8px; }
   .caption { top: 452px; } .menu { top: 112px; } .menu button { font-size: 20px; padding: 5px 0; } .ax { font-size: 13px; }
+  .gases { position: absolute; right: 884px; top: 568px; display: flex; gap: 6px; } .gases button { border: 1.5px solid var(--accent); background: #fff; color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; border-radius: 14px; padding: 3px 13px; cursor: pointer; } .gases button.on { background: var(--accent); color: #fff; }
+  .dr i.up { background: #e2412b; }
 </style>
 <script src="../assets/anim-bridge.js"></script>
 </head>
@@ -214,15 +216,16 @@
 </svg>
 <div class="title">Joule-Thomson Effect<small>Why seal gas cools down, and why it needs superheat</small></div>
 <div class="mode"><button id="mP">Dew line</button><button id="mG">Compare gases</button></div>
+<div class="gases" id="gases"></div>
 <div class="card" id="card">
   <div class="px"><span>Heater</span><button id="bH">-</button></div>
-  <div class="slab"><label for="s_th">Heater outlet temperature</label><b id="t_th">-</b></div><input type="range" id="s_th" min="40" max="130" step="1">
+  <div class="slab"><label for="s_th">Heater outlet temperature</label><b id="t_th">-</b></div><input type="range" id="s_th" min="40" max="140" step="1">
   <div class="slab"><label for="s_t0">Supply temperature</label><b id="t_t0">-</b></div><input type="range" id="s_t0" min="10" max="130" step="1">
   <div class="slab"><label for="s_ps0">Supply pressure</label><b id="t_ps0">-</b></div><input type="range" id="s_ps0" min="20" max="200" step="5">
   <div class="slab"><label for="s_ps">Sealing pressure</label><b id="t_ps">-</b></div><input type="range" id="s_ps" min="5" max="150" step="5">
   <div class="slab"><label for="s_sh">Gas composition: dew line moves</label><b id="t_sh">-</b></div><input type="range" id="s_sh" min="-15" max="20" step="1">
   <div class="slab"><label for="s_vl">Cooling in the vent line</label><b id="t_vl">-</b></div><input type="range" id="s_vl" min="0" max="40" step="1">
-  <div class="note">Example gas with a fixed 0.276 °C per bar. Not for heater sizing.</div>
+  <div class="note" id="note"></div>
 </div>
 <div class="panel" id="deg"></div><div class="panel" id="chk"></div>
 <div class="menu" id="menu"></div><div class="caption" id="caption"></div>
@@ -238,8 +241,8 @@ var DEW = [[0, 25], [1, 26], [2, 27.1], [5, 29.6], [10, 32.8], [15, 35.1], [20, 
   [100, 41.6], [110, 40], [120, 38], [130, 35.6], [140, 33], [150, 29.9], [160, 26.5], [170, 22.7], [180, 18.6], [190, 14.3], [200, 9.7]];
 // Joule-Thomson coefficients from slide 261, K per bar. "Example gas" is the slope of the arrow on that slide.
 var GASES = [["Propane", 0.91], ["CO₂", 0.68], ["Methane", 0.41], ["Example gas", 0.276], ["Air", 0.26], ["Hydrogen", -0.024]];
+var EXAMPLE = 3;    // the gas of the slide with the dew line
 var MODEL = {
-  mu: 0.276,      // example gas, K per bar
   sup: 20,        // superheat to keep, C (slide 193)
   vent: 1,        // primary vent pressure, barg
   dpFilter: 1,    // filter loss, bar
@@ -252,7 +255,7 @@ var COMPONENTS = {
   seal: { x: 1086, y: 420, title: "Primary seal faces", text: ["The gas drops from sealing pressure to almost vent pressure in a gap of a few thousandths of a millimetre. In this example it is the largest drop on the way."] },
   vent: { x: 943, y: 210, title: "Primary vent", text: ["The leakage leaves here at low pressure. A cold vent line takes even more heat out of it.", "Liquid that forms in the line can run back to the seal."] }
 };
-var BASE = { heat: 0, th: 79, t0: 51, ps0: 100, ps: 60, sh: 0, vl: 0, view: 'P', gas: -1, task: 0 };
+var BASE = { heat: 0, th: 79, t0: 51, ps0: 100, ps: 60, sh: 0, vl: 0, view: 'P', gas: -1, mix: 3, task: 0 };
 function B(o) { return Object.assign({}, BASE, o || {}); }
 /* Each step:  title, text[], hl: parts to highlight, set: conditions */
 var CHAPTERS = [
@@ -272,7 +275,10 @@ var CHAPTERS = [
       text: ["The chart shows the temperature change for a drop of 10 bar.", "Propane cools more than three times as much as air. So the real gas composition matters."] },
     { title: "Hydrogen warms up", hl: ["chart"], set: B({ view: 'G', gas: 5 }),
       text: ["Hydrogen molecules hardly attract each other at normal temperatures. Here pushing apart wins, and the gas gets slightly warmer.",
-             "The change is very small: about 0.2 °C for 10 bar."] }
+             "The change is very small: about 0.2 °C for 10 bar."] },
+    { title: "The gas sets the slope", hl: ["chart"], set: B({ mix: 2 }),
+      text: ["Choose a gas above the graph. The solid line shows how the temperature changes on the way. The dotted line is the example gas.",
+             "The dew line stays the same for every gas. It is only an indicator: a steeper drop in temperature reaches it sooner, and the heater has to work harder."] }
   ]},
   { name: "The Dew Line", steps: [
     { title: "Gas, or gas and liquid", hl: ["chart"], set: B({ t0: 90 }),
@@ -348,18 +354,19 @@ var TASKS = [
   var deg = function (v) { return Math.round(v) + ' °C'; }, sgn = function (v, d) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d || 0); };
 
   // ---- model: expansion at constant enthalpy with a fixed coefficient. T falls by mu per bar ----
-  var M = MODEL, S = B(), X = B(), G = {}, paused = false, speed = 1, tr = 0, task = 0, verdict = null;
+  var M = MODEL, S = B(), X = Object.assign(B(), { mu: GASES[EXAMPLE][1]}), G = {}, paused = false, speed = 1, tr = 0, task = 0, verdict = null;
+  function other() { return S.mix !== EXAMPLE; }      // same dew line for every gas: an indicator for teaching
   function dew(p) { p = clamp(p, 0, 200); for (var i = 1; i < DEW.length; i++) if (p <= DEW[i][0]) { var a = DEW[i - 1], b = DEW[i]; return a[1] + (b[1] - a[1]) * (p - a[0]) / (b[0] - a[0]) + X.sh; } }
-  function hot() { var t = S.t0 - M.mu * M.dpFilter; return S.heat ? Math.max(t, S.th) : t; }
-  function need() { var t = -99, a = X.ps0 - M.dpFilter; for (var p = M.vent; p <= a; p += .5) t = Math.max(t, dew(p) + M.sup + M.mu * (a - p)); return t; }
+  function hot() { var t = S.t0 - X.mu * M.dpFilter; return S.heat ? Math.max(t, S.th) : t; }
+  function need() { var t = -99, a = X.ps0 - M.dpFilter; for (var p = M.vent; p <= a; p += .5) t = Math.max(t, dew(p) + M.sup + X.mu * (a - p)); return t; }
   function model(dt) {
     var k = Math.min(1, dt / .35); ['ps0', 't0', 'ps', 'sh', 'vl'].forEach(function (n) { X[n] += (S[n] - X[n]) * k; }); X.tH = X.tH === undefined ? hot() : X.tH + (hot() - X.tH) * k;
-    solve();
+    X.mu += (GASES[S.mix][1] - X.mu) * k; solve();
   }
   // stations: 0 supply, 1 behind the filter, 2 heater outlet, 3 behind the valve, 4 at the seal, 5 behind the faces, 6 end of the vent line
   function solve() {
-    var a = X.ps0 - M.dpFilter, ps = Math.min(X.ps, X.ps0 - 4), v = ps + M.dpOrifice, T = function (p) { return X.tH - M.mu * (a - p); };
-    G.P = [X.ps0, a, a, v, ps, M.vent, M.vent]; G.T = [X.t0, X.t0 - M.mu * M.dpFilter, X.tH, T(v), T(ps), T(M.vent), T(M.vent) - X.vl];
+    var a = X.ps0 - M.dpFilter, ps = Math.min(X.ps, X.ps0 - 4), v = ps + M.dpOrifice, T = function (p) { return X.tH - X.mu * (a - p); };
+    G.P = [X.ps0, a, a, v, ps, M.vent, M.vent]; G.T = [X.t0, X.t0 - X.mu * M.dpFilter, X.tH, T(v), T(ps), T(M.vent), T(M.vent) - X.vl];
     G.min = 1e9; for (var p = M.vent; p <= a + .01; p += .5) { var m = T(p) - dew(p); if (m < G.min) { G.min = m; G.at = p; } }
     var e = G.T[6] - dew(M.vent); if (e < G.min - .01) { G.min = e; G.at = -1; }
   }
@@ -451,14 +458,15 @@ var TASKS = [
   }
 
   // ---- chart: pressure and temperature ----
-  var CX = function (t) { return 96 + t / 140 * 990; }, CY = function (p) { return 1006 - p / 200 * 400; }, pt = function (t, p) { return CX(t).toFixed(1) + ' ' + CY(p).toFixed(1); };
+  var A0 = -50, CX = function (t) { return 96 + (t - A0) / (140 - A0) * 990; }, CY = function (p) { return 1006 - p / 200 * 400; }, pt = function (t, p) { return CX(t).toFixed(1) + ' ' + CY(p).toFixed(1); };
   function curve(off, rev) { var a = DEW.map(function (d) { return pt(d[1] + X.sh + off, d[0]); }); return (rev ? a.reverse() : a).join('L'); }
   var C = { way: {}, d: [] };
   (function () {
-    var g = $('chart'), c, k; el('text', { x: 56, y: 590, 'font-size': 16, 'font-weight': 700, fill: INK }, g, 'Where does the gas become liquid?');
+    var g = $('chart'), c, k; C.h = el('text', { x: 56, y: 590, 'font-size': 16, 'font-weight': 700, fill: INK }, g, 'Where does the gas become liquid?');
     el('rect', { x: 96, y: 606, width: 990, height: 400, fill: '#fff' }, g); c = el('g', { 'clip-path': 'url(#cChart)' }, g); C.band = el('path', { fill: '#a9ecd6' }, c); C.wet = el('path', { fill: '#cfe3f8' }, c);
     for (k = 0; k <= 200; k += 40) { el('path', { d: 'M96 ' + CY(k) + 'H1086', stroke: '#5b6875', 'stroke-opacity': .18 }, g); el('text', { x: 88, y: CY(k) + 5, 'text-anchor': 'end', 'class': 'ax' }, g, k); }
-    for (k = 0; k <= 140; k += 10) { el('path', { d: 'M' + CX(k) + ' 606V1006', stroke: '#5b6875', 'stroke-opacity': .18 }, g); el('text', { x: CX(k), y: 1024, 'text-anchor': 'middle', 'class': 'ax' }, g, k % 20 ? '' : k); }
+    C.tick = []; for (k = -50; k <= 140; k += 10) C.tick.push([k, el('path', { stroke: '#5b6875', 'stroke-opacity': .18 }, g), el('text', { y: 1024, 'text-anchor': 'middle', 'class': 'ax' }, g, k % 20 ? '' : String(k).replace('-', '−'))]);
+    C.ref = el('path', { fill: 'none', stroke: '#5b6875', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-dasharray': '1 8' }, c); C.rt = el('text', { 'font-size': 14, 'font-weight': 700, fill: '#46525d', stroke: '#fff', 'stroke-width': 4, 'stroke-opacity': .85, 'paint-order': 'stroke' }, g, 'example gas');
     C.old = el('path', { fill: 'none', stroke: '#0b4a75', 'stroke-width': 2, 'stroke-dasharray': '3 5', opacity: .6 }, c); C.lim = el('path', { fill: 'none', stroke: '#2a9d8f', 'stroke-width': 2, 'stroke-dasharray': '8 5' }, c); C.dew = el('path', { fill: 'none', stroke: '#0b4a75', 'stroke-width': 3.5 }, c);
     [['heat', '#d0321d', 3.5], ['wet', '#d0321d', 6], ['near', '#f08a1c', 6], ['dry', '#2fa35c', 6]].forEach(function (a) { C.way[a[0]] = el('path', { fill: 'none', stroke: a[1], 'stroke-width': a[2], 'stroke-linecap': 'round' }, c); }); set(C.way.heat, 'stroke-dasharray', '2 8');
     C.lab = ['heater', 'control valve', 'seal faces', 'vent line'].map(function () { return el('text', { 'font-size': 15, 'font-weight': 700, fill: INK, stroke: '#fff', 'stroke-width': 4, 'stroke-opacity': .85, 'paint-order': 'stroke' }, g); });
@@ -466,21 +474,24 @@ var TASKS = [
     for (k = 0; k < 5; k++) { var d = el('g', {}, g); el('circle', { r: 13, fill: '#fff', stroke: INK, 'stroke-width': 2.5 }, d); el('text', { y: 5, 'class': 'bt', style: 'font-size:15px' }, d, k + 1); C.d.push(d); }
     C.dot = el('circle', { r: 8, fill: '#fff', stroke: INK, 'stroke-width': 3.5 }, g);
     el('text', { x: 591, y: 1042, 'text-anchor': 'middle', 'class': 'ax' }, g, 'Temperature, °C'); el('text', { transform: 'translate(58 806) rotate(-90)', 'text-anchor': 'middle', 'class': 'ax' }, g, 'Pressure, barg');
-    el('text', { x: 205, y: 790, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 700, fill: '#0b4a75' }, g, 'gas + liquid'); el('text', { x: 985, y: 690, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 700, fill: INK }, g, 'dry gas');
+    C.nt = el('text', { x: 1074, y: 994, 'text-anchor': 'end', 'class': 'ax' }, g, 'Indicator only: the same dew line is used for every gas'); C.gl = el('text', { x: 235, y: 740, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 700, fill: '#0b4a75' }, g, 'gas + liquid'); C.dg = el('text', { x: 985, y: 690, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 700, fill: INK }, g, 'dry gas');
     C.dl = el('text', { y: CY(146), 'text-anchor': 'end', 'font-size': 14, 'font-weight': 700, fill: '#0b4a75', stroke: '#cfe3f8', 'stroke-width': 4, 'paint-order': 'stroke' }, g, 'dew line'); C.bl = el('text', { y: 634, 'font-size': 14, 'font-weight': 700, fill: '#1b7468' }, g, '+20 °C');
   })();
   function drawChart(now) {
-    set(C.band, 'd', 'M' + curve(0) + 'L' + curve(M.sup, 1) + 'Z'); set(C.lim, 'd', 'M' + curve(M.sup)); set(C.dew, 'd', 'M' + curve(0)); set(C.wet, 'd', 'M' + pt(-40, 0) + 'L' + curve(0) + 'L' + pt(-40, 200) + 'Z');
+    var o = other(); [C.ref, C.rt, C.nt].forEach(function (x) { set(x, 'display', o ? '' : 'none'); });
+    if (!C.a0) { C.a0 = 1; C.tick.forEach(function (t) { var x = CX(t[0]).toFixed(1); set(t[1], 'd', 'M' + x + ' 606V1006'); set(t[2], 'x', x); }); }
+    if (o) { var mu0 = GASES[EXAMPLE][1], e1 = X.tH - mu0 * (G.P[1] - M.vent), right = X.mu > mu0; set(C.ref, 'd', 'M' + pt(X.tH, G.P[1]) + 'L' + pt(e1, M.vent)); set(C.rt, 'x', (CX(e1 + (X.tH - e1) * .12) + (right ? 12 : -12)).toFixed(0)); set(C.rt, 'y', (CY(G.P[1] * .12) + 5).toFixed(0)); set(C.rt, 'text-anchor', right ? 'start' : 'end'); }
+    set(C.band, 'd', 'M' + curve(0) + 'L' + curve(M.sup, 1) + 'Z'); set(C.lim, 'd', 'M' + curve(M.sup)); set(C.dew, 'd', 'M' + curve(0)); set(C.wet, 'd', 'M' + pt(-90, 0) + 'L' + curve(0) + 'L' + pt(-90, 200) + 'Z');
     set(C.old, 'd', Math.abs(X.sh) > .8 ? 'M' + DEW.map(function (d) { return pt(d[1], d[0]); }).join('L') : 'M0 0');
     set(C.dl, 'x', (CX(dew(150)) - 8).toFixed(0)); set(C.bl, 'x', (CX(dew(190) + M.sup) + 20).toFixed(0));
-    var d = { wet: '', near: '', dry: '' }, last = null, pts = [], a = G.P[1], i, p; for (i = 0; i <= 120; i++) { p = a + (M.vent - a) * i / 120; pts.push([X.tH - M.mu * (a - p), p]); } if (X.vl > .3) for (i = 1; i <= 20; i++) pts.push([G.T[5] - X.vl * i / 20, M.vent]);
+    var d = { wet: '', near: '', dry: '' }, last = null, pts = [], a = G.P[1], i, p; for (i = 0; i <= 120; i++) { p = a + (M.vent - a) * i / 120; pts.push([X.tH - X.mu * (a - p), p]); } if (X.vl > .3) for (i = 1; i <= 20; i++) pts.push([G.T[5] - X.vl * i / 20, M.vent]);
     pts.forEach(function (q) { var m = q[0] - dew(q[1]), k = m < 0 ? 'wet' : m < M.sup - .8 ? 'near' : 'dry', z = pt(q[0], q[1]); if (last && k !== last) d[last] += 'L' + z; d[k] += (k === last ? 'L' : 'M') + z; last = k; });
     ['wet', 'near', 'dry'].forEach(function (k) { set(C.way[k], 'd', d[k] || 'M0 0'); }); set(C.way.heat, 'd', X.tH - G.T[1] > 1 ? 'M' + pt(X.t0, X.ps0) + 'L' + pt(X.tH, a) : 'M0 0');
     ST.forEach(function (s, i) { var t = G.T[s[0]], y = Math.min(CY(G.P[s[0]]), 988); set(C.d[i], 'transform', 'translate(' + clamp(CX(t), 96, 1086).toFixed(1) + ' ' + y.toFixed(1) + ')'); });
     set(C.d[1], 'opacity', X.tH - X.t0 > 3 ? 1 : 0); set(C.d[4], 'opacity', X.vl > 5 ? 1 : 0);
-    var pm = G.at < 0 ? M.vent : G.at, x0 = CX(dew(pm)), x1 = x0 + G.min / 140 * 990, show = G.min > 2 && !S.task; set(C.tight, 'd', show ? 'M' + x0.toFixed(1) + ' ' + CY(pm).toFixed(1) + 'H' + x1.toFixed(1) : 'M0 0'); txt(C.tt, show && G.min > 0 && G.min < 19.3 ? Math.round(G.min) + ' °C' : ''); set(C.tt, 'x', ((x0 + x1) / 2).toFixed(0)); set(C.tt, 'y', (CY(pm) - 9).toFixed(0));
+    var pm = G.at < 0 ? M.vent : G.at, x0 = CX(dew(pm)), x1 = x0 + G.min / (140 - A0) * 990, show = G.min > 2 && !S.task; set(C.tight, 'd', show ? 'M' + x0.toFixed(1) + ' ' + CY(pm).toFixed(1) + 'H' + x1.toFixed(1) : 'M0 0'); txt(C.tt, show && G.min > 0 && G.min < 19.3 ? Math.round(G.min) + ' °C' : ''); set(C.tt, 'x', ((x0 + x1) / 2).toFixed(0)); set(C.tt, 'y', (CY(pm) - 9).toFixed(0));
     var mid = function (i, j, n, dx, dy, on, an) { var x = (CX(G.T[i]) + CX(G.T[j])) / 2 + dx, y = (CY(G.P[i]) + CY(G.P[j])) / 2 + dy, e = C.lab[n]; txt(e, on ? ['heater', 'control valve', 'seal faces', 'vent line'][n] + ' ' + sgn(G.T[j] - G.T[i], 1) + ' °C' : ''); set(e, 'x', x.toFixed(0)); set(e, 'y', y.toFixed(0)); set(e, 'text-anchor', an); };
-    mid(1, 2, 0, 0, G.P[1] > 185 ? 24 : -12, X.tH - G.T[1] > 24, 'middle'); mid(2, 3, 1, 20, 5, G.P[2] - G.P[3] > 22, 'start'); mid(4, 5, 2, 20, 5, G.P[4] - G.P[5] > 22, 'start'); mid(5, 6, 3, 0, -22, X.vl > 24, 'middle');
+    mid(1, 2, 0, 0, G.P[1] > 185 ? 24 : -12, X.tH - G.T[1] > 24, 'middle'); var up = X.mu > .33, lx = up ? -14 : 20, ly = up ? -8 : 5, an = up ? 'end' : 'start'; mid(2, 3, 1, lx, ly, G.P[2] - G.P[3] > 22, an); mid(4, 5, 2, lx, ly, G.P[4] - G.P[5] > 22, an); mid(5, 6, 3, 0, -22, X.vl > 24, 'middle');
     C.dot.setAttribute('cx', clamp(CX(now.T), 96, 1086).toFixed(1)); C.dot.setAttribute('cy', Math.min(CY(now.P), 1006).toFixed(1));
   }
 
@@ -502,8 +513,8 @@ var TASKS = [
   function drawPanels() {
     var T = G.T, a = [['Filter', T[1] - T[0]], ['Control valve', T[3] - T[2]], ['Orifice', T[4] - T[3]], ['Seal faces', T[5] - T[4]], ['Cold vent line', T[6] - T[5]]], mx = 30, bad = G.min < 0, near = G.min < M.sup - .8;
     a.forEach(function (r) { mx = Math.max(mx, -r[1]); });
-    html('deg', '<h4>Where the gas loses its temperature</h4>' + a.map(function (r) { return '<div class="dr"><span>' + r[0] + '</span><i style="width:' + Math.max(1, Math.abs(r[1]) / mx * 100).toFixed(0) + '%"></i><b>' + (Math.abs(r[1]) < .05 ? '0' : sgn(r[1], 1)) + ' °C</b></div>'; }).join('') +
-      '<div class="tot"><span class="where">Smallest distance to the dew line</span><div class="big2" style="color:' + (S.task ? '#5b6875' : bad ? '#c02a17' : near ? '#a85a00' : '#1f7a43') + '">' + (S.task ? '?' : bad ? Math.round(-G.min) + ' °C too cold' : Math.round(G.min) + ' °C') + '</div><span class="where">' + (S.task ? 'press Check' : place()) + '</span></div>');
+    var rows = '<h4>' + (other() ? 'Temperature change in each part' : 'Where the gas loses its temperature') + '</h4>' + a.map(function (r) { return '<div class="dr"><span>' + r[0] + '</span><i class="' + (r[1] > 0 ? 'up' : '') + '" style="width:' + Math.max(1, Math.abs(r[1]) / mx * 100).toFixed(0) + '%"></i><b>' + (Math.abs(r[1]) < .05 ? '0' : sgn(r[1], 1)) + ' °C</b></div>'; }).join('');
+    html('deg', rows + '<div class="tot"><span class="where">Smallest distance to the dew line</span><div class="big2" style="color:' + (S.task ? '#5b6875' : bad ? '#c02a17' : near ? '#a85a00' : '#1f7a43') + '">' + (S.task ? '?' : bad ? Math.round(-G.min) + ' °C too cold' : Math.round(G.min) + ' °C') + '</div><span class="where">' + (S.task ? 'press Check' : place()) + '</span></div>');
     var n = Math.ceil(need() - .6), h;
     if (S.task) { h = '<h4>Case ' + (task + 1) + ' of ' + TASKS.length + ': ' + esc(TASKS[task].name) + '</h4><div class="r"><span>Supply</span><b>' + S.ps0 + ' barg, ' + S.t0 + ' °C</b></div><div class="r"><span>Sealing pressure</span><b>' + S.ps + ' barg</b></div><div class="r"><span>Your heater outlet</span><b>' + S.th + ' °C</b></div><div class="verd" style="color:' + (verdict ? verdict[0] : '#5b6875') + '">' + (verdict ? esc(verdict[1]) : 'Set the heater, then press Check.') + '</div><div class="btns"><button class="go on" id="tC">Check</button><button class="go" id="tN">Next case</button></div>'; }
     else h = '<h4>Heater check</h4><div class="r"><span>Needed at the heater outlet for 20 °C</span><b>' + n + ' °C</b></div><div class="r"><span>Now at the outlet</span><b>' + deg(X.tH) + '</b></div><div class="verd" style="color:' + (bad ? '#c02a17' : near ? '#a85a00' : '#1f7a43') + '">' + (bad ? (G.at < 0 && S.heat ? 'The gas is dry at the seal, but liquid forms in the vent line.' : 'Liquid forms on the way to the vent.') : near ? 'Dry, but the distance is too small. A small change can make it wet.' : 'Dry with 20 °C distance along the whole path.') + '</div>' + (G.at < 0 && X.vl > 3 ? '<p style="margin-top:8px">The needed value does not include the cold vent line.</p>' : '');
@@ -513,16 +524,19 @@ var TASKS = [
     X.sh = S.sh; X.ps0 = S.ps0; X.ps = S.ps; X.vl = S.vl; X.t0 = S.t0; X.tH = hot(); solve(); var n = need(), e = (S.heat ? S.th : X.tH) - n;
     verdict = e < -.6 ? ['#c02a17', G.min < 0 ? 'Too cold: liquid forms ' + place() + '.' : 'Too cold: only ' + Math.floor(G.min) + ' °C left ' + place() + '.'] : e < 3.5 ? ['#1f7a43', 'Right. 20 °C distance everywhere, and no wasted heat.'] : ['#a85a00', 'Safe, but hotter than needed. Try a lower value.'];
   }
-  function loadTask(i) { task = i; verdict = null; Object.assign(S, TASKS[i].set, { heat: 1, th: 60 }); sync(); }
+  function loadTask(i) { task = i; verdict = null; Object.assign(S, TASKS[i].set, { heat: 1, th: 60, mix: EXAMPLE }); sync(); }
 
   // ---- controls ----
-  var SL = { th: deg, t0: deg, ps0: function (v) { return v + ' barg'; }, ps: function (v) { return v + ' barg'; }, sh: function (v) { return v ? sgn(v) + ' °C' + (v > 0 ? ', heavier' : ', lighter') : 'example gas'; }, vl: function (v) { return v ? '−' + v + ' °C' : 'none'; } };
+  var SL = { th: deg, t0: deg, ps0: function (v) { return v + ' barg'; }, ps: function (v) { return v + ' barg'; }, sh: function (v) { return v ? sgn(v) + ' °C' + (v > 0 ? ', heavier' : ', lighter') : 'none'; }, vl: function (v) { return v ? '−' + v + ' °C' : 'none'; } };
+  var GB = []; GASES.forEach(function (a, i) { var b = document.createElement('button'); b.textContent = a[0]; b.onclick = function () { S.mix = i; sync(); }; GB.push(b); }); [EXAMPLE, 0, 1, 2, 4, 5].forEach(function (i) { $('gases').appendChild(GB[i]); });
   function sync() {
     $('chk').style.height = S.task ? '' : '170px';
     if (S.ps > S.ps0 - 5) S.ps = S.ps0 - 5; var g = S.view === 'G';
     Object.keys(SL).forEach(function (k) { $('s_' + k).value = S[k]; txt('t_' + k, SL[k](S[k])); $('s_' + k).disabled = k === 'th' ? !S.heat : !!S.task; }); $('bH').disabled = !!S.task;
     $('bH').textContent = S.heat ? 'on' : 'off'; $('bH').classList.toggle('on', !!S.heat); $('mP').classList.toggle('on', !g); $('mG').classList.toggle('on', g);
     set('chart', 'display', g ? 'none' : ''); set('bars', 'display', g ? '' : 'none'); BR.forEach(function (b, i) { set(b, 'fill', i === S.gas ? '#d3ebf8' : 'transparent'); });
+    $('gases').style.display = g || S.task ? 'none' : ''; GB.forEach(function (b, i) { b.classList.toggle('on', i === S.mix); }); $('s_sh').disabled = !!S.task;
+    txt('note', 'Fixed ' + Math.abs(GASES[S.mix][1]) + ' °C per bar. For teaching, not for sizing.');
     set('line', 'opacity', g ? .25 : 1); Object.keys(COMPONENTS).forEach(function (k) { COMPONENTS[k].btn.style.visibility = g ? 'hidden' : ''; }); ['card', 'deg', 'chk'].forEach(function (k) { $(k).style.opacity = g ? .25 : ''; $(k).style.pointerEvents = g ? 'none' : ''; });
   }
   Object.keys(SL).forEach(function (k) { $('s_' + k).oninput = function () { S[k] = +this.value; verdict = null; sync(); }; });
@@ -561,7 +575,7 @@ var TASKS = [
   function frame(t) { var dt = Math.max(0, Math.min(.05, (t - last) / 1000)); last = t; if (!paused) { dt *= speed; model(dt); } else dt = 0; render(dt); requestAnimationFrame(frame); }
   // optional deep link: ?ch=2&st=1  (chapter / step, 0-based); warm=5 skips ahead 5 s
   var q = new URLSearchParams(location.search), qc = clamp(+q.get('ch') || 0, 0, CHAPTERS.length - 1);
-  go(qc, clamp(+q.get('st') || 0, 0, CHAPTERS[qc].steps.length - 1)); Object.assign(X, S); model(0);
+  go(qc, clamp(+q.get('st') || 0, 0, CHAPTERS[qc].steps.length - 1)); Object.assign(X, S); X.mu = GASES[S.mix][1]; model(0);
   for (var w = +q.get('warm') || 0; w > 0; w -= .05) { model(.05); render(.05); }
   render(0); requestAnimationFrame(frame);
 

@@ -159,7 +159,7 @@
       <path d="M354 228 H416 V538 Q416 552 385 552 Q354 552 354 538 Z" fill="#fff3c4" stroke="#1c2630"/><path d="M354 228 H416 V412 H354 Z" fill="#e9f7ff" stroke="none"/><path d="M354 410 H374 V416 H354 Z M396 410 H416 V416 H396 Z" fill="#59636c"/>
       <rect x="374" y="340" width="22" height="118" fill="#fff3c4" stroke="#1c2630" stroke-width=".8"/>
       <g id="clpE"><rect x="363" y="238" width="44" height="102" fill="url(#pEl)" stroke="#1c2630"/><rect x="375" y="238" width="20" height="102" fill="#fff3c4" stroke="#1c2630" stroke-width=".8"/><rect x="361" y="230" width="48" height="9" fill="#59636c"/><g stroke="#4f5a64" stroke-width="2.500"><path d="M362 458H408V486H362Z" fill="#edf0f2" stroke-width="1.200"/><path d="M368 458V486M376 458V486M385 458V486M394 458V486M402 458V486"/></g></g>
-      <rect id="clpL" x="355" width="60" fill="#4a9be0" opacity=".75"/><path d="M385 562 V588 H412" fill="none" stroke="#1c2630" stroke-width="7"/><path d="M385 560 V588 H413" fill="none" stroke="#bfe0fa" stroke-width="4"/><text class="sm" x="418" y="592" style="font-size:13px">drain</text></g>
+      <rect id="clpL" x="355" width="60" fill="#4a9be0" opacity=".75"/><path d="M385 560 V588 H413" fill="none" stroke="#bfe0fa" stroke-width="4"/><text class="sm" x="418" y="592" style="font-size:13px">drain</text></g>
     <text class="sm" x="170" y="198" text-anchor="middle">Cleanpac</text><text id="tClp" x="170" y="633" text-anchor="middle" font-size="14" font-weight="700" fill="#d0321d"></text>
     <!-- small heater -->
     <g id="sHe"></g><text class="sm" x="590" y="152" text-anchor="middle">Drypac heater</text>
@@ -463,17 +463,17 @@ var CASES = [
     el('path', { d: 'M112 352 H448 V930 H112 Z', fill: 'url(#pIns)', stroke: INK, 'stroke-width': 2 }, g); h.body = el('path', { d: 'M132 372 H428 V910 H132 Z', stroke: INK, 'stroke-width': 1.5 }, g);
     // nozzles
     [[Y0, 0], [Y0 + N * PI, 1]].forEach(function (n) {
-      var y = n[0]; el('path', { d: 'M' + (XR - 10) + ' ' + y + ' H520', stroke: INK, 'stroke-width': 29, fill: 'none' }, g); h.pipes[n[1]] = el('path', { d: 'M' + (XR - 12) + ' ' + y + ' H522', stroke: '#ffd75e', 'stroke-width': 23, fill: 'none' }, g);
-      el('path', { d: 'M502 ' + (y - 32) + ' H518 V' + (y - 14) + ' H502 Z M502 ' + (y + 14) + ' H518 V' + (y + 32) + ' H502 Z M522 ' + (y - 32) + ' H538 V' + (y - 14) + ' H522 Z M522 ' + (y + 14) + ' H538 V' + (y + 32) + ' H522 Z', fill: '#8d959c', stroke: INK, 'stroke-width': 1.2 }, g);
+      var y = n[0]; h.pipes[n[1]] = el('path', { d: 'M' + XR + ' ' + y + ' H522', stroke: '#ffd75e', 'stroke-width': 23, 'stroke-linecap': 'round', fill: 'none' }, g);
+      el('path', { d: 'M502 ' + (y - 32) + ' H518 V' + (y - 11.5) + ' H502 Z M502 ' + (y + 11.5) + ' H518 V' + (y + 32) + ' H502 Z M522 ' + (y - 32) + ' H538 V' + (y - 11.5) + ' H522 Z M522 ' + (y + 11.5) + ' H538 V' + (y + 32) + ' H522 Z', fill: '#8d959c', stroke: INK, 'stroke-width': 1.2 }, g);
     });
     var gb = el('g', { fill: 'none', 'stroke-linecap': 'round' }, g), gr = el('g', { fill: 'none' }, g), gf = el('g', { fill: 'none', 'stroke-linecap': 'round' }, g);
     for (var i = 0; i < N; i++) {
       var y = Y0 + i * PI, b = 'M' + XL + ' ' + (y + 17) + ' L' + XR + ' ' + (y + PI), f = 'M' + XR + ' ' + y + ' L' + XL + ' ' + (y + 17);
-      el('path', { d: b, stroke: INK, 'stroke-width': 27 }, gb); h.back[i] = el('path', { d: b, 'stroke-width': 23, opacity: .75 }, gb);
-      el('path', { d: f, stroke: INK, 'stroke-width': 27 }, gf); h.front[i] = el('path', { d: f, 'stroke-width': 23 }, gf);
+      h.back[i] = el('path', { d: b, 'stroke-width': 23, opacity: .75 }, gb);
+      h.front[i] = el('path', { d: f, 'stroke-width': 23 }, gf);
     }
     // rods: three hairpins inside each other, from the connection box to below the coil
-    [[212, 348, 890], [234, 326, 874], [256, 304, 856]].forEach(function (r) { var d = 'M' + r[0] + ' 250 V' + (r[2] - 26) + ' Q' + r[0] + ' ' + r[2] + ' ' + (r[0] + 24) + ' ' + r[2] + ' H' + (r[1] - 24) + ' Q' + r[1] + ' ' + r[2] + ' ' + r[1] + ' ' + (r[2] - 26) + ' V250'; el('path', { d: d, stroke: INK, 'stroke-width': 13 }, gr); h.rods.push(el('path', { d: d, 'stroke-width': 9 }, gr)); });
+    [[212, 348, 890], [234, 326, 874], [256, 304, 856]].forEach(function (r) { var d = 'M' + r[0] + ' 250 V' + (r[2] - 26) + ' Q' + r[0] + ' ' + r[2] + ' ' + (r[0] + 24) + ' ' + r[2] + ' H' + (r[1] - 24) + ' Q' + r[1] + ' ' + r[2] + ' ' + r[1] + ' ' + (r[2] - 26) + ' V250'; h.rods.push(el('path', { d: d, 'stroke-width': 9 }, gr)); });
     // top flange, ribs and connection box
     el('path', { d: 'M186 330 H374 V354 H186 Z', fill: '#aab2b9', stroke: INK, 'stroke-width': 1.5 }, g);
     for (i = 0; i < 6; i++) if (i !== 9) el('rect', { x: 190 + i * 34.4, y: 246, width: 8, height: 84, fill: '#c3c9ce', stroke: INK, 'stroke-width': 1 }, g);
@@ -514,7 +514,7 @@ var CASES = [
   // ---- skid: pipes, particles, readouts ----
   // way: 0 supply, 1 filter, 2 heater, 3 valve, 4 seal
   var SEG = [['M234 264 V420 H247', 'b'], ['M417 420 H432 V264', 'b'], ['M52 400 H130', 'a'], ['M210 264 H458 V310.800 H476', 'c'], ['M486 479.800 H474 V604 H712 V230 H744', 'd'], ['M784 230 H845 V312', 'e']], pip = {};
-  SEG.forEach(function (s) { if (s[1] === 'x') return; el('path', { d: s[0], fill: 'none', stroke: INK, 'stroke-width': 15 }, $('sPipe')); (pip[s[1]] = pip[s[1]] || []).push(el('path', { d: s[0], fill: 'none', 'stroke-width': 11 }, $('sPipe'))); });
+  SEG.forEach(function (s) { if (s[1] === 'x') return; (pip[s[1]] = pip[s[1]] || []).push(el('path', { d: s[0], fill: 'none', 'stroke-width': 9, 'stroke-linejoin': 'round' }, $('sPipe'))); });
   el('path', { d: 'M984 312 V286', stroke: '#5b6875', 'stroke-width': 2.5, 'marker-end': 'url(#mA)' }, $('sPipe')); el('text', { x: 984, y: 276, 'text-anchor': 'middle', 'class': 'sm' }, $('sPipe'), 'primary vent');
   var hy = function (y) { return 126 + .44 * y; }, hx = function (x) { return 710 - .44 * x; };
   var WAY = [[52, 400, 0], [130, 400, 0], [143, 400, .5], [147, 500, .5], [170, 470, 1], [170, 330, 1], [170, 300, 1], [195, 264, 1], [458, 264, 1], [458, 310.8, 1], [476, 310.8, 1]];
@@ -536,7 +536,7 @@ var CASES = [
     paintHeater(small);
     var wl = clamp(X.lq / 6, 0, 1);
     sd.forEach(function (d) {
-      d.l = (d.l + dt * 95 * F) % TOT; var q = at(d.l), g = gasAt(q.s), l = Math.hypot(q.dx, q.dy) || 1, w = q.s > 3.05 && q.s < 3.95 ? .6 : q.s >= 3.95 ? 2 : q.s > 1 && q.s < 2 ? 2 : 3.5, wet;
+      d.l = (d.l + dt * 95 * F) % TOT; var q = at(d.l), g = gasAt(q.s), l = Math.hypot(q.dx, q.dy) || 1, w = q.s > 3.05 && q.s < 3.95 ? .6 : q.s >= 3.95 ? 2 : q.s > 1 && q.s < 2 ? 2 : 2.2, wet;
       if (q.s < .75) wet = d.r < wl * .7; else if (q.s < 1.0) wet = !S.fi && d.r < wl * .7; else if (q.s <= 2) wet = !S.fi && d.r < wl * .7 * clamp((g.d + 3 - g.T) / Math.max(4, X.sh + dew0(M.p0) + 3 - X.ti), 0, 1); else wet = g.T < g.d - .3 && d.r < clamp(.25 + (g.d - g.T) / 25, 0, .85);
       var by = !S.run && S.amp && q.i === 7 && q.x > 234 && q.x < 432; set(d.el, 'opacity', q.back && q.s < 2 || by ? 0 : 1); set(d.el, 'fill', wet ? '#1f6fd0' : '#fff6d6'); set(d.el, 'r', wet ? 4.6 : 3);
       d.el.setAttribute('cx', (q.x - q.dy / l * d.o * w).toFixed(1)); d.el.setAttribute('cy', (q.y + q.dx / l * d.o * w).toFixed(1));

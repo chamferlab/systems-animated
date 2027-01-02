@@ -134,18 +134,16 @@
     <clipPath id="cZoom"><rect x="1150" y="778" width="390" height="250" rx="10"/></clipPath>
     <linearGradient id="gP"><stop offset="0" stop-color="#f8cdc5"/><stop offset="1" stop-color="#c43a2c"/></linearGradient>
   </defs>
-  <!-- process piping: outline, then gas coloured by pressure -->
-  <g fill="none" stroke="#4f5a64" stroke-width="27"><path d="M40 165 H355 V482"/><path d="M705 482 V165 H1110"/><path d="M355 290 H705"/><path d="M835 685 V753 H335 V685" stroke-width="13"/></g>
-  <g fill="none" stroke-width="23">
+  <!-- process piping: gas coloured by pressure -->
+  <g fill="none" stroke-width="15" stroke-linejoin="round">
     <path id="pInUp" d="M40 165 H150"/><path id="pOutDn" d="M900 165 H1110"/>
     <path id="pRecS" d="M355 290 H530"/><path id="pRecD" d="M530 290 H705"/>
     <path id="pSuc" d="M150 165 H355 V484"/><path id="pDis" d="M705 484 V165 H900"/>
-    <path id="pBal" d="M835 684 V753 H335 V684" stroke-width="9"/>
+    <path id="pBal" d="M835 684 V753 H335 V684" stroke-width="7"/>
   </g>
   <!-- seal gas piping -->
-  <g fill="none" stroke="#5a4a18" stroke-width="15"><path d="M717 240 H960 V395"/><path d="M760 240 V318 H870 V240"/><path d="M1110 240 H960"/><path d="M960 395 H200 V482 M960 395 V482"/></g>
-  <g fill="none" stroke-width="11">
-    <path id="sA" d="M717 240 H960"/><path id="sB" d="M760 240 V318 H870 V240"/><path id="sX" d="M1110 240 H960"/><path id="sH" d="M960 240 V395 H200 V484 M960 395 V484"/>
+  <g fill="none" stroke-width="8" stroke-linejoin="round">
+    <path id="sA" d="M712 240 H960"/><path id="sB" d="M760 240 V318 H870 V240"/><path id="sX" d="M1110 240 H960"/><path id="sH" d="M960 240 V395 H200 V484 M960 395 V484"/>
   </g>
   <!-- compressor, mirrored about the shaft -->
   <g id="half">
@@ -428,11 +426,11 @@ var CHAPTERS = [
   var red = function () { return [255, 236, 230]; }, sg = function () { return x.ext ? EXT : SEAL; }, cav = function () { return mix(sg(), PROC, x.foul); };
   var through = function () { return x.phase === 'stop' ? (x.surge || x.rec ? x.rec : x.n * x.vin) : x.n * Math.max(x.vin * x.vout, x.phase === 'start' ? x.as : 0); };
   var IMP = 'M355 484 V500 L368 538 H392 L414 524 L436 489 H446 L460 538 H470 L492 524 L514 489 H524 L538 538 H547 L569 524 L591 489 H601 L615 538 H625 L647 524 L669 489 H679 L693 538 H702 L724 524 L746 489 H756 L705 484 V302';
-  stream('M44 165 H355 V280', 26, { w: 8 }, red, function () { return x.vin < .05 ? 0 : x.phase === 'start' ? x.n * x.vout : x.n * x.vin; });
-  stream('M355 280 V484', 12, { w: 8 }, red, through);
+  stream('M44 165 H355 V280', 26, { w: 3.5 }, red, function () { return x.vin < .05 ? 0 : x.phase === 'start' ? x.n * x.vout : x.n * x.vin; });
+  stream('M355 280 V484', 12, { w: 3.5 }, red, through);
   stream(IMP, 40, { w: 3 }, red, through);
-  stream('M705 302 V165 H1106', 32, { w: 8 }, red, function () { return x.vout < .05 ? 0 : x.n * x.vout; });
-  stream('M705 290 H355', 24, { w: 8 }, red, function () { return x.phase === 'start' ? x.as * x.n : x.phase === 'stop' && S.asv ? clamp((x.eq || 0) / 2.5, 0, 1) : 0; });
+  stream('M705 302 V165 H1106', 32, { w: 3.5 }, red, function () { return x.vout < .05 ? 0 : x.n * x.vout; });
+  stream('M705 290 H355', 24, { w: 3.5 }, red, function () { return x.phase === 'start' ? x.as * x.n : x.phase === 'stop' && S.asv ? clamp((x.eq || 0) / 2.5, 0, 1) : 0; });
   stream('M717 240 H960', 14, { w: 2 }, function () { return SEAL; }, function () { return x.ext ? 0 : x.q * (1 - x.boost); });
   stream('M717 240 H760 V318 H870 V240 H960', 20, { w: 2 }, function () { return SEAL; }, function () { return x.ext ? 0 : x.q * x.boost; });
   stream('M1106 240 H960', 10, { w: 2 }, function () { return EXT; }, function () { return x.ext * x.q; });

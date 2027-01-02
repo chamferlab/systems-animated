@@ -2,7 +2,7 @@
 
 Pump and bearing housing come from assets/plan-23 new.svg. The single seal, cooler and Plan 23 piping are dropped.
 """
-import os, re, sys
+import json, os, re, sys
 import xml.etree.ElementTree as ET
 
 SVG = 'http://www.w3.org/2000/svg'
@@ -66,17 +66,13 @@ def spring(x, y):
     b = ''.join(f'M{x + i * w / n + 3:.1f} {y + h} L {x + (i + 1) * w / n + 9:.1f} {y} ' for i in range(n - 1))
     return f'<path d="{b}" stroke="#66727e" stroke-width="3" fill="none"/><path d="{d}" stroke="#2f3b46" stroke-width="6.5" stroke-linecap="round" fill="none"/>'
 
-def flexible(dx, dy, ring):
-    """spring holder, springs, thrust ring, turning ring and O-ring of one seal"""
-    p = ' '.join(f'{x + dx},{y + dy}' for x, y in ring)
-    r = lambda x, y, w, h: f'<rect x="{x + dx}" y="{y + dy}" width="{w}" height="{h}"'
-    return (r(510, 453, 267, 11) + ' class="hold"/>' + r(486, 453, 24, 73) + ' class="hold"/>' + r(486, 515, 95, 11) + ' class="hold"/>'
-            + spring(499 + dx, 471 + dy) + r(638, 465, 12, 58) + ' class="hold"/>'
-            + f'<polygon points="{p}" class="rot"/>'
-            + f'<circle cx="{667 + dx}" cy="{513 + dy}" r="13" class="oring"/>')
-
-RING = [(672, 466), (818, 466), (818, 491), (833, 491), (833, 535), (819, 535), (819, 541), (782, 541), (782, 523), (681, 523),
-        (681, 500), (650, 500), (650, 478), (672, 478)]
+ART = json.loads(re.search(r'var ART = (.*?);\n', open(HERE + '/../animations/seal-types.html', encoding='utf-8').read()).group(1))
+def seal_parts(keys, face, y0, k):
+    """parts of the real seals that tools/build_seal_types.py put into seal-types.html
+    face: x of the seal faces, y0: zero line of the parts, k: size; keys with g are the gas seal"""
+    m = '0 -1.56 -1.56 0 124.9 123.1' if keys[0] == 'g' else '0 -1 -1 0 133.905 88.3'
+    return f'<g transform="translate({face} {y0}) scale({k} -{k}) matrix({m})">' + ''.join(ART[n] for n in keys.split()) + '</g>'
+WET = 'flex flexscr flexO mate mateO'
 
 valve = lambda x, y, i, v='': (f'<g id="{i}" transform="translate({x} {y}){v}"><path d="M-14 -10 L 14 10 V -10 L -14 10 Z" fill="#c9cfd4" stroke="#4f5a64" stroke-width="2"/>'
                               '<path d="M0 0 V -17" stroke="#4f5a64" stroke-width="3"/><rect class="wheel" x="-11" y="-21" width="22" height="5" rx="2" fill="#c62f2f"/></g>')
@@ -85,20 +81,19 @@ def single_half(i, plug, extra=''):
     """half of the single seal with quench chamber and throttle bushing (Plans 62/65 and 32)"""
     return f'''
   <g id="{i}">
-    <path d="M743 362 H 834 V 440 H 850 V 480 H 834 V 536 H 743 L 730 526 H 470 V 632 H 437 V 362 Z" class="pr"/>
-    <path d="M834 545 V 535 H 931 V 505 H 985 V 415 H 1097 V 440 H 1250 V 536 H 1345 V 545 Z" class="qc"/>{extra}
-    <path d="M766 129 H 1110 V 415 H 985 V 505 H 931 V 464 H 850 V 440 H 829 V 391 H 704 V 362 H 743 V 153 H 766 Z" class="gl1"/>
+    <path d="M743 362 H 842 V 450 L 851 459 H 971 V 484 H 834 V 536 H 743 L 730 513 H 454 V 632 H 437 V 362 Z" class="pr"/>
+    <path d="M743 545 V 536 H 971 V 511 H 1029 V 415 H 1097 V 440 H 1250 V 536 H 1345 V 545 Z" class="qc"/>{extra}
+    <path d="M766 129 H 1110 V 415 H 1029 V 511 H 971 V 459 H 851 L 842 450 V 391 H 704 V 362 H 743 V 153 H 766 Z" class="gl1"/>
     <path d="M862 129 H 1004 V 336 H 875 L 829 391 V 421 H 770 V 391 L 862 290 Z" class="pr" opacity=".85"/>
     <path d="M862 129 V 290 L 770 391 M 829 391 L 875 336 H 1004 V 129" fill="none" stroke="#4a525a" stroke-width="3" stroke-dasharray="12 8"/>
     <path d="M1134 129 H 1345 V 500 H 1250 V 440 H 1097 V 415 H 1110 V 153 H 1134 Z" class="gl2"/>
     <rect x="1178" y="129" width="60" height="313" class="{'qp' if plug == 'pl62' else 'qd'}"/><path d="M1178 129 V 440 M 1238 129 V 440" stroke="#4a525a" stroke-width="3"/>
     <path d="M1178 118 H 1238 V 215 H 1178 Z" class="plug {plug}"/>
     <path d="M1256 500 H 1339 V 538 H 1256 Z" class="bush"/>
-    <rect x="850" y="468" width="81" height="68" class="sta"/><rect x="834" y="480" width="17" height="56" class="sta"/>
-    <ellipse cx="883" cy="479" rx="17" ry="13" class="oring"/><ellipse cx="753" cy="331" rx="11" ry="16" class="oring"/><ellipse cx="1122" cy="336" rx="11" ry="16" class="oring"/>
-    <path d="M470 526 H 730 L 743 545 H 1500 V 632 H 470 Z" class="slv"/>
+    <ellipse cx="753" cy="331" rx="11" ry="16" class="oring"/><ellipse cx="1122" cy="336" rx="11" ry="16" class="oring"/>
+    <path d="M454 632 V 507 H 499 V 513 H 730 L 743 545 H 1500 V 632 Z" class="slv"/>
     <rect x="529" y="592" width="58" height="40" class="pr"/><circle cx="558" cy="611" r="20" class="oring"/>
-    {flexible(0, 0, RING)}
+    {seal_parts(WET, 834, 561.7, 6.5)}
     <path d="M1392 470 H 1512 V 632 H 1500 V 545 H 1392 Z" class="col"/>
     <path d="M1421 470 H 1483 V 621 L 1468 637 L 1452 624 L 1437 637 L 1421 621 Z" class="scr"/>
     <path d="M1345 300 H 1358 V 400 H 1345 Z M1358 310 H 1392 L 1402 322 V 380 L 1392 392 H 1358 Z" class="scr"/>
@@ -106,31 +101,28 @@ def single_half(i, plug, extra=''):
 
 def dual_seal(vanes=True):
     """two contacting wet seals, face to back (Plans 52 and 54); the vanes are the pumping ring"""
-    v = ''.join(f'<path d="M{1040 + i * 24} 470 l 9 -20 h 9 l -4 20 z"/>' for i in range(11)) if vanes else ''
+    v = ''.join(f'<path d="M{1130 + i * 24} 477 l 9 -20 h 9 l -4 20 z"/>' for i in range(7)) if vanes else ''
     return f'''
   <g id="dual">
-    <path d="M743 362 H 834 V 440 H 850 V 480 H 834 V 536 H 743 L 730 526 H 470 V 632 H 437 V 362 Z" class="pr"/>
-    <path d="M743 545 V 535 H 931 V 505 H 985 V 415 H 1110 V 427 H 1217 V 129 H 1359 V 490 H 1375 V 506 H 1359 V 556 H 1257 V 569 H 1246 L 1246 545 Z" class="bu"/>
-    <path d="M1257 556 H 1359 V 552 H 1532 V 569 H 1257 Z" fill="#fff"/>
-    <path d="M766 129 H 1110 V 415 H 985 V 505 H 931 V 464 H 850 V 440 H 829 V 391 H 704 V 362 H 743 V 153 H 766 Z" class="gl1"/>
+    <path d="M743 362 H 841 V 459 L 849 467 H 956 V 487 H 834 V 536 H 753 L 741 515 H 495 V 632 H 437 V 362 Z" class="pr"/>
+    <path d="M753 545 V 536 H 956 V 514 H 1008 V 415 H 1110 V 427 H 1217 V 129 H 1359 V 427 H 1366 V 489.5 L 1374 497.7 H 1481 V 518 H 1359 V 566 H 1278 L 1266 545 Z" class="bu"/>
+    <path d="M1266 546 H 1592 V 569 H 1278 Z" fill="#fff"/>
+    <path d="M766 129 H 1110 V 415 H 1008 V 514 H 956 V 467 H 849 L 841 459 V 391 H 704 V 362 H 743 V 153 H 766 Z" class="gl1"/>
     <path d="M862 129 H 1004 V 336 H 875 L 829 391 V 421 H 770 V 391 L 862 290 Z" class="pr" opacity=".85"/>
     <path d="M862 129 V 290 L 770 391 M 829 391 L 875 336 H 1004 V 129" fill="none" stroke="#4a525a" stroke-width="3" stroke-dasharray="12 8"/>
-    <path d="M1134 129 H 1489 V 552 H 1470 V 529 H 1456 V 490 H 1359 V 427 H 1097 V 415 H 1110 V 153 H 1134 Z" class="gl2"/>
+    <path d="M1134 129 H 1549 V 546 H 1481 V 497.7 H 1374 L 1366 489.5 V 427 H 1097 V 415 H 1110 V 153 H 1134 Z" class="gl2"/>
     <rect x="1217" y="129" width="142" height="299" class="bu"/>
     <path d="M1217 129 V 427 M 1359 129 V 427" stroke="#4a525a" stroke-width="3" fill="none"/>
-    <rect x="850" y="468" width="81" height="68" class="sta"/><rect x="834" y="480" width="17" height="56" class="sta"/>
-    <rect x="1375" y="494" width="81" height="68" class="sta"/><rect x="1359" y="506" width="17" height="56" class="sta"/>
-    <ellipse cx="883" cy="479" rx="17" ry="13" class="oring"/><ellipse cx="1408" cy="504" rx="17" ry="13" class="oring"/>
     <ellipse cx="753" cy="331" rx="11" ry="16" class="oring"/><ellipse cx="1122" cy="336" rx="11" ry="16" class="oring"/>
-    <path d="M470 526 H 730 L 743 545 H 1246 L 1257 569 H 1653 V 632 H 470 Z" class="slv"/>
+    <path d="M495 632 V 510 H 535 V 515 H 741 L 753 545 H 1266 L 1278 569 H 1713 V 632 Z" class="slv"/>
     <rect x="529" y="592" width="58" height="40" class="pr"/><circle cx="558" cy="611" r="20" class="oring"/>
-    {flexible(0, 0, RING)}
-    {flexible(525, 18, RING)}
+    {seal_parts(WET, 834, 558.9, 5.8)}
+    {seal_parts(WET, 1359, 589.3, 5.8)}
     <g id="vanes" class="vane">{v}</g>
-    <path d="M1532 497 H 1671 V 581 H 1653 V 569 H 1532 Z" class="col"/>
+    <g transform="translate(60 0)"><path d="M1532 497 H 1671 V 581 H 1653 V 569 H 1532 Z" class="col"/>
     <path d="M1561 497 H 1623 V 621 L 1608 637 L 1592 624 L 1577 637 L 1561 621 Z" class="scr"/>
     <path d="M1489 352 H 1504 V 466 H 1489 Z M1504 362 H 1546 L 1556 376 V 442 L 1546 456 H 1504 Z" class="scr"/>
-    <path d="M1504 392 H 1556 M 1504 426 H 1556" stroke="#4a525a" stroke-width="3"/>
+    <path d="M1504 392 H 1556 M 1504 426 H 1556" stroke="#4a525a" stroke-width="3"/></g>
   </g>'''
 
 def spin_shaft(root, defs):

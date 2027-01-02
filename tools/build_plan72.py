@@ -1,12 +1,12 @@
 """Build the drawing for Plans 72, 75 and 76 and inline it into animations/plan-72-75-76.html.
 
 usage: python3 tools/build_plan72.py [source.svg] [target.html]
-Pump, seal parts and valves come from tools/pump_art.py. The seal is the one of Plan 52, with a dry-running
-containment seal outside; upper half (vent and nitrogen connection) and lower half (drain) differ.
+Pump, seal parts and valves come from tools/pump_art.py. The inner seal and the dry-running
+containment seal (a gas seal) are the parts that tools/build_seal_types.py put into seal-types.html; upper half (vent and nitrogen connection) and lower half (drain) differ.
 Replaces everything between <!--SVG-START--> and <!--SVG-END--> in the target.
 """
 import sys
-from pump_art import HERE, RING, SRC, add, flexible, load_pump, spin_shaft, valve, write_page
+from pump_art import HERE, SRC, add, load_pump, seal_parts, spin_shaft, valve, write_page
 
 src = sys.argv[1] if len(sys.argv) > 1 else SRC
 target = sys.argv[2] if len(sys.argv) > 2 else HERE + '/../animations/plan-72-75-76.html'
@@ -26,6 +26,9 @@ add(root.find(".//*[@id='layer-fluids']"), '''
   <rect x="186" y="694" width="94" height="49" class="pr"/><rect x="186" y="803" width="94" height="49" class="pr"/>''')
 
 # ---- the seal ----
+WET = lambda keys: seal_parts(keys, 834, 561.7, 6.5)
+GAS = lambda keys: seal_parts(keys, 1359, 591.75, 6.5)
+
 def port(x, w, cls, plug):
     return (f'<rect x="{x}" y="129" width="{w}" height="299" class="{cls}"/><path d="M{x} 129 V 427 M {x + w} 129 V 427" stroke="#4a525a" stroke-width="3" fill="none"/>'
             f'<path d="M{x} 118 H {x + w} V 215 H {x} Z" class="plug {plug}"/>')
@@ -33,24 +36,21 @@ def port(x, w, cls, plug):
 def half(i, ports, extra=''):
     return f'''
   <g id="{i}">
-    <path d="M743 362 H 834 V 440 H 850 V 480 H 834 V 536 H 743 L 730 526 H 470 V 632 H 437 V 362 Z" class="pr"/>
-    <path d="M743 545 V 535 H 931 V 505 H 985 V 415 H 1110 V 427 H 1359 V 490 H 1375 V 506 H 1359 V 556 H 1257 V 569 H 1246 L 1246 545 Z" class="ga"/>
+    <path d="M743 362 H 842 V 450 L 851 459 H 971 V 484 H 834 V 536 H 743 L 730 513 H 454 V 632 H 437 V 362 Z" class="pr"/>
+    <path d="M743 545 V 536 H 971 V 511 H 1029 V 415 H 1110 V 427 H 1371 V 470 H 1301 V 569 H 1010 L 1000 545 Z" class="ga"/>
     {extra}
-    <path d="M1257 556 H 1359 V 552 H 1532 V 569 H 1257 Z" fill="#fff"/>
-    <path d="M766 129 H 1110 V 415 H 985 V 505 H 931 V 464 H 850 V 440 H 829 V 391 H 704 V 362 H 743 V 153 H 766 Z" class="gl1"/>
+    <path d="M1301 569 V 517 H 1322 V 538 H 1489 V 552 H 1532 V 569 Z" fill="#fff"/>
+    <path d="M766 129 H 1110 V 415 H 1029 V 511 H 971 V 459 H 851 L 842 450 V 391 H 704 V 362 H 743 V 153 H 766 Z" class="gl1"/>
     <path d="M862 129 H 1004 V 336 H 875 L 829 391 V 421 H 770 V 391 L 862 290 Z" class="pr" opacity=".85"/>
     <path d="M862 129 V 290 L 770 391 M 829 391 L 875 336 H 1004 V 129" fill="none" stroke="#4a525a" stroke-width="3" stroke-dasharray="12 8"/>
-    <path d="M1134 129 H 1489 V 552 H 1470 V 529 H 1456 V 490 H 1359 V 427 H 1097 V 415 H 1110 V 153 H 1134 Z" class="gl2"/>
+    <path d="M1134 129 H 1489 V 538.5 H 1399.5 V 468.5 H 1371 V 427 H 1097 V 415 H 1110 V 153 H 1134 Z" class="gl2"/>
     {ports}
-    <rect x="1232" y="426" width="26" height="28" class="bush"/>
-    <rect x="850" y="468" width="81" height="68" class="sta"/><rect x="834" y="480" width="17" height="56" class="sta"/>
-    <rect x="1375" y="494" width="81" height="68" class="sta"/><rect x="1359" y="506" width="17" height="56" class="sta"/>
-    <ellipse cx="883" cy="479" rx="17" ry="13" class="oring"/><ellipse cx="1408" cy="504" rx="17" ry="13" class="oring"/>
+    <rect x="1232" y="426" width="26" height="13" class="bush"/>
     <ellipse cx="753" cy="331" rx="11" ry="16" class="oring"/><ellipse cx="1122" cy="336" rx="11" ry="16" class="oring"/>
-    <path d="M470 526 H 730 L 743 545 H 1246 L 1257 569 H 1653 V 632 H 470 Z" class="slv"/>
+    <path d="M454 632 V 507 H 499 V 513 H 730 L 743 545 H 1000 L 1010 569 H 1653 V 632 Z" class="slv"/>
     <rect x="529" y="592" width="58" height="40" class="pr"/><circle cx="558" cy="611" r="20" class="oring"/>
-    {flexible(0, 0, RING)}
-    {flexible(525, 18, RING)}
+    {WET('flex flexscr flexO mate mateO')}
+    {GAS('gflex gmate')}
     <path d="M1532 497 H 1671 V 581 H 1653 V 569 H 1532 Z" class="col"/>
     <path d="M1561 497 H 1623 V 621 L 1608 637 L 1592 624 L 1577 637 L 1561 621 Z" class="scr"/>
     <path d="M1489 352 H 1504 V 466 H 1489 Z M1504 362 H 1546 L 1556 376 V 442 L 1546 456 H 1504 Z" class="scr"/>
@@ -58,7 +58,7 @@ def half(i, ports, extra=''):
   </g>'''
 defs = root.find('{http://www.w3.org/2000/svg}defs')
 add(defs, half('sealU', port(1142, 65, 'ga', 'pl76') + port(1280, 65, 'ni', 'pl72'))
-    + half('sealL', port(1142, 65, 'ga', 'pl75'), '<path id="puddle" d="M985 415 H 1110 V 427 H 1359 V 556 H 985 Z" class="pr" opacity="0"/>'))
+    + half('sealL', port(1142, 65, 'ga', 'pl75'), '<path id="puddle" d="M1029 415 H 1110 V 427 H 1359 V 569 H 1029 Z" class="pr" opacity="0"/>'))
 add(root.find(".//*[@id='layer-equipment']"), '''
   <g transform="translate(278 742) scale(.18) translate(-743 -632)"><use xlink:href="#sealU"/></g>
   <g transform="translate(278 804) scale(.18 -.18) translate(-743 -632)"><use xlink:href="#sealL"/></g>''')

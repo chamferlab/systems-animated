@@ -142,12 +142,12 @@ Overlap: "Dry Gas Seal" (`dgs-gas-film`) already shows lift-off, vibration and h
 - `seal-types`: face to face is an own drawing with the parts of the other sections; the turning ring in the middle follows slide 17. The component seal reuses the type A section with a bare stepped shaft.
 - `seal-types`: 21 bar for a bellows, 42 and 22 bar, 260 and 400 °C, 22 m/s and 1.03 to 1.72 bar come from the course. The O-ring limit of 176 °C for types A and B is from API 682 and not from the slides; please check.
 - `seal-types`: leakage, the 0.5 barg buffer, and all six services in the exercise are own examples.
-- `plan-13`: pumps are redrawn from slide 50 and the seal chamber from slide 44 of the vertical pump PDF. VS4 (sump pump) is an own simple drawing, and the same seal is shown for all four pumps.
+- `plan-13`: pumps are redrawn from slide 50 of the vertical pump PDF. VS4 (sump pump) is an own simple drawing. The seals are the user's drawings (2027-01-02): `QB.svg` for VS6, VS1 and OH3, `GSL.svg` for VS4, inlined by `tools/build_plan13.py`. Pump casing below the gland, bushing, the plug in the GSL port and the port below the faces (the same port, moved down) are own additions. In `GSL.svg` the shaft is thinner than the sleeve bore and not in the middle; the page draws it to fit.
 - `plan-13`: the orifice of 3 to 6 mm comes from lesson 3, slide 21. Flow is calculated for water and a sharp-edged hole. Pressures, bushing gap, heat of the seal (1.5 kW), flow for the bushing (3 L/min), temperatures and times are own examples.
 - `plan-13`: for the OH3 pump the pressure below the bushing is set to 35 % between suction and discharge; the slides only say "between suction and discharge".
 - `plan-13`: the limit for cavitation in the orifice is an own simple rule. Two orifices in a row as a solution, the worn or blocked bushing and the washed out orifice are own additions; the slides name the clogged orifice, low chamber pressure and cavitation.
 - `plan-13`: slide 52 says Plan 11 "may not be used" on VS1, VS2, VS3, VS6 and VS7; the page explains it with the missing pressure difference.
-- `plan-13`: confirmed by the user on 2027-01-01: the VS4 drawing, the same seal on all pumps, two orifices in a row (for high pressure), and the OH3 pressure below the bushing.
+- `plan-13`: confirmed by the user on 2027-01-01: the VS4 drawing, two orifices in a row (for high pressure), and the OH3 pressure below the bushing.
 
 ## Sources per page
 

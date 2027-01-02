@@ -1776,10 +1776,10 @@ window.CATALOG = /*CATALOG-START*/
     "title": "Dry Gas Seal Auxiliary System",
     "subtitle": "Know the connections, build the lines",
     "category": "dgs",
-    "summary": "Close the valves of a tandem gas seal and see what happens inside. Then build the primary seal gas line and the primary vent yourself: drag the parts into place and open the gas.",
+    "summary": "Close the valves of a tandem gas seal and see what happens inside. Then build the gas lines yourself: drag the parts into place, open the gas, connect the full panel and repair lines that were built wrong.",
     "description": [
       "A tandem dry gas seal has three gas supplies and two vents. Close one of the valves and the gas colours and arrows in the seal show which gas goes where it should not.",
-      "In the building chapters the line is empty. Drag the parts to their places and open the gas: a mistake shows its result in the seal and is explained. Some parts do not belong in the line. Practice mode gives hints, test mode gives one try.",
+      "In the building chapters the line is empty. Drag the parts to their places and open the gas: a mistake shows its result in the seal and is explained. Some parts do not belong in the line. Further levels add pressure and flow control with bypass and reference line, the ports of a tandem seal and of the Gaspac D, and lines with a hidden mistake. Practice mode gives hints, test mode gives one try.",
       "This animation is built in SVG and JavaScript. Lines and readings are simplified examples, not a design."
     ],
     "keyPoints": [
@@ -1790,8 +1790,13 @@ window.CATALOG = /*CATALOG-START*/
     ],
     "chapters": [
       "Connections",
-      "Primary Seal Gas",
-      "Primary Vent"
+      "Primary Lines",
+      "Secondary Lines",
+      "Separation Gas",
+      "Pressure or Flow Control",
+      "The Full Panel",
+      "Gaspac D",
+      "Find the Mistake"
     ],
     "howTo": "Click a valve to open or close it, and the (i) buttons for details. In the building chapters, drag a part to a numbered place, or click the part and then the place. Press Open the gas to test the line.",
     "width": 1980,
@@ -1808,6 +1813,11 @@ window.CATALOG = /*CATALOG-START*/
       "nitrogen",
       "puzzle",
       "exercise",
+      "Gaspac D",
+      "PDIT",
+      "bypass",
+      "flow control",
+      "pressure control",
       "drag and drop",
       "seal gas panel"
     ],

@@ -2,7 +2,7 @@
 
 usage: python3 tools/build_plan62.py [source.svg] [target.html]
 Pump, seal parts and valves come from tools/pump_art.py. The single seal has a quench chamber and a throttle
-bushing on the air side; the piping follows lesson 3, slides 50 and 53 of the course.
+bushing on the atmospheric side; the piping follows lesson 3, slides 50 and 53 of the course.
 Replaces everything between <!--SVG-START--> and <!--SVG-END--> in the target.
 """
 import sys
@@ -89,7 +89,7 @@ OVERLAY = f'''
       <path d="M650 505.6 H 1130 M 650 560 H 1130" stroke="#5f676e" stroke-width="2"/>
     </g>
     <g id="leaks"></g>
-    <!-- air side of the faces -->
+    <!-- atmospheric side of the faces -->
     <g id="facePanel"><rect x="1170" y="600" width="365" height="208" rx="12" fill="#f7f9fb" stroke="#cfd7dd" stroke-width="1.5"/>
       <g clip-path="url(#clipFace)"><rect x="1180" y="630" width="345" height="70" class="pr"/><rect x="1180" y="730" width="345" height="70" class="qc"/><rect x="1180" y="782" width="345" height="20" class="slv"/>
         <path d="M1210 645 H 1300 V 660 H 1349 V 744 H 1300 V 757 H 1210 Z" class="rot"/><path id="ringS" d="M1494 645 H 1400 V 660 H 1355 V 744 H 1400 V 757 H 1494 Z" class="sta"/><rect x="1349" y="655" width="6" height="84" class="pr"/>

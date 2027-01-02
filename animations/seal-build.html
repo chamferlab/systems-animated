@@ -166,7 +166,7 @@
     <div class="row"><label class="lbl" for="n">Speed of the shaft</label><b id="nTxt">-</b></div><input type="range" id="n" min="0" max="3600" step="100">
     <div class="row"><label class="lbl" for="w">Wear of the faces</label><b id="wTxt">-</b></div><input type="range" id="w" min="0" max="4" step="0.1">
     <div class="lbl">Primary ring and springs are</div>
-    <div class="seg" id="side"><button data-v="0">on the air side</button><button data-v="1">in the liquid</button></div>
+    <div class="seg" id="side"><button data-v="0">on the atmospheric side</button><button data-v="1">in the liquid</button></div>
     <div class="btns"><button id="bAll">all parts in</button><button id="bFive">only the five basic parts</button><button id="bNone">only shaft and wall</button><button id="bReset">back to normal values</button></div>
   </div>
   <div id="quiz"></div>
@@ -345,7 +345,7 @@ var CASES = [
   function model(dt) { X.t += dt; calc(dt); X.tt += dt; if (X.tt > 0.25) { X.tt = 0; X.hist.push([X.t, X.sum]); if (X.hist.length > 245) X.hist.shift(); } }
 
   // ---- section (air on the left, liquid on the right) ----
-  // drawn for "in the liquid"; on the air side the whole seal is mirrored about the wall (x = 395)
+  // drawn for "in the liquid"; on the atmospheric side the whole seal is mirrored about the wall (x = 395)
   var lastKey = '';
   function R(x, y, w, h, f, more) { return '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + f + '" ' + (more || 'stroke="#2f363c" stroke-width="2"') + '/>'; }
   function oring(x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#1524e8" stroke="#0a0f6b" stroke-width="2"/>'; }
@@ -400,7 +400,7 @@ var CASES = [
     $('wallLab').style.left = hw ? '535px' : '345px'; $('wallLab').style.top = '200px';
   }
 
-  // ---- drops: each way out is a list of points, drawn for "in the liquid" and mirrored for the air side ----
+  // ---- drops: each way out is a list of points, drawn for "in the liquid" and mirrored for the atmospheric side ----
   var drops = [], dAcc = [0, 0, 0];
   function way(k) {
     if (S.shoulder) return [[470, 487], [324, 487], [318, 372], [90, 360]];

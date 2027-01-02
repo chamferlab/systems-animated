@@ -548,9 +548,9 @@ window.CATALOG = /*CATALOG-START*/
     "title": "Plans 62 and 65",
     "subtitle": "Quench and leakage detection",
     "category": "api682",
-    "summary": "What happens on the air side of a single seal. See how a quench stops coke, crystals and ice, and how an overflow chamber gives an alarm when the seal leaks.",
+    "summary": "What happens on the atmospheric side of a single seal. See how a quench stops coke, crystals and ice, and how an overflow chamber gives an alarm when the seal leaks.",
     "description": [
-      "Plan 62 brings steam, water or nitrogen at very low pressure to the air side of a seal, so that the small leakage cannot harden, crystallize or freeze. Plan 65 leads the leakage through an overflow chamber with a level switch and an orifice, and gives an alarm when too much liquid comes.",
+      "Plan 62 brings steam, water or nitrogen at very low pressure to the atmospheric side of a seal, so that the small leakage cannot harden, crystallize or freeze. Plan 65 leads the leakage through an overflow chamber with a level switch and an orifice, and gives an alarm when too much liquid comes.",
       "Switch each plan on or off, choose the product and the quench, damage the seal, change the quench pressure, or block a line. The section, the seal faces, the chamber and the trend respond together.",
       "This animation is built in SVG and JavaScript. Pressures, flows, levels and the growth of deposits are simplified examples, not design data."
     ],
@@ -563,7 +563,7 @@ window.CATALOG = /*CATALOG-START*/
     ],
     "chapters": [
       "Overview",
-      "Why the Air Side?",
+      "Why the Atmospheric Side?",
       "Plan 62: Quench",
       "Quench Problems",
       "Plan 65: Detection",
@@ -711,7 +711,7 @@ window.CATALOG = /*CATALOG-START*/
     "summary": "Build a mechanical seal part by part: primary ring, mating ring, O-rings, springs and drive. Take any part out and see where it leaks and what turns.",
     "description": [
       "A shaft goes through the wall of a pump, and the liquid wants to get out. This page starts with that gap and adds one part after the other until a working mechanical seal is complete.",
-      "Click on a part to take it out. The section, the front view, the three leakage ways and the trend show what is missing. Change pressure, speed and wear, or put the seal on the air side.",
+      "Click on a part to take it out. The section, the front view, the three leakage ways and the trend show what is missing. Change pressure, speed and wear, or put the seal on the atmospheric side.",
       "This animation is built in SVG and JavaScript. Leakage, forces and wear are simplified examples, not design data."
     ],
     "keyPoints": [

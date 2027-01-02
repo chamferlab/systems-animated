@@ -1382,7 +1382,7 @@ window.CATALOG = /*CATALOG-START*/
     "summary": "See why a dry gas seal gets into trouble when the suction pressure is close to atmospheric or the flare pressure rises, and how a process side carbon ring or a double seal keeps the gas flowing the right way.",
     "description": [
       "A dry gas seal needs a higher pressure in front of its faces than behind them, at least 0.2 to 0.5 bar. With a suction pressure close to atmospheric, the pressure in the primary vent can become higher than the seal gas pressure. Then the gas flows backwards through the primary seal.",
-      "The section shows a tandem GASPAC seal with the vent line to the flare header, or a GASPAC D double seal. Change the suction pressure, the flare pressure and the seal gas flow and watch the pressures, the gas and the close-up of the seal faces. A table compares labyrinth, carbon ring and double seal at the same conditions.",
+      "The section shows a tandem GASPAC seal with the vent line to the flare header, or a GASPAC D double seal. Change the suction pressure, the flare pressure and the seal gas flow and watch the transmitters, the pressure order and the direction of the gas in the seal. A table compares labyrinth, carbon ring and double seal at the same conditions.",
       "This animation is built in SVG and JavaScript. The pressures and flows are simplified examples, not design data."
     ],
     "keyPoints": [

@@ -29,11 +29,7 @@
 
   <div id="results"></div>
 
-  <footer class="foot">
-    To add an animation: export from Adobe Animate (HTML5 Canvas), then run
-    <code>python3 tools/add_animation.py &lt;file.html&gt; --id &lt;id&gt; --title "…" --category &lt;category&gt;</code>
-    and fill in the text in <code>assets/catalog.js</code>. See <code>README.md</code>.
-  </footer>
+  <footer class="foot" id="contact"></footer>
 </main>
 
 <script>
@@ -46,6 +42,8 @@
   document.getElementById('brand').innerHTML = S.icons.logo + '<span class="name">' + esc(window.SITE.title) + '</span>';
   document.getElementById('siteTitle').textContent = window.SITE.title;
   document.getElementById('siteTagline').textContent = window.SITE.tagline;
+  var ct = window.SITE.contact;
+  document.getElementById('contact').innerHTML = 'Feedback or questions? Contact ' + esc(ct.name) + ': <a href="mailto:' + esc(ct.email) + '?subject=' + encodeURIComponent(window.SITE.title) + '">' + esc(ct.email) + '</a>';
   var themeBtn = document.getElementById('themeBtn');
   themeBtn.innerHTML = S.icons.theme;
   themeBtn.onclick = S.toggleTheme;

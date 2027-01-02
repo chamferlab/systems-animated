@@ -24,7 +24,8 @@
  */
 window.SITE = {
   title: "Seal Systems Animation Library",
-  tagline: "Interactive animations of API 682 seal piping plans and dry gas seal systems."
+  tagline: "Interactive animations of API 682 seal piping plans and dry gas seal systems.",
+  contact: { name: "Mohammed Tagzait", email: "mtagzait@flowserve.com" }
 };
 
 window.CATEGORIES = [

@@ -89,6 +89,8 @@
   if (a.description && a.description.length) p += '<h2>About</h2>' + a.description.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
   if (a.keyPoints && a.keyPoints.length) p += '<h2>What to look for</h2><ul>' + a.keyPoints.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
   if (a.chapters && a.chapters.length) p += '<h2>Chapters in this animation</h2><ol>' + a.chapters.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>';
+  var ct = window.SITE.contact;
+  p += '<h2>Feedback and questions</h2><p>' + esc(ct.name) + '<br><a href="mailto:' + esc(ct.email) + '?subject=' + encodeURIComponent(window.SITE.title + ': ' + a.title) + '">' + esc(ct.email) + '</a></p>';
   var related = items.filter(function (o) { return o !== a && o.category === a.category; });
   if (related.length) p += '<h2>More in ' + esc(S.category(a.category).name) + '</h2><div class="nav-links">' +
     related.map(function (o) { return '<a href="view.html?id=' + encodeURIComponent(o.id) + '">' + esc(o.title) + (o.subtitle ? '<small>' + esc(o.subtitle) + '</small>' : '') + '</a>'; }).join('') + '</div>';

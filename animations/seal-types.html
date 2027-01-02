@@ -123,6 +123,10 @@
   #parts .seg button { display: block; width: auto; text-align: center; padding: 5px 4px; margin: 0; font-size: 13px; font-weight: 600; border-radius: 6px; } #parts .seg button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
   #codeBox { margin-top: 16px; padding: 10px 12px; border-radius: 8px; background: #eaf3f9; font-size: 14px; line-height: 1.35; } #codeBox b { font-size: 24px; color: #0a5f8e; }
   #verdict { position: absolute; left: 572px; top: 788px; width: 420px; font-size: 14.5px; line-height: 1.3; } #verdict b { display: block; font-size: 19px; }
+  #sec .gl1, #sec .gl2, #sec .rot, #sec .sta, #sec .sta2, #sec .hold, #sec .slv, #sec .col, #sec .scr, #sec .spr { stroke: #20282e; }
+  #sec .gl1 { fill: #7b828a; } #sec .gl2 { fill: #7b828a; } #sec .bush { fill: #5f676e; } #sec .rot { fill: #5b7fc7; } #sec .sta { fill: #e2b93b; } #sec .sta2 { fill: #efd27a; }
+  #sec .hold, #sec .slv { fill: #a9bfe3; } #sec .col { fill: #6f8fc9; } #sec .scr { fill: #cfd5da; } #sec .spr { fill: #e3e7ea; } #sec .lin { fill: none; } #sec .oring { fill: #15191d; stroke: none; } #sec .pin { fill: #cfd5da; }
+  #sec .stat .rot { fill: #e2b93b; } #sec .stat .hold { fill: #efd27a; } #sec .turn .sta { fill: #5b7fc7; } #sec .turn .sta2 { fill: #a9bfe3; } #sec .bare .slv { fill: #b3b3b3; }
   .tile { fill: #1c2630; } .tl { fill: #b9c5ce; font-size: 12.5px; }
 </style>
 <script src="../assets/anim-bridge.js"></script>
@@ -132,7 +136,7 @@
 <!-- drawing: the seals are drawn by the script in drawing units -->
 <svg id="art" viewBox="0 0 1980 1080" xmlns="http://www.w3.org/2000/svg" aria-label="Section through different types and arrangements of mechanical seals">
   <defs>
-    <pattern id="pSpin" width="26" height="60" patternUnits="userSpaceOnUse"><path d="M0 60 L26 0" stroke="#ffffff" stroke-opacity=".45" stroke-width="6"/></pattern>
+    <pattern id="pSpin" width="26" height="60" patternUnits="userSpaceOnUse"><path d="M-26 60L0 0M0 60L26 0M26 60L52 0" stroke="#ffffff" stroke-opacity=".45" stroke-width="6"/></pattern>
 
     <clipPath id="clipSec"><rect x="50" y="146" width="1080" height="524" rx="6"/></clipPath>
     <clipPath id="clipSh"><rect x="50" y="548" width="1080" height="130"/></clipPath>
@@ -142,7 +146,7 @@
     <rect x="50" y="146" width="1080" height="524" fill="#eef6fb"/>
     <rect x="50" y="548" width="1080" height="130" fill="#b3b3b3" stroke="#4a525a" stroke-width="2"/><g clip-path="url(#clipSh)"><rect id="spinR" x="50" y="480" width="1080" height="260" fill="url(#pSpin)"/></g>
     <path d="M60 655 H 1120" stroke="#1c2630" stroke-width="2" stroke-dasharray="26 8 6 8"/>
-    <g id="sec" stroke="#20282e" stroke-width="1.1" stroke-linejoin="round" transform="translate(548 548) scale(1.5 -1.5)"></g>
+    <g id="sec" stroke="#20282e" stroke-width=".3" stroke-linejoin="round"></g><g id="pLab"></g>
     <g id="drops"></g>
   </g>
   <g id="cover" style="display:none" fill="#e9eef2"><rect x="50" y="146" width="1080" height="524" rx="6"/><rect x="1160" y="146" width="360" height="524" rx="6"/><rect x="50" y="796" width="480" height="244" rx="6"/><rect x="565" y="796" width="435" height="244" rx="6"/><rect x="40" y="692" width="1490" height="60" rx="6"/><rect x="1035" y="796" width="485" height="244" rx="6"/>
@@ -175,9 +179,9 @@
 
 <div class="tag" style="left:56px;top:118px">SECTION, UPPER HALF</div>
 <div class="tag legend own" style="left:620px;top:119px"><i style="background:#5b7fc7"></i>turns <i style="background:#e2b93b"></i>stands still <i style="background:#e4502c"></i>product <span id="bufK" style="margin-left:10px"><i id="bufC" style="background:#8f7be0"></i><span id="bufT">buffer</span></span></div>
-<div class="tag plab own" style="left:62px;top:158px" id="pumpLab">seal chamber of the pump</div>
-<div class="tag plab own" style="left:1010px;top:158px">atmospheric side</div>
-<div class="tag plab own" style="left:860px;top:606px">shaft</div>
+<div class="tag plab own" style="left:62px;top:636px" id="pumpLab">seal chamber of the pump</div>
+<div class="tag plab own" style="left:1014px;top:636px">atmospheric side</div>
+<div class="tag plab own" style="left:560px;top:636px">shaft</div>
 <div class="tag" style="left:1166px;top:118px">CHOOSE THE SEAL</div>
 <div class="own" id="parts"></div>
 <div class="tag" style="left:56px;top:771px">PRESSURE: WHICH WAY DOES IT LEAK?</div>
@@ -192,7 +196,9 @@
    ========================================================================= */
 var SEAL = {
   p: 10, t: 60,          // barg, °C
-  buffer: 0.5,           // pressure of the buffer in arrangement 2, barg (little or no pressure)
+  buffer: 0.5,           // pressure of the liquid buffer in arrangement 2, barg (little or no pressure)
+  gas: 0.2, vent: 0.1,   // containment seal: pressure with nitrogen, and with vapour only, barg
+  rise: 1.5,             // containment seal: pressure rise when the inner seal fails, bar
   over: 1.5,             // barrier above the seal chamber in arrangement 3, bar (1.03 to 1.72 bar)
   note: "Simplified seals and example leakage, not design data."
 };
@@ -202,18 +208,23 @@ var TYPES = [
   { k: "B", name: "Type B: bellows", p: 21, tmin: -40, t: 176, s: "metal bellows, O-rings do not slide" },
   { k: "C", name: "Type C: hot bellows", p: 21, tmin: -40, t: 400, s: "metal bellows, graphite gaskets" }
 ];
-var PLANS = { 1: "11, 13, 21, 23, 31, 32, 41, 62, 65", 2: "52, 72, 75, 76", 3: "53A, 53B, 53C, 54, 74" };
+var PLANS = { 1: "11, 13, 21, 23, 31, 32, 41, 62, 65", "2L": "52", "2G": "72 with 75 or 76", "2N": "75 or 76", "3L": "53A, 53B, 53C, 54", "3G": "74" };
+
+/* the parts of the seal drawing, made by tools/build_seal_types.py */
+/*ART-START*/
+var ART = {"gland": "<path class=\"gl1\" style=\"stroke-width:0.27\" d=\"m 25.255,108.795 0.064,8.905 -0.022,33.928 h 3.671 v 3.442 h 27.523 v -3.161 h 5.367 v 3.161 h 2.007 6e-5 v 5.454 h 1.589 V 132.704 l 5.825,-0.14 1.188,-1.341 0.047,-18.422 h 0.877 V 105.936 l 1.448,-0.998 1.648,0.949 v 6.915 h 0.936 V 93.792 h 5.067 v -1.647 H 25.338 l -0.004,5.506 z\" /><ellipse transform=\"matrix(0,-1,-1,0,0,0)\" class=\"oring\" style=\"stroke-width:0.27\" cx=\"-153.49\" cy=\"-58.318\" rx=\"1.58\" ry=\"1.827\" />", "mate": "<path class=\"sta\" style=\"stroke-width:0.27\" d=\"m 72.461,133.517 0.53,0.388 h 10.626 l 0.282,-0.282 v -18.101 h -11.385 v -2.721 z m 0.053,-6.672 v -5.083 h 3.407 v 5.083 z\" /><path class=\"sta2\" style=\"stroke-width:0.27\" d=\"m 72.514,115.522 h 11.385 v -2.721 h -7.413 v 1.672 h -3.095 v -1.672 h -0.877 z\" /><path class=\"scr\" style=\"stroke-width:0.27\" d=\"m 73.391,112.801 v -6.865 l 3.095,-0.05 v 8.587 h -3.095 z\" />", "bush": "<path class=\"bush\" style=\"stroke-width:0.27\" d=\"m 77.422,93.792 h 6.459 V 104.34 h -5.207 l -1.252,-1.024 z\" />", "plate": "<rect transform=\"rotate(-90)\" class=\"gl2\" style=\"stroke-width:0.27\" x=\"-92.144\" y=\"34.922\" width=\"3.461\" height=\"42.471\" /><path class=\"lin\" style=\"stroke-width:0.27\" d=\"m 50.009,88.683 v -5.86 c 0,0 2.612,-0.671 4.166,0.035 0,0 4.095,-1.024 7.908,-0.035 0,0 2.118,-0.542 4.272,-0.436 v 6.296 z\" /><path class=\"lin\" style=\"stroke-width:0.27\" d=\"m 52.175,82.537 c 4.343,-0.139 8.67,-0.19 12.98,-0.149\" /><path class=\"scr\" style=\"stroke-width:0.27\" d=\"m 54.174,82.858 v 5.825 h -4.166 v -5.86 c 0,0 2.473,-0.676 4.166,0.035 z\" /><path class=\"scr\" style=\"stroke-width:0.27\" d=\"m 62.082,82.823 v 5.86 h 4.272 v -6.296 c 0,0 -2.8,0.014 -4.272,0.436 z\" /><path class=\"scr\" style=\"stroke-width:0.27\" d=\"m 54.174,88.683 c 0,0 7.908,0 7.908,0 v -5.86 c 0,0 -3.742,-0.926 -7.908,0.035 z\" />", "mateO": "<circle transform=\"rotate(-90)\" class=\"oring\" style=\"stroke-width:0.27\" cx=\"-123.634\" cy=\"74.24\" r=\"1.71\" />", "flexscr": "<rect transform=\"rotate(-90)\" class=\"scr\" style=\"stroke-width:0.27\" x=\"-182.552\" y=\"68.898\" width=\"8.402\" height=\"12.182\" /><g transform=\"matrix(0,-0.12067091,0.12067091,0,290.56281,-181.88488)\" class=\"scr\"><path style=\"stroke-width:1.24\" d=\"m -3018.463,-1818.025 -3.751,6.435 h 36.861 36.861 l -3.751,-6.435 h -33.109 z\" /><path style=\"stroke-width:1.24\" d=\"m -3018.463,-1805.156 -3.751,-6.435 h 36.861 36.861 l -3.751,6.435 h -33.109 z\" /><path style=\"stroke-width:1.24\" d=\"m -3018.463,-1805.156 -3.751,6.435 h 36.861 36.861 l -3.751,-6.435 h -33.109 z\" /><path style=\"stroke-width:1.24\" d=\"m -3018.463,-1792.286 -3.751,-6.435 h 36.861 36.861 l -3.751,6.435 h -33.109 z\" /><path style=\"stroke-width:1.24\" d=\"m -3018.463,-1792.286 -3.751,6.435 h 36.861 36.861 l -3.751,-6.435 h -33.109 z\" /><path style=\"stroke-width:1.24\" d=\"m -3018.463,-1779.417 -3.751,-6.435 h 36.861 36.861 l -3.751,6.435 h -33.109 z\" /><path style=\"stroke-width:1.24\" d=\"m -3018.463,-1779.417 -3.751,6.435 h 36.861 36.861 l -3.751,-6.435 h -33.109 z\" /><path style=\"stroke-width:1.24\" d=\"m -3018.463,-1766.547 -3.751,-6.435 h 36.861 36.861 l -3.751,6.435 h -33.109 z\" /><path style=\"stroke-width:1.24\" d=\"m -3018.463,-1766.547 -3.751,6.435 h 36.861 36.861 l -3.751,-6.435 h -33.109 z\" /><path style=\"stroke-width:1.24\" d=\"m -3018.463,-1753.678 -3.751,-6.435 h 36.861 36.861 l -3.751,6.435 h -33.109 z\" /><path style=\"stroke-width:1.24\" d=\"m -3018.463,-1753.678 -3.751,6.435 h 36.861 36.861 l -3.751,-6.435 h -33.109 z\" /><path style=\"stroke-width:1.24\" d=\"m -3018.463,-1740.808 -3.751,-6.435 h 36.861 36.861 l -3.751,6.435 h -33.109 z\" /><path style=\"stroke-width:1.24\" d=\"m -3018.463,-1740.808 h 66.219 c 0.515,0.467 -6.613,-0.368 -6.613,5.005 v 8.277 l -52.992,-0.059 v -8.217 c 0,0 0.743,-4.693 -6.613,-5.005 z\" /></g>", "flex": "<path class=\"spr\" style=\"stroke-width:0.27\" d=\"m 71.879,170.313 1.302,0.202 3.44,-0.498 0.709,-0.075 0.825,-0.038 -1.436,-0.19 -1.845,0.233 z\" /><path class=\"rot\" style=\"stroke-width:0.27\" d=\"m 70.943,156.499 h 3.001 v 7.202 h 3.565 v -5.542 h 3.433 l -0.034,-13.03 0.89,-1.003 h 1.889 v -7.749 h -0.812 v -2.471 h -6.672 v 2.577 h -1.977 v 9.284 h -3.283 z m 0.003,-0.004 v -10.725 h 2.694 v 10.725 z\" /><rect transform=\"rotate(-90)\" class=\"hold\" style=\"stroke-width:0.27\" x=\"-145.767\" y=\"70.943\" width=\"9.284\" height=\"3.283\" /><rect transform=\"rotate(-90)\" class=\"hold\" style=\"stroke-width:0.27\" x=\"-156.495\" y=\"70.946\" width=\"10.725\" height=\"2.694\" /><rect transform=\"rotate(-90)\" class=\"hold\" style=\"stroke-width:0.27\" x=\"-158.32\" y=\"70.32\" width=\"16.176\" height=\"2.696\" /><rect transform=\"rotate(-90)\" class=\"hold\" style=\"stroke-width:0.27\" x=\"-165.501\" y=\"70.345\" width=\"1.73\" height=\"9.988\" /><path class=\"spr\" style=\"stroke-width:0.27\" d=\"m 71.698,168.668 1.684,0.232 3.945,-0.456 0.837,-0.201 c -0.437,-0.034 -1.002,-0.014 -1.429,-0.12 l -1.347,0.209 -1.587,0.186 -1.031,0.099 c 0,0.04 -1.07,0.051 -1.07,0.051 z\" /><path class=\"spr\" style=\"stroke-width:0.27\" d=\"m 71.731,166.986 1.994,0.135 3.232,-0.324 0.907,-0.19 0.527,-0.21 -1.353,-0.003 -0.301,0.045 -2.182,0.277 -2.062,0.225 v 0 z\" /><path class=\"spr\" style=\"stroke-width:0.27\" d=\"m 79.007,165.5 c 0,0 -0.405,0.635 -1.04,0.76 -0.636,0.125 -5.97,0.806 -6.276,0.722 -0.341,-0.094 -0.476,-0.529 -0.465,-0.687 0.012,-0.175 0.121,-0.386 0.309,-0.541 0.188,-0.155 0.456,-0.254 0.456,-0.254 z\" /><path class=\"spr\" style=\"stroke-width:0.27\" d=\"m 77.948,167.968 c 0,0 0.88,-0.287 0.971,-0.824 0.082,-0.487 -0.395,-0.794 -0.553,-0.743 -0.371,0.119 -0.5,0.206 -0.5,0.206 0,0 -0.686,0.152 -0.886,0.187 -0.2,0.035 -4.868,0.458 -5.151,0.56 -0.315,0.113 -0.564,0.307 -0.592,0.618 -0.036,0.39 0.225,0.574 0.425,0.68 0.2,0.106 3.397,-0.274 3.397,-0.274 z\" /><path class=\"spr\" style=\"stroke-width:0.27\" d=\"m 71.879,170.313 6.122,-0.758 c 0,0 0.916,-0.203 0.899,-0.698 -0.017,-0.494 -0.219,-0.623 -0.452,-0.638 -0.274,-0.018 -0.836,0.12 -1.128,0.215 -0.356,0.116 -5.115,0.562 -5.115,0.562 0,0 -0.949,0.125 -0.995,0.69 -0.054,0.656 0.669,0.626 0.669,0.626 z\" /><path class=\"spr\" style=\"stroke-width:0.27\" d=\"m 78.995,170.652 c 0,0 0.038,-0.315 -0.141,-0.512 -0.165,-0.181 -0.463,-0.242 -0.777,-0.237 -0.382,0.005 -1.033,0.033 -2.489,0.26 -1.457,0.227 -3.455,0.502 -3.455,0.502 z\" /><path class=\"spr\" style=\"stroke-width:0.27\" d=\"m 71.703,187.16 2.102,0.111 3.427,-0.324 0.962,-0.19 0.563,-0.23 -1.439,0.018 -0.319,0.045 -2.313,0.277 -2.187,0.225 v 0 z\" /><path class=\"spr\" style=\"stroke-width:0.27\" d=\"m 71.299,188.17 c 0,0 0.429,-0.635 1.103,-0.759 0.674,-0.125 6.33,-0.805 6.654,-0.722 0.362,0.094 0.504,0.529 0.493,0.686 -0.012,0.175 -0.128,0.386 -0.328,0.541 -0.2,0.155 -0.484,0.254 -0.484,0.254 z\" /><path class=\"spr\" style=\"stroke-width:0.27\" d=\"m 79.501,185.645 c 0,0 -0.429,0.635 -1.103,0.759 -0.674,0.125 -6.33,0.805 -6.654,0.722 -0.362,-0.094 -0.504,-0.529 -0.493,-0.686 0.013,-0.175 0.128,-0.386 0.328,-0.541 0.2,-0.155 0.484,-0.254 0.484,-0.254 z\" /><path class=\"hold\" style=\"stroke-width:0.27\" d=\"m 68.898,186.351 h 5.142 v 4.133 h 7.039 v -7.932 H 68.898 Z m 0,-12.201 h 12.182 v -3.486 h -9.985 l -0.749,-0.749 v -11.595 h -0.025 v -16.176 h -1.423 z\" />", "collar": "<rect transform=\"rotate(-90)\" class=\"col\" style=\"stroke-width:0.27\" x=\"-83.532\" y=\"84.412\" width=\"10.809\" height=\"3.847\" /><g transform=\"matrix(0,-0.12067091,0.12067091,0,295.1122,-627.32146)\" class=\"col\"><rect style=\"stroke-width:1.24\" x=\"-5884.637\" y=\"-1838.233\" width=\"78.088\" height=\"92.158\" /><path style=\"stroke-width:1.24\" d=\"m -5905.017,-1838.233 -12.205,14.687 v 77.47 h 32.584 l 0.147,-92.157 z m 98.467,0 v 92.157 h 30.263 v 13.343 h 29.934 l -0.103,-91.744 -13.756,-13.756 z\" /></g><g transform=\"matrix(0,-0.19009375,0.18688948,0,348.48732,-1071.7725)\" class=\"scr\"><path style=\"stroke-width:0.80\" d=\"m -6072.084,-1460.935 -2.634,5.651 h 25.881 25.881 l -2.634,-5.651 h -23.247 z\" /><path style=\"stroke-width:0.80\" d=\"m -6072.084,-1449.633 -2.634,-5.651 h 25.881 25.881 l -2.634,5.651 h -23.247 z\" /><path style=\"stroke-width:0.80\" d=\"m -6072.084,-1449.633 -2.634,5.651 h 25.881 25.881 l -2.634,-5.651 h -23.247 z\" /><path style=\"stroke-width:0.80\" d=\"m -6072.084,-1438.332 -2.634,-5.651 h 25.881 25.881 l -2.634,5.651 h -23.247 z\" /><path style=\"stroke-width:0.80\" d=\"m -6072.084,-1438.332 -2.634,5.651 h 25.881 25.881 l -2.634,-5.651 h -23.247 z\" /><path style=\"stroke-width:0.80\" d=\"m -6072.084,-1427.03 -2.634,-5.651 h 25.881 25.881 l -2.634,5.651 h -23.247 z\" /><path style=\"stroke-width:0.80\" d=\"m -6072.084,-1427.03 -2.634,5.651 h 25.881 25.881 l -2.634,-5.651 h -23.247 z\" /><path style=\"stroke-width:0.80\" d=\"m -6072.084,-1415.729 -2.634,-5.651 h 25.881 25.881 l -2.634,5.651 h -23.247 z\" /><path style=\"stroke-width:0.80\" d=\"m -6072.084,-1415.729 -2.634,5.651 h 25.881 25.881 l -2.634,-5.651 h -23.247 z\" /><path style=\"stroke-width:0.80\" d=\"m -6072.084,-1404.427 -2.634,-5.651 h 25.881 25.881 l -2.634,5.651 h -23.247 z\" /><path style=\"stroke-width:0.80\" d=\"m -6072.084,-1404.427 -2.634,5.651 h 25.881 25.881 l -2.634,-5.651 h -23.247 z\" /><path style=\"stroke-width:0.80\" d=\"m -6067.02,-1392.609 -7.698,-6.168 h 25.881 25.881 l -7.181,6.168 h -18.699 z\" /></g>", "sleeve": "<path class=\"slv\" style=\"stroke-width:0.27\" d=\"m 79.931,192.381 h 8.188 l 0.1,-28.357 h -3.395 v -5.467 h 3.414 l 0.022,-6.353 -0.282,-0.488 v -45.769 l 0.28,-0.486 V 83.532 h -3.847 v 5.151 h 1.961 v 3.461 h -1.961 V 105.911 l 0.661,0.662 v 43.222 h -2.596 l -1.398,1.897 v 21.143 h 1.061 v 10.709 h -1.061 v 6.94 h -1.148 z m 4.481,-119.657 h 3.847 v -3.015 h -3.847 z\" />", "sleeveO": "<circle transform=\"rotate(-90)\" class=\"oring\" style=\"stroke-width:0.27\" cx=\"-160.304\" cy=\"86.528\" r=\"1.744\" />", "flexO": "<ellipse transform=\"rotate(-90)\" class=\"oring\" style=\"stroke-width:0.27\" cx=\"-160.033\" cy=\"79.291\" rx=\"1.878\" ry=\"1.786\" />", "gmate": "<path class=\"sta\" style=\"stroke-width:.17\" d=\"m 66.761,80.072 v -3.956 h 7.058 v 3.956 z\" /><rect transform=\"rotate(-90)\" class=\"pin\" style=\"stroke-width:.17\" x=\"-76.115\" y=\"71.98\" width=\"2.365\" height=\"1.164\" /><path class=\"pin\" style=\"stroke-width:.17\" d=\"m 71.519,77.149 v -1.034 h 2.296 v 1.034 z\" /><rect transform=\"rotate(-90)\" class=\"pin\" style=\"stroke-width:.17\" x=\"-76.711\" y=\"71.748\" width=\"0.595\" height=\"1.606\" /><path transform=\"rotate(-90)\" class=\"oring\" style=\"stroke-width:.17\" d=\"m -77.442,65.72 a 0.762,0.58 0 0 1 -0.008,0.819 0.762,0.58 0 0 1 -1.078,-0.006 0.762,0.58 0 0 1 0.006,-0.819 0.762,0.58 0 0 1 1.078,0.004\" /><path transform=\"rotate(-90)\" class=\"oring\" style=\"stroke-width:.17\" d=\"m -75.075,70.253 a 0.586,0.622 0 0 1 -0.006,0.88 0.586,0.622 0 0 1 -0.829,-0.006 0.586,0.622 0 0 1 0.005,-0.88 0.586,0.622 0 0 1 0.829,0.005\" />", "gflex": "<path class=\"hold\" style=\"stroke-width:.17\" d=\"m 64.415,90.354 h 9.1e-5 v 1.248 h 1.614 v 0.422 h 1.896 v -0.422 h 3.766 v -1.248 h -5.315 v -4.956 h -1.962 z\" /><path class=\"rot\" style=\"stroke-width:.17\" d=\"m 64.43,85.213 h 2.104 v 5.141 h 3.909 V 89.129 H 71.565 V 83.943 h 0.715 1.256 v -3.151 h -1.256 v -0.721 h -5.294 v 0.761 h -2.556 z\" /><path transform=\"rotate(-90)\" class=\"oring\" style=\"stroke-width:.17\" d=\"m -89.333,70.665 a 0.568,0.575 0 0 1 -0.006,0.812 0.568,0.575 0 0 1 -0.802,-0.005 0.568,0.575 0 0 1 0.005,-0.812 0.568,0.575 0 0 1 0.802,0.004\" /><path class=\"hold\" style=\"stroke-width:.17\" d=\"m 66.036,99.595 0.85,0.889 h 4.805 4.752 v -7.249 h -1.601 v -2.609 h 1.601 v -4.81 h -4.752 v 7.712 H 66.886 66.036 Z\" /><path transform=\"rotate(-90)\" class=\"oring\" style=\"stroke-width:.17\" d=\"m -91.308,75.089 a 0.854,0.788 0 0 1 -0.009,1.115 0.854,0.788 0 0 1 -1.207,-0.008 0.854,0.788 0 0 1 0.007,-1.115 0.854,0.788 0 0 1 1.207,0.006\" /><path class=\"spr\" style=\"stroke-width:.17\" d=\"m 71.107,93.329 -0.467,0.073 -1.234,-0.179 -0.254,-0.027 -0.296,-0.014 0.515,-0.068 0.662,0.084 z\" /><path class=\"spr\" style=\"stroke-width:.17\" d=\"m 71.172,92.739 -0.604,0.083 -1.415,-0.164 -0.3,-0.072 c 0.157,-0.012 0.359,-0.005 0.513,-0.043 l 0.483,0.075 0.569,0.067 0.37,0.035 c 0,0.014 0.384,0.018 0.384,0.018 z\" /><path class=\"spr\" style=\"stroke-width:.17\" d=\"m 71.16,92.136 -0.715,0.048 -1.159,-0.116 -0.325,-0.068 -0.189,-0.075 0.485,-7.45e-4 0.108,0.016 0.783,0.099 0.74,0.081 v 0 z\" /><path class=\"spr\" style=\"stroke-width:.17\" d=\"m 68.55,91.603 c 0,0 0.145,0.228 0.373,0.272 0.228,0.045 2.141,0.289 2.251,0.259 0.122,-0.034 0.171,-0.19 0.167,-0.246 -0.004,-0.063 -0.043,-0.138 -0.111,-0.194 -0.068,-0.056 -0.164,-0.091 -0.164,-0.091 z\" /><path class=\"spr\" style=\"stroke-width:.17\" d=\"m 68.93,92.488 c 0,0 -0.316,-0.103 -0.348,-0.296 -0.03,-0.175 0.142,-0.285 0.198,-0.266 0.133,0.043 0.179,0.074 0.179,0.074 0,0 0.246,0.055 0.318,0.067 0.072,0.013 1.746,0.164 1.847,0.201 0.113,0.041 0.202,0.11 0.212,0.222 0.013,0.14 -0.081,0.206 -0.152,0.244 -0.072,0.038 -1.218,-0.098 -1.218,-0.098 z\" /><path class=\"spr\" style=\"stroke-width:.17\" d=\"m 71.092,93.329 -2.196,-0.272 c 0,0 -0.329,-0.073 -0.323,-0.25 0.006,-0.177 0.079,-0.223 0.162,-0.229 0.098,-0.007 0.3,0.043 0.405,0.077 0.128,0.042 1.835,0.201 1.835,0.201 0,0 0.34,0.045 0.357,0.247 0.019,0.235 -0.24,0.225 -0.24,0.225 z\" /><path class=\"spr\" style=\"stroke-width:.17\" d=\"m 68.554,93.451 c 0,0 -0.014,-0.113 0.051,-0.184 0.059,-0.065 0.166,-0.087 0.279,-0.085 0.137,0.002 0.37,0.012 0.893,0.093 0.523,0.081 1.239,0.18 1.239,0.18 z\" />"};
+/*ART-END*/
 
 var COMPONENTS = {
   flex: { title: "Flexible ring", text: ["This ring can move along the shaft. Springs or a bellows push it against the other ring.", "It can turn with the shaft, or it can stand still in the gland."] },
   mate: { title: "Fixed ring", text: ["This ring does not move along the shaft. One of the two rings turns, the other stands still."] },
   spring: { title: "Springs or bellows", text: ["With springs (type A) an O-ring must slide when the ring moves. Dirt can stop it.", "A bellows (types B and C) is spring and seal in one part. No O-ring has to slide."] },
   sleeve: { title: "Sleeve and collar", text: ["A cartridge has its own sleeve. The set screws in the collar hold it on the shaft.", "A component seal sits directly on the shaft and can damage it."] },
-  space: { title: "Between the two seals", text: ["Arrangement 2: a buffer with little or no pressure. It collects what the inner seal leaks.", "Arrangement 3: a barrier with more pressure than the product. So the product cannot leak out."] }
+  space: { title: "Between the two seals", text: ["Arrangement 2: a buffer liquid, nitrogen, or only the vapour of the leakage. Always with little or no pressure.", "Arrangement 3: a barrier with more pressure than the product. So the product cannot leak out."] }
 };
 
 /* Each step: title, text[], hl: components to highlight, s: conditions (what is not named is normal)
-   ty: type A B C, st: 1 = the flexible ring stands still, arr: arrangement, or: FB BB FF, comp: 1 = component seal, asm: 1 = show the assembly */
+   ty: type A B C, st: 1 = the flexible ring stands still, arr: arrangement, or: FB BB FF (only arrangement 3), bf: between the seals L liquid, G gas, N nothing, nc: 1 = the inner seal is a gas seal too (only with a containment seal), comp: 1 = component seal, asm: 1 = show the assembly */
 var CHAPTERS = [
   { name: "Overview", steps: [
     { title: "Four questions", s: { arr: 3 },
@@ -239,29 +250,45 @@ var CHAPTERS = [
     { title: "Arrangement 1", s: {},
       text: ["One seal. The small leakage goes to the air. This is good when the product is not dangerous."] },
     { title: "Arrangement 2", hl: ["space"], s: { arr: 2 },
-      text: ["Two seals with a buffer between them. The buffer has little or no pressure, so product leaks into it. The leakage is collected and can be watched."] },
+      text: ["Two seals. Between them there is little or no pressure, so product leaks outwards through the inner seal. The outer seal keeps it from the air, and the leakage is collected."] },
     { title: "Arrangement 3", hl: ["space"], s: { arr: 3 },
       text: ["Two seals with a barrier between them. The barrier has 1 to 1.7 bar more than the product. So barrier leaks into the product, and no product gets out."] }
   ]},
-  { name: "Three Orientations", steps: [
-    { title: "Face to back", s: { arr: 2 },
-      text: ["Both seals look the same way. This is normal for arrangement 2. In arrangement 3 the barrier is then inside the inner seal."] },
+  { name: "Inside Arrangement 2", steps: [
+    { title: "Always face to back", s: { arr: 2 },
+      text: ["Both seals look the same way: the back of the outer seal follows the face of the inner seal.", "This is the only orientation in arrangement 2. The difference is what fills the space between the seals."] },
+    { title: "Liquid buffer", hl: ["space"], s: { arr: 2 },
+      text: ["Both seals are wet. The buffer liquid lubricates and cools the outer seal and takes up the leakage of the inner seal. This is Plan 52."] },
+    { title: "Containment seal, no buffer", hl: ["space"], s: { arr: 2, bf: "N" },
+      text: ["The outer seal is a containment seal, a gas seal that runs dry. No buffer is supplied. The leakage of the inner seal becomes vapour and goes to the flare (Plan 76). If it stays liquid, it is drained (Plan 75)."] },
+    { title: "Containment seal, gas buffer", hl: ["space"], s: { arr: 2, bf: "G" },
+      text: ["Nitrogen enters near the containment seal (Plan 72). It flows to the vent in the middle and takes the leakage with it, so almost no product reaches the containment seal.", "The nitrogen pressure stays below the product pressure."] },
+    { title: "Two gas seals", s: { arr: 2, bf: "G", nc: 1 },
+      text: ["Some products turn to vapour before they reach the faces, or are a gas. Then the inner seal can be a gas seal too.", "Its faces do not touch, they run on a thin gas film. It leaks more than a wet seal, so the vent is important."] }
+  ]},
+  { name: "Inside Arrangement 3", steps: [
+    { title: "Face to back", s: { arr: 3 },
+      text: ["Only arrangement 3 has three orientations. Here both seals look the same way. At the inner seal, the product is outside and the barrier is inside."] },
     { title: "Back to back", s: { arr: 3, or: "BB" },
-      text: ["The springs are in the middle and the faces look outwards. This is common for pressurized seals. The barrier is outside both seals."] },
+      text: ["The springs are in the middle and the faces look outwards. The barrier is outside both seals."] },
     { title: "Face to face", s: { arr: 3, or: "FF" },
-      text: ["The faces look at each other, with a turning ring in the middle. The springs stand still. This is common for gas seals and for high speed."] }
+      text: ["The faces look at each other, with a turning ring in the middle. The springs stand still."] },
+    { title: "Gas barrier", hl: ["space"], s: { arr: 3, or: "FF", bf: "G" },
+      text: ["The barrier can also be a gas, normally nitrogen (Plan 74). The faces then do not touch: they run on a thin gas film.", "All three orientations are possible with liquid and with gas."] }
   ]},
   { name: "When a Seal Fails", steps: [
     { title: "A single seal", s: { f1: 1 },
       text: ["With one seal there is no second chance. The product goes straight to the air."] },
-    { title: "Arrangement 2", s: { arr: 2, f1: 1 },
+    { title: "Liquid buffer", s: { arr: 2, f1: 1 },
       text: ["The inner seal fails. The product fills the buffer space, but the outer seal holds it. The alarm of the plan gives time to stop the pump."] },
+    { title: "Containment seal", s: { arr: 2, bf: "N", f1: 1 },
+      text: ["The same failure with a containment seal. The pressure between the seals rises and gives the alarm. The containment seal holds the product until the pump is stopped."] },
     { title: "Arrangement 3", s: { arr: 3, b: 5 },
       text: ["Here the seals are good, but the barrier pressure is lost. Now the product is stronger and leaks into the barrier. That is why the pressure is watched."] }
   ]},
   { name: "Read the Name", steps: [
     { title: "The code of API 682", s: { arr: 3 },
-      text: ["3CW-FB: arrangement 3, contacting wet seals, face to back. Change the seal in the list and see how the code changes.", "FX after 1CW means a fixed throttle bushing, FL a floating one."] },
+      text: ["First the arrangement, then the seal: CW is contacting wet, NC is non-contacting. The end: FX or FL bushing (1), CW or CS outer seal (2), FB, BB or FF (3).", "CS is a containment seal. Change the seal in the list and watch the code."] },
     { title: "Three categories", s: {},
       text: ["Category 1: small chambers, up to 260 °C and 22 bar. Category 2: API 610 chambers, up to 400 °C and 42 bar.", "Category 3: as 2, but the whole seal is tested in the required liquid."] }
   ]},
@@ -271,18 +298,19 @@ var CHAPTERS = [
   ]},
   { name: "Summary", steps: [
     { title: "What to remember", s: { arr: 3, or: "BB" },
-      text: ["Type A has springs, B has a bellows, C is for hot products.", "Arrangement 1 is one seal, 2 has a buffer without pressure, 3 has a barrier with pressure. The higher pressure decides which way it leaks."] }
+      text: ["Type A has springs, B has a bellows, C is for hot products.", "Arrangement 1 is one seal. Arrangement 2 is always face to back: liquid buffer, or containment seal with or without gas.", "Arrangement 3 has a barrier with pressure, in three orientations."] }
   ]}
 ];
 
-var CAUSES = ["Single seal, type A", "Single seal, type B", "Single seal, type C", "Arrangement 2 with buffer", "Arrangement 3 with barrier liquid", "Arrangement 3, face to face, gas barrier"];
+var CAUSES = ["Single seal, type A", "Single seal, type B", "Single seal, type C", "Arrangement 2, liquid buffer", "Arrangement 2, containment seal", "Arrangement 3, barrier liquid", "Arrangement 3, face to face, gas barrier"];
 var CASES = [
   { s: { p: 30, t: 40 }, a: 0, clue: "Clean cooling water, 40 °C, 30 bar. A few drops are no problem.", why: "One seal is enough. The pressure is too high for a bellows, so springs are the right choice." },
   { s: { p: 8, t: 90, ty: "B" }, a: 1, clue: "Harmless but dirty and sticky liquid, 90 °C, 8 bar. Springs and sliding O-rings get stuck.", why: "A bellows has no sliding O-ring and no small springs that clog. O-rings are still fine at 90 °C." },
   { s: { p: 6, t: 320, ty: "C", st: 1 }, a: 2, clue: "Hot heavy oil, 320 °C, 6 bar. A single seal is allowed.", why: "O-rings cannot take 320 °C. Type C has graphite gaskets." },
-  { s: { p: 15, t: 30, arr: 2 }, a: 3, clue: "Light hydrocarbon. A little leakage is accepted, but it must be collected and watched.", why: "The buffer space collects the leakage and its system shows when the inner seal gets worse." },
-  { s: { p: 10, t: 60, arr: 3 }, a: 4, clue: "Very toxic liquid. No product may reach the air. Clean oil at higher pressure is available.", why: "The barrier liquid has more pressure than the product. So only clean oil can leak." },
-  { s: { p: 10, t: 40, arr: 3, or: "FF", gas: 1 }, a: 5, clue: "Dangerous product that must stay clean: no barrier liquid may get in. Clean nitrogen is available.", why: "Nitrogen as barrier. Dual gas seals are normally built face to face, see Plan 74." }
+  { s: { p: 12, t: 80, arr: 2 }, a: 3, clue: "Harmful liquid that does not evaporate, 80 °C. Little leakage is accepted, but it must be collected. The outer seal must run wet.", why: "The buffer liquid lubricates the outer seal and takes up the leakage. Its system shows when the inner seal gets worse." },
+  { s: { p: 15, t: 30, arr: 2, bf: "N" }, a: 4, clue: "Light hydrocarbon that turns to vapour in the air. A flare is available. No liquid system is wanted.", why: "The vapour goes to the flare, and the containment seal runs dry behind the inner seal." },
+  { s: { p: 10, t: 60, arr: 3 }, a: 5, clue: "Very toxic liquid. No product may reach the air. Clean oil at higher pressure is available.", why: "The barrier liquid has more pressure than the product. So only clean oil can leak." },
+  { s: { p: 10, t: 40, arr: 3, or: "FF", bf: "G" }, a: 6, clue: "Dangerous product that must stay clean: no barrier liquid may get in. Clean nitrogen is available.", why: "Nitrogen as barrier. Dual gas seals are normally built face to face, see Plan 74." }
 ];
 
 /* =========================================================================
@@ -307,115 +335,132 @@ var CASES = [
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
   // ---- model ----
-  var DEF = { ty: 'A', st: 0, arr: 1, or: 'FB', comp: 0, asm: 0, gas: 0, f1: 0, f2: 0, p: SEAL.p, b: null, t: SEAL.t, quiz: 0 };
+  var DEF = { ty: 'A', st: 0, arr: 1, or: 'FB', comp: 0, asm: 0, bf: 'L', nc: 0, f1: 0, f2: 0, p: SEAL.p, b: null, t: SEAL.t, quiz: 0 };
   var S = Object.assign({}, DEF), X = {}, paused = false, speed = 1, spin = 0;
   function dual() { return S.arr > 1; }
-  function normalB() { return S.arr === 3 ? S.p + SEAL.over : SEAL.buffer; }
+  function cont() { return S.arr === 2 && S.bf !== 'L'; }                                                     // containment seal
+  function normalB() { return S.arr === 3 ? S.p + SEAL.over : { L: SEAL.buffer, G: SEAL.gas, N: SEAL.vent }[S.bf]; }
+  function mid() { return S.b + (cont() && S.f1 ? Math.min(SEAL.rise, Math.max(0, S.p - S.b) / 2) : 0); }      // pressure between the seals
   function flow(dp, fail) { var a = Math.abs(dp); return (dp < 0 ? -1 : 1) * (fail ? 6 * Math.sqrt(a) : 0.0003 * a); }     // L/h, positive = outwards
   function calc() {
-    X.q1 = flow(dual() ? S.p - S.b : S.p, S.f1); X.q2 = dual() ? flow(S.b, S.f2) : 0;
-    X.mix = X.q1 > 0.1 ? 0.5 : X.q1 > 1e-5 ? 0.02 : 0;                                                       // share of product between the seals
+    X.b = mid(); X.q1 = flow(dual() ? S.p - X.b : S.p, S.f1); X.q2 = dual() ? flow(X.b, S.f2) : 0; if (S.nc && !S.f1) X.q1 *= 10;             // a gas seal leaks more than a wet seal (example)
+    X.mix = X.q1 <= 1e-5 ? 0 : S.arr === 2 && S.bf === 'N' ? 1 : X.q1 > 0.1 ? 0.5 : 0.02;                      // share of product between the seals
     X.out = dual() ? X.q2 * X.mix : X.q1;
   }
   function reset() { if (S.b === null) S.b = normalB(); Object.assign(X, { t: 0, asm: S.asm ? 0 : 9 }); calc(); }
   function model(dt) { X.t += dt; X.asm += dt; calc(); }
 
-  // ---- section. Drawing units: u = right of the pump flange, v = above the shaft; the group flips v ----
-  var C = { rot: '#5b7fc7', sta: '#e2b93b', slv: '#a9bfe3', hold: '#a9bfe3', g1: '#7b828a', g2: '#969da4', cas: '#666666', pr: '#e4502c', bu: '#8f7be0', gas: '#6ec389', air: '#eef6fb' };
+  // ---- section, built from the parts of the QB seal. Drawing units: u = along the shaft, + = atmospheric side; r = above the shaft ----
+  // q = distance from the face of a seal: the springs are at q < 0, the fixed ring at q > 0. d = -1 turns a seal round.
+  var C = { pr: '#e4502c', bu: '#8f7be0', gas: '#6ec389', vap: '#f0a650', air: '#eef6fb', cas: '#666666', ro: '#5b7fc7', st: '#e2b93b', st2: '#efd27a', ho: '#a9bfe3', g1: '#7b828a', g2: '#969da4' };
+  var NO = 'stroke="none"', V = {};
   function P(d, f, m) { return '<path d="' + d + '" fill="' + f + '" ' + (m || '') + '/>'; }
-  function B(x0, x1, v0, v1, f, m) { return '<rect x="' + Math.min(x0, x1).toFixed(1) + '" y="' + Math.min(v0, v1) + '" width="' + Math.abs(x1 - x0).toFixed(1) + '" height="' + Math.abs(v1 - v0) + '" fill="' + f + '" ' + (m || '') + '/>'; }
-  function O(x, v, r) { return '<circle cx="' + x + '" cy="' + v + '" r="' + r + '" fill="#111"/>'; }
-  var NO = 'stroke="none"';
-  // f = x of the face, v0 = height of the surface under the O-ring, d = 1: springs on the left, -1: on the right
-  function at(f, d) { return function (s) { return f - d * s; }; }
-  function poly(f, d, v0, pts, fill) { var X0 = at(f, d); return P('M' + pts.map(function (q) { return X0(q[0]) + ' ' + (v0 + q[1]); }).join(' L') + ' Z', fill); }
-  function pusher(f, v0, d, stat) {
-    var x = at(f, d), h = '', i, c = stat ? '#efd27a' : C.hold;
-    h += B(x(120), x(174), v0 + 7, v0 + 42, c) + B(x(28), x(160), v0 + 42, v0 + 48, c) + B(x(88), x(122), v0 + 9, v0 + 42, 'none', NO);
-    for (i = 0; i < 9; i++) { var a = x(95 + i * 8.4), e = x(99 + i * 8.4); h += '<path d="M' + a + ' ' + (v0 + 13) + ' L' + e + ' ' + (v0 + 38) + '" stroke="#4a525a" stroke-width="4"/><path d="M' + a + ' ' + (v0 + 13) + ' L' + e + ' ' + (v0 + 38) + '" stroke="#e3e7ea" stroke-width="2"/>'; }
-    h += B(x(86), x(91), v0 + 10, v0 + 41, c);
-    h += poly(f, d, v0, [[0, 34], [8, 34], [8, 41], [84, 41], [84, 13], [68, 13], [68, 1], [26, 1], [26, -6], [0, -6]], stat ? C.sta : C.rot);
-    return h + O(x(76), v0 + 6.5, 6.5);
+  function B(x0, x1, v0, v1, f, m) { return '<rect x="' + Math.min(x0, x1).toFixed(2) + '" y="' + Math.min(v0, v1).toFixed(2) + '" width="' + Math.abs(x1 - x0).toFixed(2) + '" height="' + Math.abs(v1 - v0).toFixed(2) + '" fill="' + f + '" ' + (m || '') + '/>'; }
+  function poly(p, f, m) { return P('M' + p.map(function (q) { return q[0].toFixed(2) + ' ' + q[1].toFixed(2); }).join('L') + 'Z', f, m); }
+  function gasket(x, v, hot, r) { r = r || 1.75; return hot ? B(x - r, x + r, v - r, v + r, '#15191d') : '<circle cx="' + x + '" cy="' + v + '" r="' + r + '" fill="#15191d"/>'; }
+  function qb(k) { return k.split(' ').map(function (n) { return ART[n]; }).join(''); }
+  // parts of the drawing at face position f, dr = higher on the shaft
+  function part(k, f, d, dr, cls) { return '<g class="' + (cls || '') + '" transform="translate(' + f + ' ' + (dr || 0) + ') scale(' + d + ' 1) matrix(0 -1 -1 0 133.905 88.3)">' + qb(k) + '</g>'; }
+  function wrap(f, d, dr, h) { return '<g transform="translate(' + f + ' ' + dr + ') scale(' + d + ' 1)">' + h + '</g>'; }
+  function pusher(f, d, dr, stat) { return part(stat ? 'flex flexO' : 'flex flexscr flexO', f, d, dr, stat ? 'stat' : '') + (stat ? wrap(f, d, dr, B(-48.9, -40, 7.3, 19.4, C.st2, NO) + '<path d="M-49 19.400H-40M-49 7.300H-40" stroke-width=".3"/>') : ''); }
+  function mating(f, d, dr, turns, hot) { return part(hot ? 'mate' : 'mate mateO', f, d, dr, turns ? 'turn' : '') + (hot ? wrap(f, d, dr, gasket(10.3, 14, 1)) : ''); }
+  function gsl(f) { return '<g transform="translate(' + f + ' 0) matrix(0 -1.56 -1.56 0 124.9 123.1)">' + ART.gflex + '</g>'; }          // gas seal, drawn in the same scale
+  function gslM(f) { return '<g transform="translate(' + f + ' 0) matrix(0 -1.56 -1.56 0 124.9 123.1)">' + ART.gmate + '</g>'; }
+  function bellows(f, d, stat, hot) {
+    var c = stat ? C.st : C.ro, z = 'M-11 8.6', i, n = 14, h = poly([[0, 6.7], [0, 13.4], [-2.6, 13.4], [-2.6, 16.8], [-11, 16.8], [-11, 7.9], [-6, 7.9], [-6, 6.7]], c);
+    for (i = 1; i <= n; i++) z += 'L' + (-11 - i * 25 / n).toFixed(2) + ' ' + (i % 2 ? 16.2 : 8.6);
+    h = P(z + (stat ? 'L-36 3.600H-.2V6.700Z' : 'L-36 7.700H-.2Z'), C.air, NO) + h + '<path d="' + z + '" fill="none" stroke="#3f474e" stroke-width=".75" stroke-linejoin="round"/>';
+    if (stat) h += B(-44, -36, 6.4, 21.6, C.st2) + gasket(-42.3, 19.2, hot, 1.6);
+    else h += B(-58, -36, 7.6, 19.4, C.ho) + gasket(-54.6, 9.3, hot);
+    return wrap(f, d, 0, h) + (stat ? '' : part('flexscr', f, d, 0));
   }
-  function bellows(f, v0, d, stat, hot) {
-    var x = at(f, d), c = stat ? C.sta : C.rot, a = stat ? 100 : 92, e = stat ? 196 : 170, h = '', z = 'M' + x(40) + ' ' + (v0 + 4), i, n = 14, w = (a - 40) / n;
-    for (i = 1; i <= n; i++) z += ' L' + x(40 + i * w).toFixed(1) + ' ' + (v0 + (i % 2 ? 31 : 4));
-    h += poly(f, d, v0, [[0, 32], [10, 32], [10, 36], [40, 36], [40, 0], [26, 0], [26, -4], [0, -4]], c) + '<path d="' + z + '" fill="none" stroke="#3f474e" stroke-width="2.4"/>';
-    h += B(x(a), x(e), v0, v0 + 40, c);
-    var s = stat ? e - 22 : e - 24, v = stat ? v0 + 33 : v0 + 7;
-    return h + (hot ? B(x(s - 8), x(s + 8), v - 7, v + 7, '#111') : O(x(s), v, 7));
+  function port(u, r0, c, plug) {                                      // drilled hole and thread, as in the drawing of the seal
+    return P('M' + (u - 3) + ' ' + r0 + 'V40.6L' + (u - 7.5) + ' 44V63.100H' + (u + 7.5) + 'V44L' + (u + 3) + ' 40.600V' + r0 + 'Z', c, NO) + '<path d="M' + (u - 7.500) + ' 48L' + (u - 8.400) + ' 63M' + (u + 7.500) + ' 48L' + (u + 8.400) + ' 63" stroke="#3f474e" stroke-width=".3" stroke-dasharray="1.600 1" fill="none"/>' +
+      (plug ? B(u - 7.3, u + 7.3, 50, 66, '#cfd5da') + B(u - 4, u + 4, 66, 70, '#b9c0c6') : '');
   }
-  function mating(f, v0, d, stat, hot) { var x = at(f, d); return B(x(-47), x(0), v0 - 4, v0 + 30, stat ? C.sta : C.rot) + (hot ? B(x(-34), x(-18), v0 + 17, v0 + 30.5, '#111') : O(x(-24), v0 + 23, 7.5)); }
-  function casing() { return P('M0 268 Q -60 234 -115 232 Q -190 234 -240 210 Q -318 176 -324 95 H -277 V 133 H 0 Z', C.cas) + B(-324, -254, 4, 133, C.g1); }
-  function plates(x, orange) {
-    return (orange ? B(x, x + 28, 40, 170, '#969da4') : '') + B(x + (orange ? 28 : 0), x + (orange ? 42 : 14), 26, 172, '#7b828a') + B(x + (orange ? 42 : 14), x + (orange ? 53 : 25), 88, 158, '#b9bfc4') + P('M' + (x + (orange ? 53 : 25)) + ' 84 H ' + (x + (orange ? 78 : 50)) + ' l 6 8 v 62 l -6 8 H ' + (x + (orange ? 53 : 25)) + ' Z', '#cfd5da');
-  }
-  function collar(x, v) { return B(x, x + 76, v, v + 38, '#6f8fc9') + P('M' + (x + 18) + ' ' + (v + 38) + ' H ' + (x + 54) + ' V 0 l -5 -6 l -7 6 l -6 -6 l -6 6 l -7 -6 l -5 6 Z', '#cfd5da'); }
-  function throttle() { var h = '', i; for (i = 0; i < 5; i++) h += '<path d="M' + (163 + i * 7) + ' 42 L ' + (167 + i * 7) + ' 72" stroke="#20282e" stroke-width="2.6"/>'; return h + B(198, 240, 36, 82, '#5f676e'); }
+  function pipe(u, c, dir) { return B(u - 3.6, u + 3.6, 63, 84, c, NO) + [68.5, 75.5].map(function (r) { return '<path d="M' + (u - 2.1) + ' ' + (r - dir * 1.2) + 'L' + u + ' ' + (r + dir * 1.2) + 'L' + (u + 2.1) + ' ' + (r - dir * 1.2) + '" fill="none" stroke="#1c2630" stroke-width=".8" stroke-opacity=".65"/>'; }).join(''); }
+  function casing(face, bore, wall, left) { return P('M' + face + ' ' + bore + 'V61Q' + (face - 22) + ' 60 ' + (face - 34) + ' 54Q' + (left + 3) + ' 47 ' + left + ' 30V3.600H' + wall + 'V' + bore + 'Z', C.cas); }
+  function midC() { return S.arr === 3 ? (S.bf === 'G' ? C.gas : C.bu) : S.bf === 'L' ? C.bu : S.bf === 'G' ? C.gas : C.vap; }
 
-  // groups: sleeve (a), flexible part (b), fixed ring (c), gland (d), collar (e); faces: where it leaks
+  // groups: sleeve (a), flexible part (b), fixed ring (c), gland (d), collar (e)
   function build() {
-    var g = { z: '', a: '', b: '', c: '', d: '', e: '' }, hot = S.ty === 'C', bel = S.ty !== 'A', bu = S.gas ? C.gas : C.bu, port = function (x0, x1, v0, v1, c) { return B(x0, x1, v0, v1, c, 'stroke-dasharray="5 3"'); };
+    var g = { z: '', a: '', b: '', c: '', d: '', e: '' }, hot = S.ty === 'C', bel = S.ty !== 'A', f, m = midC(), A = C.air, gl = 'class="gg"';
     if (!dual()) {
-      g.z = B(-277, S.st ? 92 : 62, 0, 133, C.pr, NO);
-      var sc = S.comp ? '#b3b3b3' : C.slv;
+      V = { k: 6.2, x: 720, f: [0], d: [1], dr: [0], sl: [50, 62, 0, 17], ways: [[[0, 17.500], [0, 4], [64, 4]]] };
+      g.z = B(-74, 24, 0, 24.4, C.pr, NO) + B(-115, -73, 0, 5, C.pr, NO) + casing(-21.2, 24.4, -74, -112);
       if (!S.st) {
-        g.a = P('M-200 0 V 56 H -128 V 48 H 26 L 34 33 H 362 V 0 Z', sc) + (S.comp ? '' : O(-165, 11, 11));
-        g.b = bel ? bellows(58, 48, 1, 0, hot) : pusher(58, 48, 1, 0);
-        g.c = mating(58, 48, 1, 1, hot);
-        g.d = B(58, 264, 30, 46, C.air, NO) + P('M0 250 H 240 V 88 H 157 V 46 H 107 V 80 H 58 V 104 H 0 Z', C.g2) + port(24, 96, 148, 250, C.pr) + P('M44 148 L 30 104 H 46 L 66 148 Z', C.pr) + throttle();
+        g.a = part(S.comp ? 'sleeve' : 'sleeve sleeveO', 0, 1, 0, S.comp ? 'bare' : '');
+        g.b = bel ? bellows(0, 1, 0, hot) : pusher(0, 1, 0, 0);
+        g.c = mating(0, 1, 0, 0, hot);
+        g.d = part('gland', 0, 1) + B(-16, 64, 0, 7.4, A, NO) + B(20.5, 40.1, 3.5, 11, A, NO) + B(23, 41, 5, 10.9, A, NO);
       } else {
-        g.a = P('M-200 0 V 92 H -87 V ' + (bel ? 74 : 78) + ' H -131 V 26 H 362 V 0 Z', C.slv) + O(-170, 11, 11);
-        g.c = mating(-84, bel ? 42 : 46, -1, 0, hot);
-        g.b = bel ? bellows(-84, 42, -1, 1, hot) : pusher(-84, 46, -1, 1);
-        g.d = B(-84, 264, 26, 44, C.air, NO) + P('M0 250 H 240 V 88 H 158 V 36 ' + (bel ? 'H 114 V 83 H 14 V 106' : 'H -34 V 46 H 92 V 104') + ' H -110 V 125 H 0 Z', C.g2) + port(24, 96, 148, 250, C.pr) + P('M30 148 L 2 126 H -40 V 106 H -24 V 117 H 8 L 52 148 Z', C.pr) + throttle();
-        g.swap = 1;
+        f = -34; V.f = [f]; V.d = [-1]; V.ways = [[[f, 17.5], [f, 4], [64, 4]]];
+        g.a = poly([[-62, 0], [-62, 19], [-38, 19], [-38, 16], [-55, 16], [-55, 3.5], [51, 3.5], [51, 5.4], [61, 5.4], [61, 0]], C.ho) + gasket(-58, 1.8, hot);
+        g.c = mating(f, -1, 0, 1, hot);
+        g.b = bel ? bellows(f, -1, 1, hot) : pusher(f, -1, 0, 1);
+        g.d = poly([[-21.2, 24.4], [-21.2, 63], [41.8, 63], [41.8, 5.8], [40.1, 5.8], [40.1, 10.9], [27, 10.9]].concat(bel ? [[10, 10.9], [10, 22.8]] : [[27, 4.6], [-18, 4.6], [-18, 7.5], [23.5, 7.5], [23.5, 22.8]], [[-26.6, 22.8], [-26.6, 24.4]]), C.g1, gl) +
+          B(-55, bel ? 10 : -18, 3.5, 6.6, A, NO) + B(bel ? 10 : -18, 64, 3.5, bel ? 10.9 : 4.6, A, NO) + B(27, 40, 4.600, 10.900, A, NO) + gasket(-19.6, 29.2, 0, 1.6);
       }
-      g.d += plates(240, 1); g.e = S.comp ? '' : collar(290, S.st ? 26 : 33);
-      if (!S.comp) return g;
-      g.b += B(-128, -104, 48, 58, '#cfd5da'); return g;
+      g.d += port(-1.8, 22.6, C.pr) + part('bush plate', 0, 1); if (!S.comp) g.e = part('collar', 0, 1); return g;
     }
-    var mid, out, v;
+    var cs = cont(), end = cs ? 20 : 32, g2, sh = end - 41.8, L, q = cs ? 0 : 4.2, qi = S.nc ? 3.6 : q, lf = cs ? -182 : -168;
+    V = { k: 4.8, x: cs ? 905 : 850, sl: [50.3 + sh, 61.800 + sh, 0, 17], lab: [], gi: S.nc };
     if (S.or === 'FB') {
-      g.z = B(-277, 0, 0, 133, C.pr, NO) + B(-132, 200, 30, 54, bu, NO) + B(-11, 200, 36, 108, bu, NO) + B(122, 264, 24, 42, C.air, NO);
-      g.a = P('M-238 0 V 67 H -152 V 51 H -94 L -86 36 H 166 L 172 24 H 345 V 0 Z', C.slv) + O(-194, 11, 10);
-      g.b = pusher(-58, 51, 1, 0) + pusher(198, 36, 1, 0); g.c = mating(-58, 51, 1, 1) + mating(198, 36, 1, 1);
-      mid = 'M0 250 H 43 V 107 H 15 V 62 H -11 V 82 H -58 V 104 H -62 V 133 H 0 Z'; out = 'M200 250 H 264 V 30 H 245 V 67 H 200 Z'; v = 24;
+      L = 90; V.f = [-L, 0]; V.d = [1, 1]; V.dr = [q, 0]; V.sp = [-62, 0, 20, 26]; V.nm = cs ? [[-100, 'inner seal'], [-8, 'containment seal']] : [[-108, 'inner seal'], [-18, 'outer seal']];
+      V.ways = [S.nc ? [[-L, 20], [-L, 6], [-58, 6], [-54, 22]] : [[-L, 17.5 + q], [-L, 3.95 + q], [-60, 3.95 + q], [-57.5, 22.5]], cs ? [[0, 20], [0, 6], [26, 6], [30, 5]] : [[0, 17.5], [0, 4], [54, 4]]];
+      g.z = B(-158, -68, 0, 24.4 + qi, C.pr, NO) + B(lf - 2, -157, 0, 5, C.pr, NO) + casing(-111.2, 24.4 + qi, -158, lf) + B(S.nc ? -99 : -106, -58, 3.3 + q, 8.8 + q, m, NO) + B(-61, 2, 3.5, 24.4, m, NO) + (S.nc ? B(-98.9, -96, 3.5, 11.4, m, NO) : '');
+      g.a = (cs ? poly([[S.nc ? -126 : -148.5, 0], [S.nc ? -126 : -148.5, 3.5]].concat(S.nc ? [] : [[-148.5, 8.4], [-141.5, 8.4], [-141.5, 7.5], [-106, 7.5], [-104, 3.5]], [[61.2 + sh, 3.5], [61.2 + sh, 0]]), C.ho) :
+        poly([[-148.5, 0], [-148.5, 12.6], [-141.5, 12.6], [-141.5, 11.7], [-106, 11.7], [-104, 7.5], [-16, 7.5], [-14.6, 3.5], [51.4, 3.5], [51.4, 0]], C.ho)) + gasket(S.nc ? -74 : -116, 1.8);
+      g.b = (S.nc ? gsl(-L) : pusher(-L, 1, q, 0)) + (cs ? gsl(0) : pusher(0, 1, 0, 0)); g.c = (S.nc ? gslM(-L) : mating(-L, 1, q, 0)) + (cs ? gslM(0) : mating(0, 1, 0, 0));
+      g.d = poly([[-111.2, 24.4 + qi], [-111.2, 63], [-60, 63]].concat(S.nc ? [[-60, 8.2], [-L + 6.2, 8.2], [-L + 6.2, 18.97], [-L + 1.8, 18.97], [-L + 1.8, 22.8 + qi]] : [[-60, 7.8 + q], [-69, 7.8 + q], [-69, 15.8 + q], [-87.4, 15.8 + q], [-88.8, 17.2 + q], [-88.8, 22.8 + q]], [[-116.6, 22.8 + qi], [-116.6, 24.4 + qi]]), C.g1, gl) + gasket(-109.6, 33.4, 0, 1.6) + port(-91.8, 22.6 + qi, C.pr) + pipe(-91.8, C.pr, -1);
+      V.lab.push([-86.5, 'flush']);
     } else if (S.or === 'BB') {
-      g.z = B(-277, 0, 0, 133, C.pr, NO) + B(-142, 200, 46, 108, bu, NO) + B(-207, -68, 26, 50, C.pr, NO) + B(-68, 126, 30, 50, bu, NO) + B(126, 264, 24, 50, C.air, NO);
-      g.a = P('M-238 0 V 28 H -120 L -112 45 H 170 L 178 28 H 345 V 0 Z', C.slv) + O(-194, 11, 10);
-      g.b = pusher(-144, 45, -1, 0) + pusher(202, 45, 1, 0); g.c = mating(-144, 45, -1, 1) + mating(202, 45, 1, 1);
-      mid = 'M10 250 H 43 V 107 H -142 V 76 H -191 V 48 H -207 V 130 H 10 Z'; out = 'M200 250 H 264 V 38 H 249 V 76 H 200 Z'; v = 28;
+      L = 114.5; V.f = [-L, 0]; V.d = [-1, 1]; V.dr = [0, 0]; V.sp = [-112, 0, 20, 26]; V.nm = [[-96, 'inner seal'], [-18, 'outer seal']]; V.ways = [[[-L, 17.5], [-L, 4], [-143, 4], [-148, 16]], [[0, 17.5], [0, 4], [54, 4]]];
+      g.z = B(-158, -100, 0, 32, C.pr, NO) + B(-170, -157, 0, 5, C.pr, NO) + casing(-111.2, 32, -158, -168) + B(-116, 2, 7.5, 24.4, m, NO);
+      g.a = poly([[-147, 0], [-147, 3.5], [-99.9, 3.5], [-98.5, 7.5], [-16, 7.5], [-14.6, 3.5], [51.4, 3.5], [51.4, 0]], C.ho) + gasket(-92, 1.8);
+      g.b = pusher(-L, -1, 0, 0) + pusher(0, 1, 0, 0); g.c = mating(-L, -1, 0, 0) + mating(0, 1, 0, 0);
+      g.d = B(-142, -98.5, 3.5, 7.4, C.pr, NO) + poly([[-111.2, 30.4], [-111.2, 63], [-60, 63], [-60, 24.4], [-115.7, 24.4], [-115.7, 17.2], [-117.1, 15.8], [-135.5, 15.8], [-135.5, 10.9], [-142, 10.9], [-142, 30.4]], C.g1, gl) + gasket(-109.6, 36, 0, 1.6);
     } else {
-      g.z = B(-277, 0, 0, 133, C.pr, NO) + B(-200, 210, 46, 108, bu, NO) + B(-214, -20, 26, 50, C.pr, NO) + B(30, 264, 26, 50, C.air, NO);
-      g.a = P('M-238 0 V 28 H 345 V 0 Z', C.slv) + O(-194, 11, 10);
-      g.b = pusher(-20, 46, 1, 1) + pusher(30, 46, -1, 1); g.c = B(-20, 30, 28, 84, C.rot) + O(5, 31.5, 5);
-      mid = 'M10 250 H 43 V 107 H -198 V 46 H -86 V 37 H -214 V 130 H 10 Z'; out = 'M200 250 H 264 V 37 H 96 V 46 H 208 V 100 H 200 Z'; v = 28; g.swap = 1;
+      V.f = [-50, -30]; V.d = [1, -1]; V.dr = [0, 0]; V.ring = 1; V.sp = [-106, 26, 20, 26]; V.nm = [[-72, 'inner seal'], [-8, 'outer seal']]; V.ways = [[[-50, 17.5], [-50, 4], [-117, 4], [-123, 16]], [[-30, 17.5], [-30, 4], [54, 4]]];
+      g.z = B(-158, -105, 0, 32, C.pr, NO) + B(-170, -157, 0, 5, C.pr, NO) + casing(-111.2, 32, -158, -168) + B(-108, 28, 7.5, 24.4, m, NO);
+      g.a = poly([[-122, 0], [-122, 3.5], [51.4, 3.5], [51.4, 0]], C.ho) + gasket(-64, 1.75);
+      g.b = pusher(-50, 1, 0, 1) + pusher(-30, -1, 0, 1); g.c = B(-50, -30, 3.7, 16, C.ro) + gasket(-40, 5.2, 0, 1.5);
+      g.d = B(-118, -50, 3.5, 4.6, C.pr, NO) + B(-66, -50, 3.5, 7, C.pr, NO) + B(-30, -14, 3.5, 7, A, NO) +
+        poly([[-111.2, 30.4], [-111.2, 63], [-60, 63], [-60, 24.4], [-107.500, 24.4], [-107.500, 7.5], [-66, 7.5], [-66, 4.6], [-114, 4.6], [-114, 30.4]], C.g1, gl) + gasket(-109.6, 36, 0, 1.6);
     }
-    g.d = P(mid, C.g1) + P('M55 250 H 200 V 107 H 55 Z', C.g2) + port(130, 200, 107, 250, bu) + P(out, C.g2) + O(6, 145, 6) + O(49, 145, 6) + plates(264, 0); g.e = collar(284, v);
+    if (cs) g2 = [[end, 63], [end, 8.2], [6.2, 8.2], [6.2, 18.97], [1.8, 18.97], [1.8, 24.4]];
+    else if (S.or === 'FF') g2 = [[end, 63], [end, 4.6], [-14, 4.6], [-14, 7.5], [27.5, 7.5], [27.5, 24.4]];
+    else g2 = [[end, 63], [end, 5.8], [21, 5.8], [21, 15.8], [2.6, 15.8], [1.2, 17.2], [1.2, 24.4]];
+    g.z += S.or === 'FF' ? '' : cs ? B(-8.9, end, 3.5, 8.2, A, NO) + B(-8.9, -6, 3.5, 11.4, A, NO) : B(-16, 40, 3.5, 7.4, A, NO);
+    g.d += poly([[-60, 63]].concat(g2, [[-60, 24.4]]), C.g2, gl) + gasket(-60, 33.4, 0, 1.6) + (cs ? '' : B(S.or === 'FF' ? -14 : -15, 54, 3.5, S.or === 'FF' ? 4.6 : 5.8, A, NO)) + (cs || S.or === 'FF' ? '' : B(-15.900, -.2, 3.5, 7, A, NO)) + part('plate', sh, 1);
+    g.e = part('collar', sh, 1);
+    var w = S.arr === 3 ? 'barrier' : 'buffer', pa = cs ? [-8, -34] : [-46, -19];
+    g.d += port(pa[0], 24.2, m, cs && S.bf === 'N') + port(pa[1], 24.2, cs ? C.vap : m) + (cs && S.bf === 'N' ? '' : pipe(pa[0], m, -1)) + (S.arr === 3 && S.bf === 'G' ? '' : pipe(pa[1], cs ? C.vap : m, 1));
+    if (S.arr === 3 && S.bf === 'G') g.d += port(pa[1], 24.2, m, 1);
+    V.lab.push([pa[0] + 5.5, S.bf === 'L' ? w + ' in' : cs && S.bf === 'N' ? 'closed' : 'nitrogen']); V.lab.push([cs ? -58 : pa[1] + 5.5, cs ? 'vent or drain' : S.bf === 'L' ? w + ' out' : 'closed']);
     return g;
   }
+  function X_(u) { return V.x + V.k * u; } function Y_(r) { return 548 - V.k * r; }
   var lastKey = '', G = {};
   function ease(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
   function drawSection() {
-    var key = [S.ty, S.st, S.arr, S.or, S.comp, S.gas].join();
+    var key = [S.ty, S.st, S.arr, S.or, S.comp, S.bf, S.nc].join();
     if (key !== lastKey) {
       lastKey = key; var g = build();
       // gland first, then sleeve and rings (stationary springs sit in the gland)
-      $('sec').innerHTML = g.z + casing() + ['d', 'a', 'c', 'b', 'e'].map(function (k) { return '<g data-g="' + k + '">' + g[k] + '</g>'; }).join('');
+      $('sec').setAttribute('transform', 'translate(' + V.x + ' 548) scale(' + V.k + ' ' + -V.k + ')');
+      $('sec').innerHTML = g.z + ['d', 'a', 'c', 'b', 'e'].map(function (k) { return '<g data-g="' + k + '">' + g[k] + '</g>'; }).join('');
+      $('pLab').innerHTML = ''; each(V.lab || [], function (l) { label($('pLab'), X_(l[0]), 172, l[1], 'start', '#1c2630', 14, 600); });
+      each(V.nm || [], function (l) { var w = l[1].length * 7.2 + 18; el('rect', { x: X_(l[0]) - w / 2, y: 562, width: w, height: 22, rx: 6, fill: '#fff', opacity: .88 }, $('pLab')); label($('pLab'), X_(l[0]), 578, l[1], 'middle', '#1c2630', 13.5, 600); });
       each($('sec').querySelectorAll('[data-g]'), function (e) { G[e.dataset.g] = e; });
     }
     var t = X.asm, m = S.comp ? { a: 1, b: ease(t / 2.5), c: ease((t - 2.2) / 2.5), d: ease((t - 2.2) / 2.5), e: 1 } : null, q = ease(t / 4);
-    Object.keys(G).forEach(function (k) { var off = 430 * (1 - (m ? m[k] : q)); G[k].setAttribute('transform', off > 0.01 ? 'translate(' + off.toFixed(1) + ' 0)' : ''); });
+    Object.keys(G).forEach(function (k) { var off = 760 / V.k * (1 - (m ? m[k] : q)); G[k].setAttribute('transform', off > 0.01 ? 'translate(' + off.toFixed(2) + ' 0)' : ''); });
   }
   function ready() { return X.asm > (S.comp ? 4.8 : 4); }
 
   // ---- drops: ways through the seals in drawing units, from the outer diameter of the face inwards ----
-  function ways() {
-    if (!dual()) return [S.st ? [[-84, 90], [-84, 31], [285, 30]] : [[58, 92], [58, 39], [285, 37]]];
-    return S.or === 'FB' ? [[[-58, 96], [-58, 41], [4, 42], [60, 98]], [[198, 84], [198, 28], [274, 27]]] :
-      S.or === 'BB' ? [[[-144, 92], [-144, 34], [-230, 34], [-240, 90]], [[202, 92], [202, 33], [274, 32]]] : [[[-20, 96], [-20, 32], [-232, 32], [-242, 90]], [[30, 96], [30, 32], [274, 31]]];
-  }
+  function ways() { return V.ways || []; }
   // outward flow of the inner seal runs along the way for FB and single seals, against it for BB and FF (product is inside there)
   function drive(i) { var q = i ? X.q2 : X.q1; return (i === 0 && dual() && S.or !== 'FB') ? -q : q; }
   var drops = [], dAcc = [0, 0];
@@ -423,14 +468,14 @@ var CASES = [
     var w = ways();
     w.forEach(function (_, i) {
       var q = drive(i), a = Math.abs(q); dAcc[i] += (S.quiz && !solved || !ready() || a < 1e-5 ? 0 : clamp(1.4 + 2.6 * Math.log(1 + 40 * a) / Math.LN10, 0.8, 13)) * dt;
-      while (dAcc[i] > 1) { dAcc[i] -= 1; if (drops.length < 160) { var pr = i ? X.mix >= 0.5 : X.q1 > 0; drops.push({ s: 0, v: 0.8 + 0.4 * Math.random(), i: i, back: q < 0, el: el('circle', { r: a > 0.5 ? 5 : 4, fill: pr ? '#e4502c' : '#6a55c8', stroke: '#fff', 'stroke-width': 1.3 }, $('drops')) }); } }
+      while (dAcc[i] > 1) { dAcc[i] -= 1; if (drops.length < 160) { var pr = i ? X.mix >= 0.5 : X.q1 > 0; drops.push({ s: 0, v: 0.8 + 0.4 * Math.random(), i: i, back: q < 0, el: el('circle', { r: a > 0.5 ? 5 : 4, fill: pr ? (i && cont() ? C.vap : C.pr) : S.bf === 'L' ? '#6a55c8' : '#2f9a5c', stroke: '#fff', 'stroke-width': 1.3 }, $('drops')) }); } }
     });
     drops = drops.filter(function (d) {
-      d.s += 65 * d.v * dt; var p = w[d.i], s = d.s, k, L; if (!p) { d.el.remove(); return false; } if (d.back) p = p.slice().reverse();
+      d.s += 95 / V.k * d.v * dt; var p = w[d.i], s = d.s, k, L; if (!p) { d.el.remove(); return false; } if (d.back) p = p.slice().reverse();
       for (k = 1; k < p.length; k++) { L = Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]); if (s <= L) break; s -= L; }
       if (k === p.length) { d.el.remove(); return false; }
       var x = p[k - 1][0] + (p[k][0] - p[k - 1][0]) * s / L, v = p[k - 1][1] + (p[k][1] - p[k - 1][1]) * s / L;
-      d.el.setAttribute('cx', (548 + 1.5 * x).toFixed(1)); d.el.setAttribute('cy', (548 - 1.5 * v).toFixed(1)); return true;
+      d.el.setAttribute('cx', X_(x).toFixed(1)); d.el.setAttribute('cy', Y_(v).toFixed(1)); return true;
     });
   }
   function clearDrops() { drops.forEach(function (d) { d.el.remove(); }); drops = []; }
@@ -451,21 +496,22 @@ var CASES = [
   // ---- choices ----
   var CH = [
     ['Assembly', 'comp', [[1, 'single parts'], [0, 'cartridge']]], ['Type', 'ty', [['A', 'A springs'], ['B', 'B bellows'], ['C', 'C hot']]], ['The flexible ring', 'st', [[0, 'turns'], [1, 'stands still']]],
-    ['Arrangement', 'arr', [[1, '1 single'], [2, '2 buffer'], [3, '3 barrier']]], ['Orientation of two seals', 'or', [['FB', 'face to back'], ['BB', 'back to back'], ['FF', 'face to face']]]
+    ['Arrangement', 'arr', [[1, '1 single'], [2, '2 no pressure'], [3, '3 pressure']]], ['Between the two seals', 'bf', [['L', 'liquid'], ['G', 'gas'], ['N', 'no buffer']]], ['Inner seal in front of a containment seal', 'nc', [[0, 'wet seal'], [1, 'gas seal']]], ['Orientation of two seals', 'or', [['FB', 'face to back'], ['BB', 'back to back'], ['FF', 'face to face']]]
   ];
   CH.forEach(function (q) {
-    var d = document.createElement('div'); d.innerHTML = '<div class="lbl" style="font-size:13px;color:#5b6875;margin-top:7px">' + q[0] + '</div><div class="seg"></div>'; var s = d.lastChild; q.el = s;
+    var d = document.createElement('div'); d.innerHTML = '<div class="lbl" style="font-size:13px;color:#5b6875;margin-top:5px">' + q[0] + '</div><div class="seg"></div>'; var s = d.lastChild; q.el = s;
     q[2].forEach(function (o) { var b = document.createElement('button'); b.textContent = o[1]; b.className = 'cb'; b.onclick = function () { pick(q[1], o[0]); }; s.appendChild(b); }); $('parts').appendChild(d);
   });
   var code = document.createElement('div'); code.id = 'codeBox'; $('parts').appendChild(code);
   function pick(k, v) {
-    S[k] = v; S.gas = 0;
-    if (k === 'arr') { S.b = normalB(); S.f2 = 0; if (v > 1) { S.comp = 0; S.ty = 'A'; S.st = 0; } }
+    S[k] = v; if (S.arr !== 3) S.or = 'FB'; if (S.arr !== 2 && S.bf === 'N') S.bf = 'L'; if (k === 'bf') S.b = normalB();
+    if (!cont()) S.nc = 0;
+    if (k === 'arr') { S.nc = 0; if (v < 2) S.bf = 'L'; S.b = normalB(); S.f2 = 0; if (v > 1) { S.comp = 0; S.ty = 'A'; S.st = 0; } }
     if (k === 'comp') { if (v) { S.arr = 1; S.ty = 'A'; S.st = 0; } X.asm = 0; } else X.asm = 9;
     if (k === 'ty' || k === 'st') S.comp = 0;
     clearDrops(); setHighlights([]);
   }
-  function can(k) { return k === 'or' ? dual() : k === 'ty' || k === 'st' ? !dual() : true; }
+  function can(k, v) { return k === 'or' ? S.arr === 3 || S.arr === 2 && v === 'FB' : k === 'nc' ? cont() : k === 'bf' ? dual() && (v !== 'N' || S.arr === 2) : k === 'ty' || k === 'st' ? !dual() : true; }
   each(['p', 'b', 't'], function (k) { $(k).oninput = function () { S[k] = +this.value; }; });
   $('bIn').onclick = function () { S.f1 = S.f1 ? 0 : 1; }; $('bOut').onclick = function () { S.f2 = S.f2 ? 0 : 1; };
   $('bReset').onclick = function () { S.p = SEAL.p; S.t = SEAL.t; S.f1 = S.f2 = 0; S.b = normalB(); };
@@ -496,9 +542,9 @@ var CASES = [
   // ---- (i) buttons and highlights ----
   var activeInfo = null;
   function boxes() {                                        // [left, right, bottom, top] in drawing units
-    if (!dual()) return S.st ? { flex: [-86, 2, 36, 92], mate: [-136, -80, 36, 84], spring: [-4, 118, 40, 98], sleeve: [286, 368, 20, 70] } : { flex: [-32, 62, 38, 94], mate: [54, 110, 38, 84], spring: [-120, -24, 46, 100], sleeve: [286, 370, 26, 76] };
-    return S.or === 'FB' ? { flex: [-146, -54, 42, 96], mate: [-62, -6, 42, 86], spring: [-236, -142, 54, 104], sleeve: [280, 364, 20, 66], space: [12, 204, 36, 112] } :
-      S.or === 'BB' ? { flex: [-148, -56, 36, 92], mate: [-195, -140, 36, 80], spring: [-60, 118, 48, 98], sleeve: [280, 364, 22, 70], space: [-142, 204, 86, 112] } : { flex: [-108, -16, 36, 92], mate: [-24, 34, 26, 88], spring: [-200, -104, 46, 98], sleeve: [280, 364, 22, 70], space: [-198, 204, 90, 112] };
+    var f = V.f[0], d = V.d[0], r = V.dr[0], q = function (a, b, lo, hi) { var x = f + d * a, y = f + d * b; return [Math.min(x, y), Math.max(x, y), lo + r, hi + r]; };
+    if (V.gi) return { flex: q(-16, 0, 8, 22.6), spring: q(-33, -16, 4, 20), mate: q(0, 6.5, 8, 19.5), sleeve: V.sl, space: V.sp };
+    var o = { flex: S.ty === 'A' ? q(-30, 0, 6, 17.8) : q(-11, 0, 6, 17.8), spring: S.ty === 'A' ? q(-57, -30, 7, 20) : q(-37, -10, 7, 18), mate: V.ring ? [-50, -30, 3.5, 16.5] : q(0, 21, 4, 16.3), sleeve: V.sl }; if (V.sp) o.space = V.sp; return o;
   }
   Object.keys(COMPONENTS).forEach(function (k) {
     var c = COMPONENTS[k], b = document.createElement('button');
@@ -506,14 +552,14 @@ var CASES = [
     stage.appendChild(b); c.btn = b;
   });
   function setHighlights(list) {
-    var g = $('highlights'), bx = boxes(); g.innerHTML = '';
-    each(list || [], function (k) { var r = bx[k]; if (r) el('rect', { x: 548 + 1.5 * r[0], y: 548 - 1.5 * r[3], width: 1.5 * (r[1] - r[0]), height: 1.5 * (r[3] - r[2]), rx: 10, fill: 'none', stroke: '#0a86c8', 'stroke-width': 4, 'class': 'hl' }, g); });
+    drawSection(); var g = $('highlights'), bx = boxes(); g.innerHTML = '';
+    each(list || [], function (k) { var r = bx[k]; if (r) el('rect', { x: X_(r[0]), y: Y_(r[3]), width: V.k * (r[1] - r[0]), height: V.k * (r[3] - r[2]), rx: 10, fill: 'none', stroke: '#0a86c8', 'stroke-width': 4, 'class': 'hl' }, g); });
   }
   function placeInfo() {
     var bx = boxes();
     each(Object.keys(COMPONENTS), function (k) {
       var b = COMPONENTS[k].btn, r = bx[k]; b.style.display = r && !S.quiz && ready() ? '' : 'none'; if (!r) return;
-      b.style.left = (548 + 0.75 * (r[0] + r[1])).toFixed(0) + 'px'; b.style.top = (548 - (k === 'sleeve' ? 1.5 * r[3] + 16 : k === 'space' ? 1.5 * (r[3] + 14) : k === 'mate' ? 1.5 * r[2] - 4 : 0.75 * (r[2] + r[3]))).toFixed(0) + 'px';
+      b.style.left = X_((r[0] + r[1]) / 2).toFixed(0) + 'px'; b.style.top = (k === 'sleeve' ? Y_(r[3]) - 16 : k === 'space' ? Y_(r[3]) - 10 : Y_((r[2] + r[3]) / 2)).toFixed(0) + 'px';
     });
   }
 
@@ -580,41 +626,43 @@ var CASES = [
     if (!ready()) return S.comp ? ['The parts go on one by one', 'Ring and springs first, then the gland with the fixed ring. Each position is set by hand.', 2] : ['One piece slides on', 'Sleeve, seal and gland come as one tested unit. Then the collar is tightened.', 0];
     if (!dual()) return S.f1 ? ['Product goes to the air', 'There is no second seal to hold it.', 1] : ['One seal', 'The small leakage goes to the air.', 0];
     if (S.arr === 2) {
-      if (S.f1 && S.f2) return ['Both seals have failed', 'Product runs through the buffer space to the air.', 1];
-      if (S.f1) return ['The outer seal holds the product', S.b > S.p ? 'Buffer runs into the pump.' : 'The buffer system fills up and gives an alarm.', 2];
-      if (S.b > S.p) return ['The buffer pressure is too high', 'It is above the product. Arrangement 2 is not made for this.', 2];
-      return S.f2 ? ['Only the inner seal holds', 'Buffer is lost to the air. Repair it soon.', 2] : ['Leakage is collected', 'Product leaks into the buffer and not to the air.', 0];
+      var cs = cont();
+      if (S.f1 && S.f2) return ['Both seals have failed', 'Product runs through the space between the seals to the air.', 1];
+      if (S.b > S.p) return ['Too much pressure between the seals', 'It is above the product. Arrangement 2 is not made for this.', 2];
+      if (S.f1) return cs ? ['The containment seal holds the product', 'The pressure between the seals rises and gives an alarm.', 2] : ['The outer seal holds the product', 'The buffer system fills up and gives an alarm.', 2];
+      if (S.f2) return cs ? ['The containment seal leaks', S.bf === 'G' ? 'Mostly nitrogen goes to the air. Repair it soon.' : 'Product vapour goes to the air. Repair it soon.', S.bf === 'G' ? 2 : 1] : ['Only the inner seal holds', 'Buffer is lost to the air. Repair it soon.', 2];
+      return !cs ? ['Leakage is collected', 'Product leaks into the buffer and not to the air.', 0] : S.bf === 'G' ? ['Nitrogen carries the leakage away', 'It goes to the flare. The containment seal runs dry in nitrogen.', 0] : ['The leakage goes to the flare', 'It becomes vapour between the seals. The containment seal runs dry.', 0];
     }
     if (S.b <= S.p) return ['The barrier pressure is too low', 'Product leaks into the barrier and makes it dirty.', 1];
     if (S.f1 || S.f2) return ['The barrier is lost quickly', (S.f1 ? 'It runs into the product' : 'It runs to the air') + (S.f1 && S.f2 ? ' and to the air.' : '.') + ' Product still stays in the pump.', 2];
-    return ['No product gets out', S.gas ? 'Only nitrogen passes the faces, into the product and to the air.' : 'Only clean barrier passes the faces, into the product and to the air.', 0];
+    return ['No product gets out', S.bf === 'G' ? 'Only nitrogen passes the faces, into the product and to the air.' : 'Only clean barrier passes the faces, into the product and to the air.', 0];
   }
   function render(dt) {
     spin = (spin + dt * (ready() ? 160 : 0)) % 60; $('spinR').setAttribute('transform', 'translate(0 ' + (-spin).toFixed(1) + ')');
     if (!S.quiz || solved) drawSection();
     placeInfo();
-    var v = verdict(), d2 = dual(), kind = S.arr === 3 ? 'barrier' : 'buffer'; text('vT', v[0]); text('vS', v[1]); $('vT').style.color = ['#22693d', '#d0321d', '#b36b00'][v[2]];
-    var cd = d2 ? (S.arr === 2 ? '2CW-CW' : S.gas ? '3NC-' + S.or : '3CW-' + S.or) : S.comp ? 'not API 682' : S.ty === 'C' ? '1CW-FL' : '1CW-FX';
-    ro('vK', cd); ro('vP', S.p.toFixed(1) + ' barg'); ro('vB', d2 ? S.b.toFixed(1) + ' barg' : 'one seal', d2 && (S.arr === 3 ? S.b <= S.p : S.b > S.p));
+    var v = verdict(), d2 = dual(), gas = S.bf === 'G', kind = S.arr === 3 ? 'barrier' : S.bf === 'L' ? 'buffer' : gas ? 'nitrogen' : 'vapour'; text('vT', v[0]); text('vS', v[1]); $('vT').style.color = ['#22693d', '#d0321d', '#b36b00'][v[2]];
+    var cd = d2 ? (S.arr === 2 ? (cont() ? S.nc ? '2NC-CS' : '2CW-CS' : '2CW-CW') : gas ? '3NC-' + S.or : '3CW-' + S.or) : S.comp ? 'not API 682' : S.ty === 'C' ? '1CW-FL' : '1CW-FX';
+    ro('vK', cd); ro('vP', S.p.toFixed(1) + ' barg'); ro('vB', d2 ? X.b.toFixed(1) + ' barg' : 'one seal', d2 && (S.arr === 3 ? S.b <= S.p : S.b > S.p || cont() && S.f1));
     ro('vO', ready() ? leakT(Math.max(0, X.out)) : '-', X.out > 0.1); ro('vI', d2 ? leakT(Math.max(0, X.q1)) : 'one seal', d2 && X.q1 > 0 && (S.arr === 3 || X.q1 > 0.1)); ro('vJ', d2 ? leakT(Math.max(0, -X.q1)) : 'one seal', d2 && X.q1 < -0.1);
     // pressure columns
-    var mx = Math.max(S.p, d2 ? S.b : 0, 5) * 1.15, H0 = 190, hs = [S.p, d2 ? S.b : 0, 0], cs = [C.pr, S.gas ? C.gas : C.bu, '#cfe3f0'];
+    var mx = Math.max(S.p, d2 ? X.b : 0, 5) * 1.15, H0 = 190, hs = [S.p, d2 ? X.b : 0, 0], cs = [C.pr, midC(), '#cfe3f0'];
     COL.forEach(function (c, i) { var h = Math.max(i === 2 ? 3 : 2, H0 * hs[i] / mx); c.r.setAttribute('y', (1010 - h).toFixed(1)); c.r.setAttribute('height', h.toFixed(1)); c.r.setAttribute('fill', cs[i]); c.v.textContent = i === 2 ? '0 barg' : i === 1 && !d2 ? 'no second seal' : hs[i].toFixed(1) + ' barg'; c.v.setAttribute('font-size', i === 1 && !d2 ? 13 : 16); c.v.setAttribute('y', Math.max(838, 1002 - h)); });
     COL[1].n.textContent = d2 ? kind : '-';
     ARW.forEach(function (a, i) { var q = i ? X.q2 : X.q1, x = i ? 362 : 207, s = q < 0 ? -1 : 1, y = 915; a.setAttribute('d', !d2 && i ? '' : Math.abs(q) < 1e-6 ? '' : 'M' + (x - s * 13) + ' ' + (y - 5) + ' H ' + x + ' V ' + (y - 13) + ' L ' + (x + s * 14) + ' ' + y + ' L ' + x + ' ' + (y + 13) + ' V ' + (y + 5) + ' H ' + (x - s * 13) + ' Z'); a.setAttribute('fill', Math.abs(q) > 0.1 ? '#d0321d' : '#1c2630'); });
-    var L = d2 ? ['Inner seal: ' + (X.q1 > 0 ? 'product into the ' + kind : kind + ' into the product') + ', ' + leakT(Math.abs(X.q1)), 'Outer seal: ' + kind + ' to the air, ' + leakT(X.q2), 'Product to the air: ' + leakT(Math.max(0, X.out))] : ['The seal: product to the air, ' + leakT(X.q1), '', ''];
+    var L = d2 ? ['Inner seal: ' + (X.q1 > 0 ? (cont() ? 'product to the space between' : 'product into the ' + kind) : kind + ' into the product') + ', ' + leakT(Math.abs(X.q1)), 'Outer seal: ' + kind + ' to the air, ' + leakT(X.q2), 'Product to the air: ' + leakT(Math.max(0, X.out))] : ['The seal: product to the air, ' + leakT(X.q1), '', ''];
     LN.forEach(function (e, i) { var t = ready() ? L[i] : ''; if (e.textContent !== t) e.textContent = t; });
     TYPES.forEach(function (t, i) { var bad = S.t > t.t ? 'too hot (' + t.t + ' °C)' : S.p > t.p ? 'too much pressure (' + t.p + ' bar)' : ''; FIT[i].t.textContent = bad || 'fits'; FIT[i].t.setAttribute('fill', bad ? '#d0321d' : '#22693d'); FIT[i].bg.setAttribute('stroke', S.ty === t.k ? '#0a86c8' : '#dfe5ea'); FIT[i].bg.setAttribute('stroke-width', S.ty === t.k ? 2.5 : 1); });
     var ti = TYPES.filter(function (t) { return t.k === S.ty; })[0], nofit = S.t > ti.t || S.p > ti.p;
-    if (PL.textContent !== PLANS[S.arr]) PL.textContent = PLANS[S.arr];
+    if (PL.textContent !== PLANS[d2 ? S.arr + S.bf : 1]) PL.textContent = PLANS[d2 ? S.arr + S.bf : 1];
     var h = (nofit ? '<i class="bad">type ' + S.ty + ' does not fit</i>' : '') + (X.out > 0.1 ? '<i class="bad">product to the air</i>' : d2 && S.arr === 3 && S.b <= S.p ? '<i class="bad">barrier too low</i>' : d2 && Math.abs(X.q1) > 0.1 ? '<i class="bad">inner seal leaks</i>' : d2 && X.q2 > 0.1 ? '<i class="bad">outer seal leaks</i>' : ''); if (!h) h = '<i>no alarm</i>';
     $('pills').style.display = S.quiz && !solved ? 'none' : ''; if ($('pills').innerHTML !== h) $('pills').innerHTML = h;
-    CH.forEach(function (q) { each(q.el.children, function (b, i) { b.classList.toggle('on', S[q[1]] === q[2][i][0] && can(q[1])); b.disabled = !can(q[1]) || S.quiz; }); });
-    var cx = d2 ? '<b>' + cd + '</b>' + (S.arr === 2 ? 'arrangement 2, two contacting wet seals' : 'arrangement 3, ' + (S.gas ? 'non-contacting' : 'contacting wet') + ' seals, ' + { FB: 'face to back', BB: 'back to back', FF: 'face to face' }[S.or]) : S.comp ? '<b>component seal</b>not covered by API 682' : '<b>' + cd + '</b>arrangement 1, contacting wet seal, ' + (S.ty === 'C' ? 'floating' : 'fixed') + ' throttle bushing';
+    CH.forEach(function (q) { each(q.el.children, function (b, i) { var ok = can(q[1], q[2][i][0]); b.classList.toggle('on', S[q[1]] === q[2][i][0] && ok); b.disabled = !ok || S.quiz; }); });
+    var cx = d2 ? '<b>' + cd + '</b>' + (S.arr === 2 ? 'arrangement 2, ' + (S.nc ? 'non-contacting' : 'contacting wet') + ' inner seal, ' + (cont() ? 'containment seal outside' : 'contacting wet outer seal') : 'arrangement 3, ' + (gas ? 'non-contacting' : 'contacting wet') + ' seals, ' + { FB: 'face to back', BB: 'back to back', FF: 'face to face' }[S.or]) : S.comp ? '<b>component seal</b>not covered by API 682' : '<b>' + cd + '</b>arrangement 1, contacting wet seal, ' + (S.ty === 'C' ? 'floating' : 'fixed') + ' throttle bushing';
     if (code.innerHTML !== cx) code.innerHTML = cx;
-    text('bufT', S.arr === 3 ? 'barrier' : 'buffer'); $('bufK').style.display = d2 ? '' : 'none'; $('bufC').style.background = S.gas ? C.gas : C.bu;
+    text('bufT', S.arr === 3 ? (gas ? 'nitrogen barrier' : 'barrier') : S.bf === 'N' ? 'product vapour' : kind); $('bufK').style.display = d2 ? '' : 'none'; $('bufC').style.background = midC();
     each(['p', 'b', 't'], function (k) { $(k).value = S[k]; }); $('b').disabled = !d2; $('bOut').disabled = !d2; $('bIn').textContent = d2 ? 'inner seal fails' : 'the seal fails'; $('bIn').classList.toggle('on', !!S.f1); $('bOut').classList.toggle('on', !!S.f2);
-    text('pTxt', S.p.toFixed(1) + ' barg'); text('bTxt', d2 ? S.b.toFixed(1) + ' barg' : 'one seal'); text('tTxt', S.t + ' °C');
+    text('pTxt', S.p.toFixed(1) + ' barg'); text('bTxt', d2 ? X.b.toFixed(1) + ' barg' : 'one seal'); text('tTxt', S.t + ' °C');
     moveDrops(dt);
   }
 

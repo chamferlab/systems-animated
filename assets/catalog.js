@@ -822,16 +822,17 @@ window.CATALOG = /*CATALOG-START*/
     "summary": "Choose cartridge or single parts, type A, B or C, arrangement 1, 2 or 3 and the orientation. The section, the pressures and the leakage change with your choice.",
     "description": [
       "Mechanical seals look very different, but four questions are enough to sort them: cartridge or single parts, which type, one seal or two, and which way two seals look.",
-      "Choose the seal and see it in section. Change the pressure in the seal chamber and between the seals, let a seal fail, and see which way it leaks. Then choose the right seal for six services.",
+      "Choose the seal and see it in section. Change the pressure in the seal chamber and between the seals, let a seal fail, and see which way it leaks. Then choose the right seal for seven services.",
       "This animation is built in SVG and JavaScript. Limits and leakage are simplified examples, not design data."
     ],
     "keyPoints": [
       "A cartridge seal is put together and tested before it goes to the pump.",
       "Type A has springs and a sliding O-ring, type B a metal bellows, type C a bellows with graphite gaskets for hot products.",
       "Arrangement 1 is one seal.",
-      "Arrangement 2 has a buffer with little or no pressure: product leaks into the buffer.",
+      "Arrangement 2 has little or no pressure between the seals and is always face to back: with a liquid buffer, or with a containment seal with or without nitrogen.",
+      "A containment seal runs dry. The inner seal in front of it can be a wet seal (2CW-CS) or a gas seal (2NC-CS).",
       "Arrangement 3 has a barrier with more pressure than the product: barrier leaks into the product.",
-      "Two seals can stand face to back, back to back or face to face.",
+      "Only arrangement 3 has three orientations: face to back, back to back or face to face.",
       "When the barrier pressure is lost, product leaks into the barrier."
     ],
     "chapters": [
@@ -839,7 +840,8 @@ window.CATALOG = /*CATALOG-START*/
       "Parts or Cartridge",
       "Three Types",
       "Three Arrangements",
-      "Three Orientations",
+      "Inside Arrangement 2",
+      "Inside Arrangement 3",
       "When a Seal Fails",
       "Read the Name",
       "Choose the Seal",
@@ -867,7 +869,11 @@ window.CATALOG = /*CATALOG-START*/
       "face to face",
       "buffer",
       "barrier",
-      "dual seal"
+      "dual seal",
+      "containment seal",
+      "2CW-CW",
+      "2CW-CS",
+      "2NC-CS"
     ],
     "added": "2027-01-01"
   },

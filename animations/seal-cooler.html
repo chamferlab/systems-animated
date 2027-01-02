@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seal Cooler</title>
+<!-- Hand-built SVG + JavaScript. Wording and example values: CONTENT block of the <script>. -->
+<style>
+  :root {
+    --info-bg: #d3ebf8; --info-title: #0a86c8; --text: #1c2630; --muted: #8f9aa4;
+    --metal: #9aa1a8; --metal-dark: #6b737b; --metal-light: #d6dade; --accent: #0a86c8;
+  }
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  body { font-family: "Fira Sans", "Segoe UI", system-ui, -apple-system, Ubuntu, sans-serif; color: var(--text); }
+  #stage {
+    position: absolute; left: 50%; top: 50%; width: 1980px; height: 1080px;
+    transform-origin: 0 0; user-select: none;
+  }
+  #art { position: absolute; inset: 0; width: 1980px; height: 1080px; }
+  .title { position: absolute; left: 40px; top: 26px; font-size: 40px; font-weight: 600; font-style: italic; color: var(--info-title); }
+  .title small { display: block; font-size: 20px; font-weight: 500; color: var(--text); font-style: italic; margin-top: -2px; }
+
+  /* seal chamber readout */
+  .card {
+    box-sizing: border-box; position: absolute; left: 1150px; top: 130px; width: 390px; padding: 12px 14px 12px;
+    background: #f4f7f9; border: 1px solid #dfe5ea; border-radius: 10px; font-size: 14px;
+  }
+  .card .lbl { color: #5b6875; font-size: 13px; }
+  .card .big { font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .bar { position: relative; height: 10px; border-radius: 5px; margin: 10px 0 4px;
+    background: linear-gradient(90deg, #2f7fd8 15%, #d6e2ec 30%, #f1a03c 50%, #e2412b 80%); }
+  .bar .tsat { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #1c2630; }
+  .bar .dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+    background: #fff; border: 3px solid #1c2630; transition: left .1s linear; }
+  .scale { margin-top: 8px; display: flex; justify-content: space-between; font-size: 11px; color: #5b6875; }
+  .margin { margin-top: 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .margin.bad { color: #d0321d; }
+  .note { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* chapter menu */
+  .menu { position: absolute; left: 1580px; top: 130px; border-left: 3px solid #c9cfd4; padding-left: 16px; }
+  .menu button {
+    display: block; background: none; border: 0; padding: 7px 0; font: inherit; font-size: 21px; font-weight: 600;
+    color: var(--muted); cursor: pointer; text-align: left;
+  }
+  .menu button:hover { color: #4f5a64; }
+  .menu button.on { color: var(--text); }
+
+  /* caption / info box */
+  .caption {
+    box-sizing: border-box; position: absolute; left: 1560px; top: 420px; width: 380px; min-height: 280px; padding: 16px 18px 18px;
+    background: var(--info-bg); border-radius: 12px; font-size: 16px; line-height: 1.45;
+  }
+  .caption h3 { margin: 0 0 8px; color: var(--info-title); font-size: 19px; }
+  .caption p { margin: 0 0 8px; }
+  .caption .close { position: absolute; right: 10px; top: 8px; border: 0; background: none; font-size: 22px; cursor: pointer; color: #4f5a64; }
+  .caption .stepno { font-size: 12px; color: #4f6f86; margin-bottom: 2px; }
+  .nav { position: absolute; left: 1560px; top: 980px; width: 380px; display: flex; justify-content: space-between; align-items: center; }
+  .nav button {
+    width: 60px; height: 60px; border-radius: 50%; border: 4px solid #1c2630; background: #fff; cursor: pointer;
+    display: grid; place-items: center; box-shadow: 0 2px 0 #9aa1a8;
+  }
+  .nav button:disabled { opacity: .25; cursor: default; }
+  .tri { width: 0; height: 0; border-top: 12px solid transparent; border-bottom: 12px solid transparent; }
+  .tri.r { border-left: 19px solid #1c2630; margin-left: 5px; }
+  .tri.l { border-right: 19px solid #1c2630; margin-right: 5px; }
+  .nav .lbl { font-size: 15px; color: var(--muted); font-weight: 600; }
+
+  /* (i) buttons */
+  .info {
+    position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+    border: 2.5px solid var(--accent); background: #fff; color: var(--accent); font: italic 700 18px Georgia, serif;
+    cursor: pointer; display: grid; place-items: center; padding: 0; transition: transform .12s;
+  }
+  .info:hover { transform: scale(1.15); }
+  .info.on { background: var(--accent); color: #fff; }
+
+  .tag { position: absolute; font-size: 14px; color: #5b6875; font-weight: 600; pointer-events: none; }
+  .ro { fill: #5cff7a; font: 600 20px ui-monospace, "DejaVu Sans Mono", monospace; font-variant-numeric: tabular-nums; pointer-events: none; }
+  .ro.alarm { fill: #ff6b57; }
+  .gas-label { font-size: 14px; font-weight: 700; fill: #5b6875; }
+
+  @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: .85; } }
+  .hl { animation: pulse 1.4s ease-in-out infinite; pointer-events: none; }
+  .card .row { display: flex; justify-content: space-between; align-items: baseline; margin: 3px 0; }
+  .card .row b { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .card input[type=range] { width: 100%; margin: 4px 0 2px; accent-color: var(--accent); }
+  .slab { display: flex; justify-content: space-between; font-size: 13px; color: #5b6875; margin-top: 9px; }
+  .slab b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .mode { position: absolute; left: 690px; top: 36px; display: flex; border: 2px solid var(--accent); border-radius: 22px; overflow: hidden; }
+  .mode button { border: 0; background: #fff; color: var(--accent); font: inherit; font-size: 17px; font-weight: 600; padding: 9px 20px; cursor: pointer; }
+  .mode button.on { background: var(--accent); color: #fff; }
+  .sig { fill: none; stroke: #0a86c8; stroke-width: 2.5; stroke-dasharray: 9 6; }
+  .imp { fill: none; stroke: #5b6875; stroke-width: 3; }
+  .bub { fill: #fff; stroke: #1c2630; stroke-width: 2.5; }
+  .bt { font-size: 15px; font-weight: 700; text-anchor: middle; fill: #1c2630; }
+  .sm { font-size: 14px; font-weight: 600; fill: #5b6875; }
+  .mode { left: 640px; top: 30px; }
+  .mode button { font-size: 16px; padding: 8px 16px; }
+  .px { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #5b6875; margin-top: 10px; }
+  .px button { border: 1.5px solid var(--accent); background: #fff; color: var(--accent); font: inherit; font-weight: 600; border-radius: 12px; padding: 2px 12px; cursor: pointer; }
+  .px button.on { background: var(--accent); color: #fff; }
+  .panel { box-sizing: border-box; position: absolute; left: 1150px; top: 560px; width: 390px; padding: 12px 14px; background: #f4f7f9; border: 1px solid #dfe5ea; border-radius: 10px; }
+  .panel h4 { margin: 0 0 8px; font-size: 14px; color: #1c2630; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tile { border-radius: 6px; background: #dfe5ea; color: #7c8791; font-size: 13px; font-weight: 600; text-align: center; padding: 9px 4px; line-height: 1.25; }
+  .tile.warn { background: #ffb02e; color: #1c2630; } .tile.trip { background: #d0321d; color: #fff; }
+  .read { margin-top: 10px; font-size: 14.5px; line-height: 1.4; min-height: 82px; }
+  .read b { display: block; font-size: 16px; }
+  .pt path { stroke: #1c2630; stroke-width: 1.3; vector-effect: non-scaling-stroke; } .pt .crk { fill: none; stroke: #8a0f00; stroke-width: 3; stroke-linejoin: round; }
+  .menu { top: 116px; } .menu button { font-size: 20px; padding: 5px 0; }
+  .px { margin-top: 7px; } .slab { margin-top: 7px; }
+  .ax { font-size: 12px; fill: #5b6875; }
+  .card { padding: 8px 14px 9px; } .card input[type=range] { margin: 2px 0 0; } .slab { margin-top: 5px; } .px { margin-top: 6px; } .px button { padding: 2px 10px; }
+  .panel { top: 500px; height: 236px; } .panel h4 span { font-weight: 500; color: #5b6875; } .tile { padding: 6px 4px; } .tile.ok { background: #bfe8cd; color: #1c2630; } .read { margin-top: 8px; min-height: 0; }
+  .menu button { padding: 4px 0; } .caption { top: 440px; }
+  .panel { top: 448px; height: 292px; } .panel .score { float: right; font-weight: 500; color: #5b6875; }
+  .fnd { font-size: 14px; line-height: 1.35; margin-bottom: 7px; } .fnd b { display: block; color: #5b6875; font-size: 12.5px; } .fnd ul { margin: 0; padding-left: 17px; } .fnd.hint { margin-top: 14px; font-size: 15px; }
+  .newc { position: absolute; right: 14px; bottom: 10px; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font: inherit; font-size: 14px; font-weight: 600; padding: 5px 16px; cursor: pointer; }
+  .srcs { box-sizing: border-box; position: absolute; left: 1150px; top: 752px; width: 390px; height: 304px; padding: 10px 14px; background: #f4f7f9; border: 1px solid #dfe5ea; border-radius: 10px; } .srcs h4 { margin: 0 0 7px; font-size: 14px; }
+  .srcs button { display: block; width: 100%; margin-bottom: 4px; height: 28px; text-align: left; border: 1.5px solid #c9d3db; border-radius: 6px; background: #fff; color: var(--text); font: inherit; font-size: 14px; font-weight: 600; padding: 0 10px; cursor: pointer; }
+  .srcs button:hover { border-color: var(--accent); } .srcs button.on { background: var(--accent); border-color: var(--accent); color: #fff; } .srcs button.no { background: #f6dcd8; border-color: #d0321d; color: #8a2a1c; text-decoration: line-through; }
+  .card.off { opacity: .35; pointer-events: none; }
+  .mode { left: 640px; top: 28px; } .panel { top: 372px; height: 262px; } .srcs { top: 648px; height: 408px; }
+  .cmp { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; } .cmp th { font-size: 12.5px; color: #5b6875; font-weight: 600; text-align: right; padding: 3px 6px; } .cmp td { text-align: right; padding: 8px 6px; border-top: 1px solid #dfe5ea; font-weight: 600; } .cmp td:first-child { text-align: left; } .cmp td span { font-size: 12.5px; } .cmp .cur td { background: #d3ebf8; }
+  div.newc { user-select: none; }
+  .card { top: 122px; } .panel { top: 424px; height: 258px; } .srcs { top: 694px; height: 362px; } .panel h4, .srcs h4 { font-size: 15px; }
+  .seg { display: inline-flex; gap: 4px; } .px { margin-top: 7px; }
+  .cmp td { padding: 6px 6px; } .cmp th.cur, .cmp td.cur { background: #d3ebf8; } .cmp td.bad { color: #d0321d; }
+  .srcs button { height: 31px; margin-bottom: 5px; } .msg { font-size: 15px; line-height: 1.45; } .msg b { display: block; font-size: 17px; margin-bottom: 3px; }
+  .lab { font-size: 14px; font-weight: 600; fill: #3b4752; } .ld { stroke: #7b868f; stroke-width: 1.3; fill: none; }
+</style>
+<script src="../assets/anim-bridge.js"></script>
+</head>
+<body>
+<div id="stage">
+<svg id="art" viewBox="0 0 1980 1080" xmlns="http://www.w3.org/2000/svg" aria-label="Section of a seal cooler with two coils, the same cooler drawn as a straight tube, and the temperatures along the tube">
+  <defs>
+    <linearGradient id="gPl" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#6b737b"/><stop offset=".3" stop-color="#a9b0b7"/><stop offset="1" stop-color="#5f676e"/></linearGradient>
+    <linearGradient id="gTb" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#8d959c"/><stop offset=".35" stop-color="#eef1f3"/><stop offset="1" stop-color="#7b838a"/></linearGradient>
+    <clipPath id="cPlot"><rect x="604" y="330" width="490" height="356"/></clipPath>
+    <clipPath id="cWall"><rect x="574" y="806" width="176" height="142" rx="6"/></clipPath>
+  </defs>
+
+  <!-- cooler in section: centre line x = 250, coils at radius 105 and 155 -->
+  <g id="cooler">
+    <rect x="57" y="330" width="386" height="534" fill="#dfe4e8"/>
+    <g id="water"></g>
+    <rect x="186" y="330" width="128" height="534" fill="#eef1f3"/>
+    <g id="wdots"></g>
+    <!-- coil separator: closed at the top, open at the bottom -->
+    <g fill="#5b656e"><rect x="118" y="338" width="4" height="496"/><rect x="378" y="338" width="4" height="496"/></g>
+    <!-- casings -->
+    <g fill="#a9b0b7" stroke="#3b444c" stroke-width="1.300"><rect x="45" y="338" width="13" height="524"/><rect x="442" y="338" width="13" height="524"/><rect x="178" y="338" width="10" height="524"/><rect x="312" y="338" width="10" height="524"/></g>
+    <!-- end plates and centre bolt -->
+    <g stroke="#3b444c" stroke-width="1.300">
+      <path d="M38 300 H462 V346 H442 V340 H322 V362 H178 V340 H58 V346 H38 Z" fill="url(#gPl)"/>
+      <path d="M38 900 H462 V854 H442 V860 H322 V838 H178 V860 H58 V854 H38 Z" fill="url(#gPl)"/>
+      <rect x="238" y="268" width="24" height="664" fill="url(#gTb)"/><rect x="220" y="274" width="60" height="26" rx="3" fill="#c9cfd5"/><path d="M240 274 V300 M260 274 V300" stroke-width="1"/><rect x="220" y="900" width="60" height="26" rx="3" fill="#c9cfd5"/><path d="M240 900 V926 M260 900 V926" stroke-width="1"/>
+    </g>
+    <g fill="#1c2630"><rect x="49" y="346" width="9" height="9" rx="2"/><rect x="442" y="346" width="9" height="9" rx="2"/><rect x="178" y="353" width="8" height="8" rx="2"/><rect x="314" y="353" width="8" height="8" rx="2"/><rect x="49" y="845" width="9" height="9" rx="2"/><rect x="442" y="845" width="9" height="9" rx="2"/><rect x="178" y="839" width="8" height="8" rx="2"/><rect x="314" y="839" width="8" height="8" rx="2"/></g>
+    <!-- drain plug of the water side -->
+    <g stroke="#3b444c" stroke-width="1.300"><rect x="395" y="862" width="20" height="40" fill="#c9cfd5"/><rect x="389" y="900" width="32" height="15" rx="2" fill="#c9cfd5"/></g>
+    <g id="pipes"></g><g id="coil"></g>
+    <g id="bub"></g>
+  </g>
+  <g id="chips"></g>
+  <g id="labs">
+    <path class="ld" d="M443 590 H490"/><text class="lab" x="494" y="595">casing</text>
+    <path class="ld" d="M420 444 H490"/><text class="lab" x="494" y="449">outer coil</text>
+    <path class="ld" d="M370 513 H490"/><text class="lab" x="494" y="518">inner coil</text>
+    <path class="ld" d="M380 660 H490"/><text class="lab" x="494" y="665">separator</text>
+    <path class="ld" d="M421 908 H490"/><text class="lab" x="494" y="913">drain</text>
+  </g>
+  <text class="sm" x="250" y="958" text-anchor="middle">SEAL COOLER IN SECTION</text>
+  <text x="40" y="984" font-size="14" fill="#3b4752" id="sec1">Product in the coils, cooling water around them.</text>
+  <text x="40" y="1004" font-size="14" fill="#3b4752" id="sec2">The water flows against the product along the whole coil.</text>
+
+  <!-- the same cooler as one straight tube, on the same axis as the chart -->
+  <g id="strip"><text class="sm" x="604" y="122">THE SAME COOLER, DRAWN AS ONE STRAIGHT TUBE</text>
+    <g id="sW"></g><g id="sP"></g>
+    <g fill="none" stroke="#3b444c"><rect x="604" y="150" width="490" height="116" rx="4" stroke-width="4"/><path d="M604 188 H1094 M604 228 H1094" stroke="#6b737b" stroke-width="5"/></g>
+    <g id="sH"></g><g id="sC"></g>
+    <g font-size="14" font-weight="700" fill="#1c2630"><text x="598" y="213" text-anchor="end">product</text><text id="sA" x="598" y="173" text-anchor="end">water</text></g>
+  </g>
+
+  <!-- temperatures along the tube -->
+  <g id="chart"><text x="604" y="306" font-size="16" font-weight="700" fill="#1c2630">Temperature along the tube, °C</text>
+    <g id="gC"></g>
+    <g clip-path="url(#cPlot)"><path id="cA" fill="#f6b73c" opacity=".18"/><path id="cP" fill="none" stroke="#e4502c" stroke-width="4.500"/><path id="cW" fill="none" stroke="#1593cf" stroke-width="4.500"/><path id="cX" fill="none" stroke="#1c2630" stroke-width="1.800" stroke-dasharray="6 5"/></g>
+    <g id="cL" font-size="15" font-weight="700"></g>
+  </g>
+
+  <!-- Q = U x A x dT -->
+  <g id="eq"><rect x="560" y="738" width="550" height="318" rx="10" fill="#f7f9fb" stroke="#e3e8ec" stroke-width="1.500"/>
+    <text x="574" y="764" font-size="16" font-weight="700" fill="#1c2630">Heat removed: Q = U × A × ΔT</text>
+    <g font-size="15" font-weight="700" fill="#1c2630"><text x="574" y="796">U: how easily heat passes</text><text x="774" y="796">A: surface</text><text x="904" y="796">ΔT: mean difference</text></g>
+    <g clip-path="url(#cWall)" id="wall"><rect x="574" y="806" width="70" height="142" fill="#f0886c"/><rect x="644" y="806" width="26" height="142" fill="#a9b0b7"/><rect x="670" y="806" width="80" height="142" fill="#8fd0ee"/><rect id="wS" x="670" y="806" width="0" height="142" fill="#b08a5a"/><path id="wT" fill="none" stroke="#1c2630" stroke-width="3"/></g><rect x="574" y="806" width="176" height="142" rx="6" fill="none" stroke="#c9cfd4"/>
+    <g font-size="12" font-weight="700" fill="#1c2630"><text x="580" y="941">product</text><text x="746" y="941" text-anchor="end">water</text><text id="wSl" x="676" y="822" fill="#5a3d12"></text></g>
+    <g id="aT"></g><g id="dT"></g>
+    <g font-size="20" font-weight="700" fill="#1c2630"><text id="vU" x="574" y="978"></text><text id="vA" x="774" y="978"></text><text id="vD" x="904" y="978"></text></g>
+    <path d="M574 992 H1096" stroke="#dfe5ea" stroke-width="1.500"/><text x="574" y="1032" font-size="17" font-weight="700" fill="#1c2630">Heat removed</text><rect x="704" y="1014" width="270" height="22" rx="4" fill="#e6ebef"/><rect id="qB" x="704" y="1014" width="0" height="22" rx="4" fill="#e4502c"/><text id="vQ" x="1096" y="1033" text-anchor="end" font-size="22" font-weight="700" fill="#1c2630"></text>
+  </g>
+  <!-- exercise: measured values on the normal curves, and the two flows -->
+  <g id="qz" display="none"><text x="604" y="150" font-size="20" font-weight="700" fill="#1c2630">Read the instruments</text><path d="M604 180 H650" stroke="#8f9aa4" stroke-width="4"/><text x="662" y="186" font-size="16" fill="#1c2630">lines: normal operation</text><circle cx="612" cy="212" r="8" fill="#e4502c" stroke="#fff" stroke-width="2"/><circle cx="634" cy="212" r="8" fill="#1593cf" stroke="#fff" stroke-width="2"/><text x="662" y="218" font-size="16" fill="#1c2630">dots: measured now, product and water</text><g id="qD"></g>
+    <rect x="560" y="738" width="550" height="172" rx="10" fill="#f7f9fb" stroke="#e3e8ec" stroke-width="1.500"/><text x="574" y="764" font-size="16" font-weight="700" fill="#1c2630">Flows, L/min</text><g id="qF"></g></g>
+  <g id="anim"></g><g id="highlights"></g>
+</svg>
+
+<div class="title">Seal Cooler<small>Counter-current and co-current flow</small></div>
+<div class="mode" id="mode"></div>
+<div class="card" id="card">
+  <div class="slab"><label for="s_ti">Product temperature at the inlet</label><b id="t_ti">-</b></div>
+  <input type="range" id="s_ti" min="60" max="200" step="5">
+  <div class="slab"><label for="s_qp">Product flow</label><b id="t_qp">-</b></div>
+  <input type="range" id="s_qp" min="2" max="30" step="1">
+  <div class="slab"><label for="s_qw">Cooling water flow</label><b id="t_qw">-</b></div>
+  <input type="range" id="s_qw" min="4" max="60" step="1">
+  <div class="slab"><label for="s_fo">Scale on the tubes</label><b id="t_fo">-</b></div>
+  <input type="range" id="s_fo" min="0" max="100" step="5">
+  <div class="px"><span>Surface of the coils, m²</span><span class="seg" id="sA_"></span></div>
+  <div class="px"><span>Product</span><span class="seg" id="sF_"></span></div>
+  <div class="note">Simplified model, cooling water enters at 30 °C. For teaching, not for sizing.</div>
+</div>
+<div class="panel" id="panel"></div>
+<div class="srcs" id="srcs"></div>
+
+<div class="menu" id="menu"></div>
+<div class="caption" id="caption"></div>
+<div class="nav">
+  <button id="prev" aria-label="Back"><i class="tri l"></i></button>
+  <span class="lbl" id="navLbl"></span>
+  <button id="next" aria-label="Next"><i class="tri r"></i></button>
+</div>
+</div>
+<script>
+/* =========================================================================
+   CONTENT: texts and example values. Edit here.
+   ========================================================================= */
+var MODEL = { tw: 30, uw: 1136, uo: 511, qn: 8, cw: 4.19, co: 1.84, rf: .0025 };   // water inlet °C; clean U for water and oil, W/m²K; flow for that U, L/min; heat capacity kJ per litre and K; scale at 100 %, m²K/W
+var SIZES = [[.16, 13], [.33, 13], [.54, 31]];                                      // surface m², recommended minimum water flow L/min
+var FLUIDS = { w: "water", o: "oil" };
+var MODES = { ctr: "Counter-current", co: "Co-current" };
+
+var COMPONENTS = {
+  coil: { x: 405, y: 822, title: "Coils",
+    text: ["The product flows inside the tube. It goes down through the outer coil and comes up through the inner coil.",
+           "A tube can take a high pressure. That is why the product is inside and the water outside."] },
+  sep: { x: 120, y: 822, title: "Coil separator",
+    text: ["A thin wall between the two coils, open only at the bottom. It makes the cooling water follow the coils all the way down and up again.",
+           "Without it, the water could take a short cut from inlet to outlet."] },
+  ports: { x: 250, y: 226, title: "Connections",
+    text: ["All connections are on top. Then gas can leave through the vent, and the end plates can be taken off for cleaning.",
+           "To change the flow direction, only the two cooling water pipes are exchanged."] },
+  wall: { x: 734, y: 826, title: "From product to water",
+    text: ["The heat must pass the liquid film on both sides, the scale and the tube wall. The black line is the temperature.",
+           "The steepest part is the biggest obstacle. With scale on the tube, that is the scale."] }
+};
+
+var BASE = { dir: "ctr", ti: 120, qp: 5, qw: 31, fo: 0, sz: 2, fl: "w", gas: 0, quiz: 0 };
+var B = function (x) { return Object.assign({}, BASE, x || {}); };
+/* Each step:  title, text[], hl: parts to highlight, set: conditions */
+var CHAPTERS = [
+  { name: "Overview", steps: [
+    { title: "What does a seal cooler do?", set: B(), hl: ["cooler"],
+      text: ["Hot product flows through the coils, cooling water flows around them. The heat goes through the tube wall, but the two liquids never mix.",
+             "You find seal coolers in Plan 21, 23 and 41, and with the barrier liquid of a dual seal."] },
+    { title: "Why cool the liquid?", set: B(), hl: ["pout"],
+      text: ["Cooler liquid makes a better film between the seal faces. It is further away from boiling, and there is less coking.",
+             "Leakage is smaller and safer too. So we look at one number first: the product temperature at the outlet."] }
+  ]},
+  { name: "Inside the Cooler", steps: [
+    { title: "The way of the product", set: B(), hl: ["pin", "pout"],
+      text: ["The product goes down through the outer coil and up through the inner coil.",
+             "The colour shows the temperature: dark red is hot, light is cooled."] },
+    { title: "The way of the water", set: B(), hl: ["wA", "wB"],
+      text: ["The cooling water flows around the same coils. A separator guides it, so it follows the whole length.",
+             "Here the water enters where the product leaves. It flows against the product."] },
+    { title: "One straight tube", set: B(), hl: ["strip", "chart"],
+      text: ["To understand a cooler, unroll the coil. Now it is one long tube with water around it.",
+             "The chart below has the same length. Left is the product inlet, right is the product outlet."] }
+  ]},
+  { name: "Counter-current", steps: [
+    { title: "Against each other", set: B({ qw: 10 }), hl: ["strip"],
+      text: ["Product and water flow in opposite directions. The coldest water meets the product that is already cooled.",
+             "The water flow is low here, only 10 L/min, to make the effect easy to see."] },
+    { title: "A difference everywhere", set: B({ qw: 10 }), hl: ["chart"],
+      text: ["Heat only flows when there is a temperature difference. In counter-current flow the difference stays useful along the whole tube.",
+             "So every part of the coil does its work."] },
+    { title: "The water can leave hotter", set: B({ qw: 10 }), hl: ["wA", "pout", "chart"],
+      text: ["Compare the two outlets: the water leaves hotter than the product leaves.",
+             "This is only possible in counter-current flow."] }
+  ]},
+  { name: "Co-current", steps: [
+    { title: "In the same direction", set: B({ dir: "co", qw: 10 }), hl: ["strip", "wB", "wA"],
+      text: ["Now the two water pipes are exchanged. The water enters where the product enters, and both flow the same way.",
+             "The cooler is the same, and so are the flows."] },
+    { title: "Strong start, weak end", set: B({ dir: "co", qw: 10 }), hl: ["chart"],
+      text: ["At the inlet the difference is very big. Then both temperatures come closer to each other.",
+             "The last part of the coil has almost no difference left, and it cools very little."] },
+    { title: "There is a limit", set: B({ dir: "co", qw: 10 }), hl: ["pout", "panel"],
+      text: ["The product can never get colder than the water that leaves with it. A longer coil does not change this.",
+             "The table compares both directions: counter-current cools better."] },
+    { title: "With plenty of water", set: B({ dir: "co" }), hl: ["panel"],
+      text: ["With the normal water flow of 31 L/min, the water hardly warms up. Then the two directions are only a few degrees apart.",
+             "Counter-current is still the right way to connect it: better cooling, at no extra cost."] }
+  ]},
+  { name: "Q = U × A × ΔT", steps: [
+    { title: "U: how easily heat passes", set: B(), hl: ["eqU"],
+      text: ["The heat passes a liquid film, the tube wall and another liquid film. U puts all of this in one number.",
+             "Water gives a high U. Try oil: U is less than half, and the product stays warmer."] },
+    { title: "A: the surface", set: B({ sz: 1 }), hl: ["eqA", "card"],
+      text: ["More tube means more surface for the heat. Here is a smaller cooler with 0.33 m².",
+             "Change the surface and look at the outlet temperature."] },
+    { title: "ΔT: the driving force", set: B(), hl: ["eqD"],
+      text: ["The difference between product and water changes along the tube. So we use a mean value, the log mean temperature difference (LMTD).",
+             "Change the flow direction: U and A stay the same, only ΔT changes."] }
+  ]},
+  { name: "Water and Scale", steps: [
+    { title: "Too little cooling water", set: B({ qw: 5, qp: 8 }), hl: ["wA", "pout"],
+      text: ["With little water, the water gets very hot. The product stays warmer.",
+             "Slow and hot water also leaves more scale and dirt. So each cooler has a minimum water flow, 31 L/min for this size."] },
+    { title: "Scale on the tubes", set: B({ qp: 8, fo: 70 }), hl: ["eqU", "pout"],
+      text: ["Scale from hot cooling water settles on the outside of the tubes. It is like a blanket: U falls, and the product stays hot.",
+             "Look at the water: it leaves colder than before, because it takes less heat."] },
+    { title: "Follow the trend", set: B({ qp: 8, fo: 35 }), hl: ["card", "srcs"],
+      text: ["Scale grows slowly. Move the slider and watch the outlet temperature rise step by step.",
+             "Measure the product outlet regularly, and clean the cooler before the seal gets too hot."] }
+  ]},
+  { name: "In the Piping Plan", steps: [
+    { title: "Plan 21: a lot of heat", set: B({ ti: 180, qp: 10 }), hl: ["pin", "eqQ"],
+      text: ["Plan 21 takes new hot liquid from the pump discharge all the time. Here 10 L/min at 180 °C.",
+             "The cooler must remove a lot of heat, and hot tubes collect scale faster."] },
+    { title: "Plan 23: much less heat", set: B({ ti: 75, qp: 8 }), hl: ["pin", "eqQ"],
+      text: ["Plan 23 cools the same liquid again and again. A pumping ring moves it from the seal chamber through the cooler and back.",
+             "Only the heat from the faces and from the pump must be removed. Compare the heat with Plan 21."] },
+    { title: "Gas stops the loop", set: B({ ti: 75, qp: 8, gas: 1 }), hl: ["gas", "pin"],
+      text: ["Gas collects at the highest point. A pumping ring is weak and cannot push it away, so the flow almost stops.",
+             "The product leaves the cooler cold, but hardly any reaches the seal. The seal gets hot. Vent at the highest point before the start."] },
+    { title: "Mount it the right way", set: B({ ti: 75, qp: 8 }), hl: ["cooler"],
+      text: ["Put the cooler upright, close to the seal and a little higher, with lines that always go up to the vent.",
+             "In a horizontal cooler, gas stays in the upper part of every turn. A higher cooler also helps the flow in Plan 23: hot liquid rises, cold liquid sinks."] }
+  ]},
+  { name: "Find the Fault", steps: [
+    { title: "What is wrong with this cooler?", set: B({ qp: 8, quiz: 1 }), hl: ["panel", "srcs"],
+      text: ["The table shows the normal values and the values now. Port 1 is next to the product inlet, port 2 is next to the product outlet.",
+             "Compare, then choose the cause."] }
+  ]},
+  { name: "Summary", steps: [
+    { title: "What to remember", set: B({ qw: 10 }), hl: [],
+      text: ["Counter-current: the temperature difference stays useful along the whole tube. Cold water enters where the product leaves.",
+             "Co-current: strong start, weak end. The product cannot get colder than the water outlet.",
+             "Q = U × A × ΔT. Scale lowers U, a bigger cooler gives more A, counter-current gives more ΔT.",
+             "Keep the water flow above the minimum, vent the cooler and follow the trend."] }
+  ]}
+];
+
+var ANSWERS = { ok: "Nothing, the cooler works well", low: "Too little cooling water", foul: "Scale on the tubes", dir: "Water pipes exchanged (co-current)", gas: "Gas in the product loop" };
+/* set: conditions of the case, why: after the right answer, no: hint after a wrong one */
+var CASES = [
+  { ok: "foul", set: { fo: 75 }, why: "Both flows are normal, but less heat goes through the wall: the product leaves hotter and the water leaves colder. Clean the tubes.", no: "Both flows are normal. Does more or less heat go into the water?" },
+  { ok: "low", set: { qw: 6 }, why: "The little water there is gets very hot and cannot take more heat. Open the water valve and check the strainer.", no: "Look at the water flow and at the water outlet temperature." },
+  { ok: "dir", set: { dir: "co" }, why: "The cold water enters at port 1, next to the product inlet. Product and water flow the same way. Exchange the two water pipes.", no: "Which port is cold, port 1 or port 2? Where should the cold water enter?" },
+  { ok: "gas", set: { gas: 1 }, why: "The product leaves cold, but there is almost no flow. The seal gets no cooling. Vent the loop at the highest point.", no: "A cold outlet looks good. But how much product flows?" },
+  { ok: "ok", set: { ti: 110 }, why: "The product enters a little colder, so it also leaves a little colder. Flows and directions are right.", no: "The values changed only a little. Did the inlet temperature change too?" }
+];
+
+/* =========================================================================
+   ENGINE
+   ========================================================================= */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = $('stage'), W = 1980, H = 1080;
+  function fit() {
+    var s = Math.min(innerWidth / W, innerHeight / H);
+    stage.style.transform = 'scale(' + s + ') translate(-50%, -50%)';
+  }
+  addEventListener('resize', fit); fit();
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+  function set(id, k, v) { var e = typeof id === 'string' ? $(id) : id; if (e.getAttribute(k) !== String(v)) e.setAttribute(k, v); }
+  function txt(id, v) { var e = typeof id === 'string' ? $(id) : id; if (e.textContent !== v) e.textContent = v; }
+  function html(id, h) { if ($(id).h_ === h) return false; $(id).h_ = h; $(id).innerHTML = h; return true; }
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function paras(t) { return t.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join(''); }
+  // ---- model: two flows along one tube, 0 = product inlet, 1 = product outlet ----
+  var S = Object.assign({}, BASE), C = null, X, M = MODEL, paused = false, speed = 1, clk = 0;
+  function solve(c) {
+    var qp = c.qp, ch = qp / 60 * (c.fl === 'w' ? M.cw : M.co) * 1000, cc = c.qw / 60 * M.cw * 1000;           // W/K
+    var u = 1 / (1 / ((c.fl === 'w' ? M.uw : M.uo) * Math.pow(qp / M.qn, .3)) + M.rf * c.fo / 100), a = c.a, N = u * a / ch, R = ch / cc, d = c.ti - M.tw, r = { u: u, a: a };
+    if (Math.abs(R - 1) < 1e-3) R = 1.001;
+    var D0, k;
+    if (c.co) { k = N * (1 + R); D0 = d; r.h = function (x) { return c.ti - D0 * (1 - Math.exp(-k * x)) / (1 + R); }; r.w = function (x) { return r.h(x) - D0 * Math.exp(-k * x); }; }
+    else { k = N * (1 - R); var e = Math.exp(-k), ef = (1 - e) / (1 - R * e); D0 = d - R * ef * d; r.h = function (x) { return c.ti - D0 * (1 - Math.exp(-k * x)) / (1 - R); }; r.w = function (x) { return r.h(x) - D0 * Math.exp(-k * x); }; }
+    r.out = r.h(1); r.w0 = r.w(0); r.w1 = r.w(1); r.wo = c.co ? r.w1 : r.w0; r.q = ch * (c.ti - r.out) / 1000;
+    var d0 = c.ti - r.w0, d1 = r.out - r.w1; r.lm = Math.abs(d0 - d1) < .01 ? d0 : (d0 - d1) / Math.log(d0 / d1); r.qp = qp; return r;
+  }
+  function target(x) { var s = Object.assign({}, S, x || {}); return { ti: s.ti, qp: s.gas ? s.qp * .12 : s.qp, qw: s.qw, fo: s.fo, a: SIZES[s.sz][0], co: s.dir === 'co', fl: s.fl }; }
+  function start() { C = target(); X = solve(C); }
+  function advance(dt) {
+    var t = target(), k = Math.min(1, dt / .5); clk += dt;
+    if (!C || C.co !== t.co || C.fl !== t.fl) C = t; else ['ti', 'qp', 'qw', 'fo', 'a'].forEach(function (i) { C[i] += (t[i] - C[i]) * k; });
+    X = solve(C);
+  }
+  var f0 = function (v) { return Math.round(v) + ' °C'; };
+
+  // ---- colours ----
+  function mix(a, b, t) { t = clamp(t, 0, 1); return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * t); }) + ')'; }
+  function pc(t) { var k = (t - 30) / 110; return k < .5 ? mix([248, 214, 200], [240, 140, 108], k * 2) : mix([240, 140, 108], [214, 48, 24], k * 2 - 1); }
+  function wc(t) { return mix([52, 170, 228], [196, 170, 226], (t - 30) / 60); }
+
+  // ---- cooler: product down the outer coil, up the inner coil. s = place along the tube ----
+  var CX = 250, RI = 105, RO = 155, Y0 = 388, PI = 46, turns = [], wseg = [], pip = {};
+  (function () {
+    var i, g = $('water');
+    // water spaces, ten steps each; the bottom joins both
+    for (i = 0; i < 10; i++) { var y = 338 + i * 50; [[58, 60], [382, 60]].forEach(function (p) { wseg.push([el('rect', { x: p[0], y: y, width: p[1], height: 51 }, g), (i + .5) / 20]); }); [[188, -66], [312, 66]].forEach(function (p) { wseg.push([el('rect', { x: Math.min(p[0], p[0] + p[1]), y: y, width: 66, height: 51 }, g), 1 - (i + .5) / 20]); }); }
+    [[58, 130], [312, 130]].forEach(function (p) { wseg.push([el('rect', { x: p[0], y: 834, width: p[1], height: 28 }, g), .5]); });
+    // coils: right side first, then left, one turn per step
+    var seq = []; for (i = 0; i < 9; i++) { seq.push([CX + RO, Y0 + i * PI]); seq.push([CX - RO, Y0 + i * PI + PI / 2]); }
+    for (i = 8; i >= 0; i--) { seq.push([CX - RI, Y0 + i * PI + PI / 2]); seq.push([CX + RI, Y0 + i * PI]); }
+    seq.forEach(function (p, j) {
+      var b = el('g', {}, $('coil')); el('path', { d: p[0] > CX ? 'M' + (p[0] - 15) + ' ' + (p[1] - 2) + 'l30 -10v24l-30 8z' : 'M' + (p[0] + 15) + ' ' + (p[1] - 2) + 'l-30 -10v24l30 8z', fill: '#8d959c', opacity: .55 }, b);
+      el('circle', { cx: p[0], cy: p[1], r: 15.5, fill: '#c9cfd5', stroke: '#2f373e', 'stroke-width': 1.3 }, b);
+      turns.push({ s: (j + .5) / seq.length, c: el('circle', { cx: p[0], cy: p[1], r: 11.5, stroke: '#2f373e', 'stroke-width': .8 }, b), p: el('circle', { cx: p[0], cy: p[1], r: 5, fill: '#fff', opacity: 0 }, b) });
+    });
+    // four connections on top: fitting, pipe, chevrons
+    [['wA', CX - RO, 236], ['wB', CX - RI, 152], ['pO', CX + RI, 152], ['pI', CX + RO, 236]].forEach(function (p) {
+      var x = p[1], w = p[0][0] === 'w', y1 = w ? 340 : Y0, q = $('pipes');
+      el('rect', { x: x - 15, y: 300, width: 30, height: w ? 41 : y1 - 300, fill: '#c9cfd5', stroke: '#2f373e', 'stroke-width': 1.2 }, q);
+      var r = el('rect', { x: x - 9, y: p[2], width: 18, height: y1 - p[2] + 4 }, q);
+      el('rect', { x: x - 19, y: 282, width: 38, height: 18, rx: 3, fill: '#aeb5bc', stroke: '#2f373e', 'stroke-width': 1.2, 'fill-opacity': .95 }, q); el('rect', { x: x - 16, y: 268, width: 32, height: 14, rx: 2, fill: '#c9cfd5', stroke: '#2f373e', 'stroke-width': 1.2 }, q);
+      var ch = [0, 1, 2, 3].map(function () { return el('path', { d: 'M-6 4 L0 -4 L6 4', fill: 'none', stroke: '#1c2630', 'stroke-opacity': .7, 'stroke-width': 2.2 }, q); });
+      var cx = { wA: 82, wB: 155, pO: 345, pI: 418 }[p[0]], g = el('g', {}, $('chips')); el('rect', { x: cx - 52, y: p[2] - 42, width: 104, height: 42, rx: 5, fill: '#1c2630' }, g);
+      pip[p[0]] = { r: r, ch: ch, x: x, a: p[2] + 6, b: 264, l: el('text', { x: cx, y: p[2] - 26, 'text-anchor': 'middle', fill: '#9fb4c4', 'font-size': 12.5, 'font-weight': 700 }, g), v: el('text', { x: cx, y: p[2] - 7, 'text-anchor': 'middle', 'class': 'ro', style: 'font-size:17px' }, g) };
+    });
+  })();
+  // water drops: along the outer coil down, under the separator, along the inner coil up
+  var drops = []; (function () {
+    [-1, 1].forEach(function (sd) { [[134, 126], [184, 76]].forEach(function (r) {
+      var pts = [[r[0] - 2, 346], [r[0] - 2, 826], [r[0] - 8, 850], [r[1] + 6, 850], [r[1], 826], [r[1], 346]], L = [0]; for (var i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      for (i = 0; i < 20; i++) drops.push({ u: (i + Math.random() * .5) / 20, sd: sd, p: pts, L: L, e: el('circle', { r: 3, fill: '#fff', stroke: '#2b6f95', 'stroke-width': .8 }, $('wdots')) });
+    }); });
+  })();
+  var bub = []; for (var i = 0; i < 16; i++) bub.push(el('circle', { cx: (i % 2 ? CX + RO : CX + RI) + (i * 7 % 13) - 6, cy: 276 + (i * 23 % 96), r: 3 + i % 3, fill: '#fff', stroke: '#1c2630', 'stroke-width': 1 }, $('bub')));
+  function drawCooler(dt) {
+    var hide = quizOn(), co = C.co, v = clamp(C.qw / 31, .25, 1.5), vp = S.gas ? .06 : clamp(C.qp / 6, .4, 2.2);
+    wseg.forEach(function (w) { w[0].setAttribute('fill', hide ? '#8fd0ee' : wc(X.w(w[1]))); });
+    turns.forEach(function (t) { t.c.setAttribute('fill', hide ? '#f0a58c' : pc(X.h(t.s))); var k = ((clk * vp * .35 - t.s * 6) % 1 + 1) % 1; t.p.setAttribute('opacity', (k < .5 ? .75 * Math.sin(k * 2 * Math.PI) : 0).toFixed(2)); });
+    drops.forEach(function (d) { d.u = (d.u + (co ? 1 : -1) * dt * .05 * v + 1) % 1; var l = d.u * d.L[d.L.length - 1], i = 1; while (i < d.L.length - 1 && d.L[i] < l) i++; var k = (l - d.L[i - 1]) / (d.L[i] - d.L[i - 1]), a = d.p[i - 1], b = d.p[i];
+      d.e.setAttribute('cx', (CX + d.sd * (a[0] + (b[0] - a[0]) * k)).toFixed(1)); d.e.setAttribute('cy', (a[1] + (b[1] - a[1]) * k).toFixed(1)); });
+    var P = { wA: [X.w0, co, wc, v], wB: [X.w1, !co, wc, v], pI: [C.ti, 1, pc, vp], pO: [X.out, 0, pc, vp] };
+    Object.keys(P).forEach(function (k) {
+      var p = pip[k], q = P[k], n = p.b - p.a; set(p.r, 'fill', hide ? (k[0] === 'w' ? '#8fd0ee' : '#f0a58c') : q[2](q[0]));
+      p.ch.forEach(function (c, i) { var u = ((clk * 26 * q[3] + i * 28) % 112), y = q[1] ? p.a + u : p.b - u; set(c, 'opacity', u > n || (hide && k[0] === 'w') ? 0 : 1); c.setAttribute('transform', 'translate(' + p.x + ' ' + y.toFixed(1) + ')' + (q[1] ? ' scale(1 -1)' : '')); });
+      txt(p.v, f0(q[0])); txt(p.l, k === 'pI' ? 'product in' : k === 'pO' ? 'product out' : hide ? (k === 'wA' ? 'water port 1' : 'water port 2') : q[1] ? 'water in' : 'water out');
+    });
+    set('wdots', 'display', hide ? 'none' : ''); set('bub', 'display', S.gas && !hide ? '' : 'none'); bub.forEach(function (b, i) { b.setAttribute('transform', 'translate(0 ' + (3 * Math.sin(clk * 2 + i)).toFixed(1) + ')'); });
+    txt('sec2', hide ? 'Is the water connected the right way?' : co ? 'The water flows with the product along the whole coil.' : 'The water flows against the product along the whole coil.');
+  }
+
+  // ---- straight tube ----
+  var TX = 604, TW = 490, NS_ = 28, sp = [], heat = [], chv = { p: [], w: [] };
+  (function () {
+    for (var i = 0; i < NS_; i++) { var x = TX + i * TW / NS_, w = TW / NS_ + .6; sp.push([(i + .5) / NS_, el('rect', { x: x, y: 190, width: w, height: 38 }, $('sP')), el('rect', { x: x, y: 150, width: w, height: 38 }, $('sW')), el('rect', { x: x, y: 228, width: w, height: 38 }, $('sW'))]); }
+    for (i = 0; i < 9; i++) { x = TX + (i + .5) * TW / 9; heat.push([(i + .5) / 9, [-1, 1].map(function (d) { return el('path', { fill: '#f6b73c', stroke: '#8a5800', 'stroke-width': 1 }, $('sH')); }), x]); }
+    for (i = 0; i < 15; i++) { chv.p.push(el('path', { d: 'M-5 -7L5 0L-5 7', fill: 'none', stroke: '#1c2630', 'stroke-opacity': .75, 'stroke-width': 2.6 }, $('sC'))); [160, 256].forEach(function (y) { chv.w.push([el('path', { d: 'M-4 -5L4 0L-4 5', fill: 'none', stroke: '#1c2630', 'stroke-opacity': .7, 'stroke-width': 2.2 }, $('sC')), y]); }); }
+  })();
+  function drawStrip() {
+    var vp = S.gas ? .06 : clamp(C.qp / 6, .4, 2.2), v = clamp(C.qw / 31, .25, 1.5), L = TW - 16;
+    sp.forEach(function (s) { s[1].setAttribute('fill', pc(X.h(s[0]))); var c = wc(X.w(s[0])); s[2].setAttribute('fill', c); s[3].setAttribute('fill', c); });
+    heat.forEach(function (h) { var d = X.h(h[0]) - X.w(h[0]), l = clamp(d / 90, 0, 1) * 22, w = 3 + l * .25; h[1].forEach(function (e, i) { var s = i ? 1 : -1, y = i ? 222 : 194; set(e, 'opacity', d < 1 ? 0 : 1); e.setAttribute('d', 'M' + (h[2] - w) + ' ' + y + 'v' + (s * l).toFixed(1) + 'h' + (-w) + 'l' + 2 * w + ' ' + (s * (5 + l * .3)).toFixed(1) + 'l' + 2 * w + ' ' + (-s * (5 + l * .3)).toFixed(1) + 'h' + (-w) + 'v' + (-s * l).toFixed(1) + 'z'); }); });
+    chv.p.forEach(function (c, i) { c.setAttribute('transform', 'translate(' + (TX + 8 + (i * L / 15 + clk * 40 * vp) % L).toFixed(1) + ' 208)'); });
+    chv.w.forEach(function (c, i) { var u = (Math.floor(i / 2) * L / 15 + clk * 40 * v) % L; c[0].setAttribute('transform', 'translate(' + (TX + 8 + (C.co ? u : L - u)).toFixed(1) + ' ' + c[1] + ')' + (C.co ? '' : ' scale(-1 1)')); });
+  }
+
+  // ---- chart ----
+  var CY = 686, CH = 350, CM = 200, Cy = function (t) { return CY - clamp(t, 0, CM) / CM * CH; }, lb = {};
+  (function () {
+    for (var t = 0; t <= 200; t += 50) { el('path', { d: 'M604 ' + Cy(t) + 'h490', stroke: '#dfe5ea' }, $('gC')); el('text', { x: 596, y: Cy(t) + 4, 'text-anchor': 'end', 'class': 'ax' }, $('gC')).textContent = t; }
+    el('text', { x: 604, y: 706, 'class': 'ax', style: 'font-size:13px' }, $('gC')).textContent = 'product inlet'; el('text', { x: 1094, y: 706, 'text-anchor': 'end', 'class': 'ax', style: 'font-size:13px' }, $('gC')).textContent = 'product outlet'; el('text', { x: 849, y: 706, 'text-anchor': 'middle', 'class': 'ax', style: 'font-size:13px' }, $('gC')).textContent = 'length of the tube';
+    ['p0', 'p1', 'w0', 'w1', 'd0', 'd1'].forEach(function (k) { lb[k] = el('text', { 'text-anchor': k[0] === 'd' ? (k[1] === '0' ? 'start' : 'end') : k[1] === '0' ? 'start' : 'end', x: k[0] === 'd' ? (k[1] === '0' ? 624 : 1074) : k[1] === '0' ? 612 : 1086, fill: k[0] === 'p' ? '#c23a1a' : k[0] === 'w' ? '#0f74a6' : '#1c2630', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', 'font-size': k[0] === 'd' ? 15 : 16 }, $('cL')); });
+  })();
+  function drawCurves() {
+    var a = '', b = '', r = '', n = 40, x, y; for (var i = 0; i <= n; i++) { x = (TX + TW * i / n).toFixed(1); y = Cy(X.h(i / n)).toFixed(1); a += (i ? 'L' : 'M') + x + ' ' + y; y = Cy(X.w(i / n)).toFixed(1); b += (i ? 'L' : 'M') + x + ' ' + y; r = 'L' + x + ' ' + y + r; }
+    $('cP').setAttribute('d', a); $('cW').setAttribute('d', b); $('cA').setAttribute('d', a + r + 'Z');
+  }
+  function drawChart() {
+    drawCurves();
+    $('cX').setAttribute('d', 'M618 ' + Cy(C.ti) + 'V' + Cy(X.w0).toFixed(1) + 'M1080 ' + Cy(X.out).toFixed(1) + 'V' + Cy(X.w1).toFixed(1));
+    var put = function (k, t, y) { txt(lb[k], t); set(lb[k], 'y', y.toFixed(1)); }, g1 = Cy(X.w1) - Cy(X.out);
+    put('p0', 'product ' + f0(C.ti), Cy(C.ti) - 9); put('p1', f0(X.out), Cy(X.out) - 9); put('w0', f0(X.w0), Cy(X.w0) + 20); put('w1', 'water ' + f0(X.w1), Cy(X.w1) + 20);
+    put('d0', 'ΔT ' + Math.round(C.ti - X.w0), (Cy(C.ti) + Cy(X.w0)) / 2 + 5); put('d1', 'ΔT ' + Math.round(X.out - X.w1), (Cy(X.out) + Cy(X.w1)) / 2 + 5); set(lb.d1, 'opacity', g1 < 20 ? 0 : 1); set(lb.d0, 'opacity', Cy(X.w0) - Cy(C.ti) < 20 ? 0 : 1);
+  }
+
+  // ---- exercise: dots on the normal curves ----
+  var qd = {}, qf = []; (function () {
+    [['p0', 604, '#e4502c', 'c23a1a'], ['p1', 1094, '#e4502c', 'c23a1a'], ['w0', 604, '#1593cf', '0f74a6'], ['w1', 1094, '#1593cf', '0f74a6']].forEach(function (d) { var e = d[0][1] === '1'; qd[d[0]] = [el('circle', { cx: d[1], r: 10, fill: d[2], stroke: '#fff', 'stroke-width': 2.5 }, $('qD')), el('text', { x: d[1] + (e ? -18 : 18), 'text-anchor': e ? 'end' : 'start', 'font-size': 16, 'font-weight': 700, fill: '#' + d[3], stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke' }, $('qD'))]; });
+    [['product', '#e4502c', 8], ['cooling water', '#1593cf', 31]].forEach(function (d, i) { var y = 790 + i * 58, k = 340 / 40; el('text', { x: 574, y: y + 20, 'font-size': 15, 'font-weight': 700, fill: '#1c2630' }, $('qF')).textContent = d[0]; el('rect', { x: 690, y: y, width: 340, height: 28, rx: 4, fill: '#e6ebef' }, $('qF')); qf.push([el('rect', { x: 690, y: y, height: 28, rx: 4, fill: d[1] }, $('qF')), el('text', { x: 1096, y: y + 21, 'text-anchor': 'end', 'font-size': 18, 'font-weight': 700, fill: '#1c2630' }, $('qF')), k]);
+      el('path', { d: 'M' + (690 + d[2] * k) + ' ' + (y - 5) + 'v38', stroke: '#1c2630', 'stroke-width': 3 }, $('qF')); el('text', { x: 690 + d[2] * k + 6, y: y + 20, 'font-size': 13, 'font-weight': 600, fill: '#3b4752' }, $('qF')).textContent = 'normal'; });
+  })();
+  function drawQuiz() {
+    var now = X; X = solve(target(Object.assign({}, BASE, { qp: 8 }))); drawCurves(); X = now;
+    [['p0', C.ti, 'product in ', 0], ['p1', X.out, 'product out ', 1], ['w0', X.w0, 'port 1: ', 0], ['w1', X.w1, 'port 2: ', 1]].forEach(function (d) { var q = qd[d[0]], y = Cy(d[1]), o = d[0][0] === 'p' ? -14 : 28; set(q[0], 'cy', y.toFixed(1)); set(q[1], 'y', (y + o).toFixed(1)); txt(q[1], d[2] + f0(d[1])); });
+    [C.qp, C.qw].forEach(function (v, i) { set(qf[i][0], 'width', (v * qf[i][2]).toFixed(1)); txt(qf[i][1], String(Math.round(v))); });
+  }
+
+  // ---- U, A, dT, Q ----
+  (function () {
+    for (var i = 0; i < 9; i++) el('path', { d: 'M' + 782 + ' ' + (936 - i * 14) + 'q40 12 90 -4', fill: 'none', 'stroke-width': 9, 'stroke-linecap': 'round', 'class': 'at' }, $('aT'));
+    el('rect', { x: 932, y: 812, width: 44, height: 130, fill: '#e6ebef', rx: 4 }, $('dT')); el('rect', { id: 'dB', x: 932, width: 44, fill: '#f6b73c', rx: 4 }, $('dT'));
+    el('text', { x: 984, y: 824, 'class': 'ax' }, $('dT')).textContent = '150 °C'; el('text', { x: 984, y: 942, 'class': 'ax' }, $('dT')).textContent = '0 °C';
+  })();
+  function drawEq() {
+    var s = C.fo / 100 * 38, u0 = (C.fl === 'w' ? M.uw : M.uo) * Math.pow(C.qp / M.qn, .3), f = M.rf * C.fo / 100 * X.u, film = (1 - f) * .46, w = (1 - f) * .08, y = function (k) { return (826 + 92 * k).toFixed(1); };
+    set('wS', 'width', s.toFixed(1)); txt('wSl', s > 30 ? 'scale' : '');
+    $('wT').setAttribute('d', 'M574 826H622Q640 826 644 ' + y(film) + 'L670 ' + y(film + w) + 'L' + (670 + s).toFixed(1) + ' ' + y(film + w + f) + 'Q' + (674 + s).toFixed(1) + ' 918 ' + (692 + s).toFixed(1) + ' 918H750');
+    var n = Math.round(C.a / .54 * 9); Array.prototype.forEach.call($('aT').children, function (e, i) { set(e, 'stroke', i < n ? '#8d959c' : '#e6ebef'); });
+    var h = clamp(X.lm / 150, 0, 1) * 130; set('dB', 'y', (942 - h).toFixed(1)); set('dB', 'height', h.toFixed(1));
+    txt('vU', Math.round(X.u / 10) * 10 + ' W/m²K'); txt('vA', C.a.toFixed(2) + ' m²'); txt('vD', Math.round(X.lm) + ' °C'); txt('vQ', X.q.toFixed(1) + ' kW'); set('qB', 'width', (clamp(X.q / 80, 0, 1) * 270).toFixed(1));
+  }
+
+  // ---- results, messages, exercise ----
+  var quiz = { i: 0, pick: null, ok: 0, first: true, no: {} };
+  function solved() { return quiz.pick === CASES[quiz.i].ok; }
+  function quizOn() { return !!S.quiz && !solved(); }
+  function drawPanel() {
+    if (S.quiz) {
+      var n = solve(target(Object.assign({}, BASE, { qp: 8 }))), c = solve(target()), t = target(), r = [['Product in', 120, t.ti, '°C'], ['Product out', n.out, c.out, '°C'], ['Water port 1', n.w0, c.w0, '°C'], ['Water port 2', n.w1, c.w1, '°C'], ['Product flow', 8, t.qp, 'L/min'], ['Water flow', 31, t.qw, 'L/min']];
+      html('panel', '<h4>Instruments</h4><table class="cmp"><tr><th></th><th>normal</th><th>now</th></tr>' + r.map(function (q) { return '<tr><td>' + q[0] + '</td><td>' + Math.round(q[1]) + ' ' + q[3] + '</td><td class="cur">' + Math.round(q[2]) + ' ' + q[3] + '</td></tr>'; }).join('') + '</table>'); return;
+    }
+    var a = solve(target({ dir: 'ctr' })), b = solve(target({ dir: 'co' })), k = S.dir === 'co', cu = function (x) { return x ? ' class="cur"' : ''; };
+    html('panel', '<h4>Same cooler, both directions</h4><table class="cmp"><tr><th></th><th' + cu(!k) + '>counter-current</th><th' + cu(k) + '>co-current</th></tr>' +
+      [['Product out', f0(a.out), f0(b.out)], ['Water out', f0(a.wo), f0(b.wo)], ['Mean ΔT', f0(a.lm), f0(b.lm)], ['Heat removed', a.q.toFixed(1) + ' kW', b.q.toFixed(1) + ' kW']].map(function (r) { return '<tr><td>' + r[0] + '</td><td' + cu(!k) + '>' + r[1] + '</td><td' + cu(k) + '>' + r[2] + '</td></tr>'; }).join('') + '</table>');
+  }
+  function verdict() {
+    var r = solve(target()), m = SIZES[S.sz][1], o = [], d = solve(target({ dir: 'co' })).out - solve(target({ dir: 'ctr' })).out;
+    if (S.gas) o.push(['Almost no product flow', 'Gas blocks the top of the loop. The outlet is cold, but the seal gets no cooling. Vent the loop.', 2]);
+    if (r.wo > 99) o.push(['The cooling water boils', 'Steam blocks the water side and the cooler stops working. More water is needed.', 2]);
+    if (S.qw < m) o.push(['Water flow below the minimum', 'For this size at least ' + m + ' L/min is recommended. Slow water leaves more scale and dirt.', 1]);
+    if (S.fo >= 30) o.push(['Scale holds the heat back', 'U is ' + Math.round(100 * (1 - r.u / solve(target({ fo: 0 })).u)) + ' % lower than with clean tubes. Clean the cooler.', S.fo >= 60 ? 2 : 1]);
+    if (S.dir === 'co') o.push(['Co-current: not the best way', d < .5 ? 'Here it makes almost no difference.' : 'The product leaves ' + Math.max(1, Math.round(d)) + ' °C hotter than in counter-current flow.', 1]);
+    else if (!S.gas && r.wo > r.out + 1) o.push(['The water leaves hotter than the product', 'Water ' + f0(r.wo) + ', product ' + f0(r.out) + '. This needs counter-current flow.', 0]);
+    if (!o.length) o.push(['The cooler works well', 'The product is cooled from ' + f0(S.ti) + ' to ' + f0(r.out) + '.', 0]);
+    return o.slice(0, 3);
+  }
+  function drawSide() {
+    var h, c = CASES[quiz.i];
+    if (S.quiz) {
+      var good = solved();
+      h = '<h4>Case ' + (quiz.i + 1) + ' of ' + CASES.length + '<span style="float:right;font-weight:500;color:#5b6875;font-size:14px">right at the first try: ' + quiz.ok + '</span></h4>' +
+        Object.keys(ANSWERS).map(function (k) { return '<button data-k="' + k + '" class="' + (good && k === c.ok ? 'on' : quiz.no[k] ? 'no' : '') + '">' + ANSWERS[k] + '</button>'; }).join('') +
+        '<div class="fnd" style="margin-top:8px;font-size:14.5px">' + (good ? '<b style="color:#1f7a43;font-size:15px">Right</b>' + esc(c.why) : quiz.pick ? '<b style="color:#d0321d;font-size:15px">Not the cause</b>' + esc(c.no) : '') + '</div>' + (good ? '<div class="newc" id="newc" role="button" tabindex="0">' + (quiz.i < CASES.length - 1 ? 'Next case' : 'Start again') + '</div>' : '');
+    } else h = '<h4>What it means</h4>' + verdict().map(function (v) { return '<div class="msg" style="margin-bottom:12px;padding-left:11px;border-left:5px solid ' + ['#2fa35c', '#f0a020', '#d0321d'][v[2]] + '"><b>' + v[0] + '</b>' + v[1] + '</div>'; }).join('');
+    if (html('srcs', h) && S.quiz) {
+      Array.prototype.forEach.call($('srcs').querySelectorAll('button'), function (b) { b.onclick = function () {
+        if (solved()) return; var k = b.dataset.k; quiz.pick = k; if (k === c.ok) { if (quiz.first) quiz.ok++; } else quiz.no[k] = 1; quiz.first = false; sync(); }; });
+      if ($('newc')) $('newc').onclick = function () { quiz = quiz.i === CASES.length - 1 ? { i: 0, pick: null, ok: 0, first: true, no: {} } : { i: quiz.i + 1, pick: null, ok: quiz.ok, first: true, no: {} }; load(); };
+    }
+  }
+  function load() { Object.assign(S, B(Object.assign({ qp: 8, quiz: 1 }, CASES[quiz.i].set))); start(); sync(); }
+
+  // ---- controls ----
+  var SL = { ti: function (v) { return v + ' °C'; }, qp: function (v) { return v + ' L/min'; }, qw: function (v) { return v + ' L/min'; }, fo: function (v) { return +v ? v + ' %' : 'clean'; } };
+  function btn(p, t, k, v) { var b = document.createElement('button'); b.textContent = t; b.dataset.v = v; b.onclick = function () { S[k] = v; sync(); }; $(p).appendChild(b); }
+  Object.keys(MODES).forEach(function (k) { btn('mode', MODES[k], 'dir', k); }); SIZES.forEach(function (s, i) { btn('sA_', s[0].toFixed(2), 'sz', i); }); Object.keys(FLUIDS).forEach(function (k) { btn('sF_', FLUIDS[k], 'fl', k); });
+  function sync() {
+    var off = !!S.quiz, q = quizOn();
+    Object.keys(SL).forEach(function (k) { $('s_' + k).value = S[k]; txt('t_' + k, off ? '' : SL[k](S[k])); });
+    [['mode', 'dir'], ['sA_', 'sz'], ['sF_', 'fl']].forEach(function (p) { Array.prototype.forEach.call($(p[0]).children, function (b) { b.classList.toggle('on', b.dataset.v === String(S[p[1]]) && !(q && p[1] === 'dir')); }); });
+    if (S.gas && !off) txt('t_qp', 'about 1 L/min');
+    $('card').classList.toggle('off', off); $('mode').style.opacity = off ? .4 : 1; $('mode').style.pointerEvents = off ? 'none' : '';
+    ['strip', 'cA', 'cX', 'cL', 'eq'].forEach(function (k) { set(k, 'display', q ? 'none' : ''); }); set('qz', 'display', q ? '' : 'none'); set('cP', 'opacity', q ? .35 : 1); set('cW', 'opacity', q ? .35 : 1);
+    Object.keys(COMPONENTS).forEach(function (k) { COMPONENTS[k].btn.style.display = off ? 'none' : ''; });
+    drawPanel(); drawSide(); if (HLnow.length) setHighlights(HLnow);
+  }
+  Object.keys(SL).forEach(function (k) { $('s_' + k).oninput = function () { S[k] = +this.value; S.gas = 0; sync(); }; });
+
+  // ---- (i) buttons and highlights ----
+  var activeInfo = null, HLnow = [];
+  Object.keys(COMPONENTS).forEach(function (k) {
+    var c = COMPONENTS[k], b = document.createElement('button');
+    b.className = 'info'; b.textContent = 'i'; b.title = c.title;
+    b.style.left = c.x + 'px'; b.style.top = c.y + 'px';
+    b.onclick = function () { showInfo(activeInfo === k ? null : k); };
+    stage.appendChild(b); c.btn = b;
+  });
+  var HL = { cooler: [28, 262, 444, 678], pin: [360, 188, 116, 112], pout: [288, 104, 114, 196], wA: [24, 188, 116, 112], wB: [98, 104, 114, 196], strip: [530, 102, 580, 176], chart: [552, 286, 558, 432], eqU: [566, 776, 192, 212], eqA: [764, 776, 126, 212], eqD: [896, 776, 206, 212], eqQ: [566, 1000, 538, 50], gas: [330, 262, 100, 126],
+    coil: [330, 366, 112, 470], sep: [108, 334, 24, 506], ports: [70, 262, 360, 40], wall: [568, 800, 188, 154], card: [1142, 114, 406, 0], panel: [1142, 416, 406, 274], srcs: [1142, 686, 406, 378] };
+  function setHighlights(list) {
+    HLnow = list || []; var g = $('highlights'); g.innerHTML = ''; HL.card[3] = $('card').offsetHeight + 16;
+    HLnow.forEach(function (k) { var r = HL[k]; el('rect', { x: r[0], y: r[1], width: r[2], height: r[3], rx: 10, fill: 'none', stroke: '#0a86c8', 'stroke-width': 5, 'class': 'hl' }, g); });
+  }
+
+  // ---- chapters / steps ----
+  var ch = 0, st = 0, menu = $('menu');
+  CHAPTERS.forEach(function (c, i) {
+    var b = document.createElement('button'); b.textContent = c.name;
+    b.onclick = function () { go(i, 0); }; menu.appendChild(b);
+  });
+  function renderCaption() {
+    var cap = $('caption');
+    if (activeInfo) {
+      var c = COMPONENTS[activeInfo];
+      cap.innerHTML = '<button class="close" aria-label="Close">×</button><h3>' + esc(c.title) + '</h3>' + paras(c.text);
+      cap.querySelector('.close').onclick = function () { showInfo(null); };
+    } else {
+      var s = CHAPTERS[ch].steps[st], n = CHAPTERS[ch].steps.length;
+      cap.innerHTML = (n > 1 ? '<div class="stepno">' + esc(CHAPTERS[ch].name) + ' · ' + (st + 1) + ' / ' + n + '</div>' : '') +
+        '<h3>' + esc(s.title) + '</h3>' + paras(s.text);
+    }
+  }
+  function showInfo(k) {
+    activeInfo = k;
+    Object.keys(COMPONENTS).forEach(function (key) { COMPONENTS[key].btn.classList.toggle('on', key === k); });
+    renderCaption(); setHighlights(k ? [k] : CHAPTERS[ch].steps[st].hl);
+  }
+  function go(c, s) {
+    ch = c; st = s;
+    var steps = CHAPTERS[ch].steps; HLnow = [];
+    Object.assign(S, steps[st].set); quiz = { i: 0, pick: null, ok: 0, first: true, no: {} }; if (S.quiz) load(); else { start(); sync(); }
+    activeInfo = null;
+    Object.keys(COMPONENTS).forEach(function (k) { COMPONENTS[k].btn.classList.remove('on'); });
+    Array.prototype.forEach.call(menu.children, function (b, i) { b.classList.toggle('on', i === ch); });
+    renderCaption(); setHighlights(steps[st].hl);
+    var last = ch === CHAPTERS.length - 1 && st === steps.length - 1;
+    $('prev').disabled = ch === 0 && st === 0;
+    $('next').disabled = last;
+    $('navLbl').textContent = last ? '' : (st < steps.length - 1 ? 'Next' : 'Next: ' + CHAPTERS[ch + 1].name);
+  }
+  function step(dir) {
+    var n = CHAPTERS[ch].steps.length;
+    if (dir > 0) { if (st < n - 1) go(ch, st + 1); else if (ch < CHAPTERS.length - 1) go(ch + 1, 0); }
+    else { if (st > 0) go(ch, st - 1); else if (ch > 0) go(ch - 1, CHAPTERS[ch - 1].steps.length - 1); }
+  }
+  $('next').onclick = function () { step(1); };
+  $('prev').onclick = function () { step(-1); };
+  addEventListener('keydown', function (e) {
+    if (e.target.type === 'range') return;           // arrows move the slider there
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') step(1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') step(-1);
+  });
+
+  // ---- render ----
+  function render(dt) { drawCooler(dt); if (!quizOn()) { drawStrip(); drawChart(); drawEq(); } else drawQuiz(); }
+
+  // ---- loop ----
+  var last = performance.now();
+  function frame(t) {
+    var dt = Math.max(0, Math.min(0.05, (t - last) / 1000)); last = t;
+    if (!paused) { dt *= speed; advance(dt); render(dt); }
+    requestAnimationFrame(frame);
+  }
+  // optional deep link: ?ch=2&st=1  (chapter / step, 0-based); warm=5 skips ahead 5 s
+  var q = new URLSearchParams(location.search);
+  var qc = Math.min(CHAPTERS.length - 1, Math.max(0, +q.get('ch') || 0));
+  go(qc, Math.min(CHAPTERS[qc].steps.length - 1, Math.max(0, +q.get('st') || 0)));
+  for (var w = +q.get('warm') || 0; w > 0; w -= 0.05) { advance(0.05); render(0.05); }
+  render(0);
+  requestAnimationFrame(frame);
+
+  // ---- player bridge API (see assets/anim-bridge.js) ----
+  window.AnimAPI = {
+    width: W, height: H,
+    pause: function () { paused = true; },
+    play: function () { paused = false; last = performance.now(); },
+    setSpeed: function (s) { speed = s; },
+    goTo: function (c, s) { go(c, s || 0); }
+  };
+})();
+</script>
+</body>
+</html>
+

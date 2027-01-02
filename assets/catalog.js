@@ -214,7 +214,59 @@ window.CATALOG = /*CATALOG-START*/
       "Plan 21"
     ],
     "added": "2026-11-01"
+  },  {
+    "id": "seal-cooler",
+    "title": "Seal Cooler",
+    "subtitle": "Counter-current and co-current flow",
+    "category": "api682",
+    "summary": "Look inside a seal cooler and compare counter-current with co-current flow. Change flows, surface and scale, and see what happens to the temperature of the product.",
+    "description": [
+      "A seal cooler takes heat out of the liquid for the seal. The product flows through two coils, the cooling water flows around them. Exchange the two water pipes, and the same cooler works in co-current instead of counter-current flow.",
+      "The section, a straight tube and the temperature chart always show the same moment. Below them you see the three parts of the heat: how easily it passes (U), the surface (A) and the temperature difference.",
+      "This animation is built in SVG and JavaScript. It is a simplified model for teaching, not for sizing a cooler."
+    ],
+    "keyPoints": [
+      "Counter-current: cold water enters where the product leaves. The temperature difference stays useful along the whole tube.",
+      "Co-current: a strong start and a weak end. The product cannot get colder than the water outlet.",
+      "With plenty of cooling water the two are close together, with little water the difference is large.",
+      "Scale lowers the heat transfer: product out hotter, cooling water out colder.",
+      "Too little water flow makes the water hot and leaves more scale.",
+      "In a Plan 23 loop, gas at the highest point stops the flow. Vent before the start."
+    ],
+    "chapters": [
+      "Overview",
+      "Inside the Cooler",
+      "Counter-current",
+      "Co-current",
+      "Q = U × A × ΔT",
+      "Water and Scale",
+      "In the Piping Plan",
+      "Find the Fault",
+      "Summary"
+    ],
+    "howTo": "Use the Next / Back buttons (or the arrow keys) to step through, the menu on the right to switch chapters and the (i) icons for component details. Change the flow direction at the top and the conditions with the sliders. In \"Find the Fault\" compare the instruments with the normal values and choose the cause.",
+    "width": 1980,
+    "height": 1080,
+    "tags": [
+      "seal cooler",
+      "heat exchanger",
+      "counter-current",
+      "counter-flow",
+      "co-current",
+      "parallel flow",
+      "cooling water",
+      "LMTD",
+      "heat transfer",
+      "fouling",
+      "scale",
+      "venting",
+      "Plan 21",
+      "Plan 23",
+      "Plan 41"
+    ],
+    "added": "2027-01-02"
   },
+
   {
     "id": "plan-31-41",
     "title": "Plans 31 and 41",

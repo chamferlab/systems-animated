@@ -46,6 +46,7 @@ Piping plans come first, as decided on 2026-12-31.
 | P5 | Plans 62 and 65 (`plan-62-65`) | Quench with steam, water or nitrogen, and leakage detection; plans can be switched on and off; find-the-fault exercise | Lesson 3: 49–55 | first version, to review |
 | P6 | Plans 32 and 54 (`plan-32-54`) | Flush and pressurized barrier liquid from an external source, on one page with a switch; find-the-fault exercise | Lesson 3: 43–46, 78–82 | first version, to review |
 | P7 | Plan 13 (`plan-13`) | Vertical pump with seal chamber in section; venting, heat, solids; orifice and bushing; port above or below the faces; VS6, VS1, OH3 and VS4; find-the-fault exercise | Lesson 3: 21–24; AE Training vertical pumps (PDF): 5, 13–35, 39–54 | reviewed |
+| P8 | Seal cooler (`seal-cooler`) | Cooler in section, counter-current and co-current, temperatures along the tube, Q = U × A × ΔT, scale, water flow, venting; find-the-fault exercise | AE Training seal coolers: 3–36; cooler guidelines NX and 682M/682H | first version, to review |
 | B1 | Balance and film (`seal-balance`) | Section with adjustable balance diameter; closing and opening force, film pressure, heat, boiling; pressure from inside and seal balanced from both sides; find-the-fault exercise | Balance Ratio deck 1–12; hydraulic balance deck 2–6; lesson 1: 31; lesson 2: 40–42; lesson 4: 21–23 | first version; to be redone later with an SVG from the user |
 | B2 | How a mechanical seal is built (`seal-build`) | Seal built part by part; every part can be taken out; leakage ways, what turns, wear; find-the-fault exercise | Lesson 2: 4–39 | first version, to review |
 | B3 | Types and arrangements (`seal-types`) | Cartridge or parts, types A/B/C, arrangements 1/2/3, three orientations, API 682 code, seal failure; choose-the-seal exercise | Lesson 4: 4–27 | first version, to review |
@@ -149,6 +150,8 @@ Overlap: "Dry Gas Seal" (`dgs-gas-film`) already shows lift-off, vibration and h
 - `plan-13`: the limit for cavitation in the orifice is an own simple rule. Two orifices in a row as a solution, the worn or blocked bushing and the washed out orifice are own additions; the slides name the clogged orifice, low chamber pressure and cavitation.
 - `plan-13`: slide 52 says Plan 11 "may not be used" on VS1, VS2, VS3, VS6 and VS7; the page explains it with the missing pressure difference.
 - `plan-13`: confirmed by the user on 2027-01-01: the VS4 drawing, two orifices in a row (for high pressure), and the OH3 pressure below the bushing.
+- `seal-cooler`: the section follows the NX cooler (two coils, separator, all connections on top). That the product enters the outer coil first, and the exact place of the water connections, is an own assumption. NX is made for counter-flow; co-current is shown as the same cooler with exchanged water pipes.
+- `seal-cooler`: U = 1136 W/m²K for water and 511 for oil (200 and 90 BTU/h ft² °F, NX guideline), surfaces 0.16, 0.33 and 0.54 m², minimum water flow 13, 13 and 31 L/min. Own additions: U changes with product flow to the power 0.3, scale resistance, 30 °C cooling water, product flow with trapped gas 12 % of normal, all temperatures and the five cases. NX guideline gives 7 GPM = 31 L/min, but 7 US GPM is 26.5 L/min (31 fits imperial gallons): which one is right?
 
 ## Sources per page
 
@@ -174,5 +177,6 @@ Kept here only. The pages and the gallery must not refer to training material.
 - `plan-13`: pump seal course, lesson 3 slides 21-24; AE Training - Seals and Piping Plans in Vertical Pumps, slides 5, 13-35, 39-54 (pumps traced from slide 50, seal chamber from slide 44).
 - `seal-balance`: "Balance Ratio (B)" slides 1-12 (layout, example size, formulas), "Explanation hydraulic balance" slides 2-6, lesson 1 slide 31, lesson 2 slides 40-42 and lesson 4 slides 21-23 of the pump seal course.
 - `seal-build`: pump seal course, lesson 2 slides 4-39 (layout and colours from slides 4-13).
+- `seal-cooler`: "AE Training - Applications and Calculations for Seals Coolers"; "NX Seal Cooler application guidelines rev D"; "682M/682H Seal Cooler Application Guidelines Rev P3"
 - `seal-types`: pump seal course, lesson 4 slides 4-27 (sections traced from slides 9, 11, 13, 17, 22 and 26).
 - `wet-seal-basics`: Compressor Seal & Systems Training, slides 43-46, 81-84, 411-423, 427-433, 438, 447-455, 470-484

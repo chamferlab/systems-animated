@@ -142,7 +142,7 @@
     <marker id="mA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#5b6875"/></marker>
   </defs>
 
-  <!-- ===== view 1: heater in section, after slide 262 ===== -->
+  <!-- ===== view 1: heater in section ===== -->
   <g id="vH"></g>
 
   <!-- ===== view 2: conditioning skid ===== -->
@@ -233,20 +233,18 @@
 <script>
 /* =========================================================================
    CONTENT - edit wording and example values here
-   Source: Compressor Seal & Systems Training, slides 193, 239, 257-262, 387
-   Skid order and sulfur: "Contamination with Sulfur", slides 3-8, 14, 16, 18-21
    ========================================================================= */
-// dew line of the example gas, traced from slide 261: [pressure barg, temperature C] (same as in the Joule-Thomson page)
+// dew line of the example gas: [pressure barg, temperature C] (same as in the Joule-Thomson page)
 var DEW = [[0, 25], [1, 26], [2, 27.1], [5, 29.6], [10, 32.8], [15, 35.1], [20, 37], [30, 39.8], [40, 41.7], [50, 43], [60, 43.7], [70, 43.9], [80, 43.6], [90, 42.8], [100, 41.6]];
-// sulfur in the gas (Sulfur deck, slide 3): below these temperatures (C) a part of the sulfur becomes solid.
+// sulfur in the gas: below these temperatures (C) a part of the sulfur becomes solid.
 // Read from the curves for 0.001, 0.1, 1, 10 and 25 mg/Nm3 at the pressures SP (barg). Values below 0 C are extended by hand.
 var SP = [0, 10, 20, 30, 40, 50, 60, 80, 100];
 var SC = [[.001, [4, 15, 14, 11, 6.5, 0, -6, -20, -35]], [.1, [36, 51, 52.7, 51.5, 48.5, 45, 40.3, 27, -10]], [1, [55, 73.5, 76, 75.5, 73.5, 71, 67.5, 58.5, 47]], [10, [77, 99, 102.7, 103.4, 102.2, 100.5, 98.5, 92.5, 84.5]], [25, [86.5, 110.5, 115, 116, 115.8, 114.5, 112.5, 107.3, 100.5]]];
 var SMG = [.001, .003, .01, .03, .1, .3, 1, 3, 10, 25];   // steps of the sulfur slider, mg/Nm3
 var MODEL = {
-  sup: 20,                         // superheat above the dew point, K (slide 262)
+  sup: 20,                         // superheat above the dew point, K
   p0: 100, ps: 60, pv: 1,          // supply, sealing and vent pressure, barg (examples)
-  mu: .276,                        // temperature drop by expansion, K per bar (slide 261)
+  mu: .276,                        // temperature drop by expansion, K per bar
   kW: 16,                          // heater power (example)
   g: .28,                          // heat for the gas at 100 % flow, kW per K (example)
   ntu: 1.6,                        // heat transfer of the coil at 100 % flow (example)
@@ -573,7 +571,7 @@ var CASES = [
     txt(ft.a, deg(X.Ts)); txt(ft.b, deg(X.Tv)); ft.a.classList.toggle('alarm', X.Ts < sat(SMG[S.su], M.ps)); ft.b.classList.toggle('alarm', form); txt('fMsg', open > .03 ? 'sulfur layer' : form ? 'powder starts here' : 'no powder');
   }
 
-  // ---- chart: pressure and temperature, with the sulfur curves of slide 3 ----
+  // ---- chart: pressure and temperature, with the sulfur curves ----
   var PX = function (t) { return 52 + clamp(t, -5, 140) / 140 * 530; }, PV = function (p) { return 320 - p / 120 * 270; }, Q = {};
   (function () {
     var g = $('gP'), c = el('g', { 'clip-path': 'url(#cPT)' }); el('text', { x: 14, y: 25, 'font-size': 16, 'font-weight': 700, fill: INK }, g, 'When does sulfur become solid?'); el('text', { x: 586, y: 25, 'text-anchor': 'end', 'class': 'ax' }, g, 'pressure in barg, temperature in °C');

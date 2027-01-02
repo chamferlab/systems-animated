@@ -162,7 +162,7 @@
   <div class="grp"><span>Move the rotating ring by 2 µm</span><button class="btn" id="bL">◀ away</button><button class="btn" id="bR">towards ▶</button></div>
   <div class="grp"><span>Groove pattern</span><button class="btn" id="gT">T-groove</button><button class="btn" id="gA">APGS (one direction)</button></div>
   <div class="grp"><span>Lower chart</span><button class="btn" id="cT1">Movement</button><button class="btn" id="cT2">Stiffness</button></div>
-  <div class="note" style="font-size:12.5px;margin-top:8px">Simplified model for a 114 mm shaft, fitted to the training charts. Movement is slowed down and enlarged.</div>
+  <div class="note" style="font-size:12.5px;margin-top:8px">Simplified model for a 114 mm shaft. Movement is slowed down and enlarged.</div>
 </div>
 
 <div class="menu" id="menu"></div>
@@ -177,20 +177,19 @@
 <script>
 /* =========================================================================
    CONTENT - edit wording and example values here
-   Source: Compressor Seal & Systems Training, slides 56-73
    ========================================================================= */
 var MODEL = {
   ri: .0635, ro: .0835, rShaft: .0735,             // seal face radii and mean radius, m
   mu: 2.0e-5, pAtm: 1.013e5,                      // gas viscosity Pa s, vent side pressure Pa abs
   balance: .8213, spring: 30,                     // balance ratio, spring force N (faces start to separate at about 0.2 bar)
-  // groove patterns, fitted to slide 73: inner groove radius m, depth m, share of the circumference, pumping factor
+  // groove patterns: inner groove radius m, depth m, share of the circumference, pumping factor
   T: { rg: .06851, d: 3.291e-6, a: .2501, c: .1189 },
   A: { rg: .06563, d: 3.199e-6, a: .4008, c: .2579 }
 };
-// Leakage read from slide 72 (100 mm shaft), Nl/min at 0, 50, 100 and 150 m/s
+// Leakage (100 mm shaft), Nl/min at 0, 50, 100 and 150 m/s
 var LEAK = { p: [0, 10, 30, 50, 75, 100, 125, 200], v: [[0, 4, 11, 15.3, 19, 22.7, 25.5, 31], [0, 7, 18, 25.5, 30.5, 34.5, 37.5, 44], [0, 10, 25.5, 35.5, 43, 49.3, 54, 62], [0, 13, 32, 44.7, 53.5, 60.7, 66, 76]] };
-// Film stiffness read from slide 73: gap in micro-inch, stiffness in million lbf/in (55 bar, 12,000 rpm)
-var DECK = { T: [[25, 165], [50, 113], [75, 60], [100, 28], [125, 16], [150, 9]], A: [[25, 370], [50, 185], [75, 73], [100, 31], [125, 15], [150, 9]] };
+// Film stiffness: gap in micro-inch, stiffness in million lbf/in (55 bar, 12,000 rpm)
+var CHART = { T: [[25, 165], [50, 113], [75, 60], [100, 28], [125, 16], [150, 9]], A: [[25, 370], [50, 185], [75, 73], [100, 31], [125, 15], [150, 9]] };
 
 var COMPONENTS = {
   rot: { x: 192, y: 470, title: "Rotating ring", text: ["Turns with the shaft. Shallow grooves in the outer part of its face pump gas towards the inside.", "It also follows every axial movement of the shaft."] },
@@ -314,7 +313,7 @@ var CHAPTERS = [
     var a = HMIN, b = 40, u = U(), c = closing(S.p); if (film(a, S.p, u, S.g).F <= c) return 0;
     for (var i = 0; i < 26; i++) { var m = (a + b) / 2; if (film(m, S.p, u, S.g).F > c) a = m; else b = m; } return a;
   }
-  function leakage(h) {        // training chart at the balanced gap, scaled with the film flow for other gaps
+  function leakage(h) {        // chart value at the balanced gap, scaled with the film flow for other gaps
     var P = LEAK.p, u = Math.min(149.9, U()) / 50, j = Math.floor(u), i = 0; while (i < P.length - 2 && S.p > P[i + 1]) i++;
     var t = (S.p - P[i]) / (P[i + 1] - P[i]), at = function (k) { return LEAK.v[k][i] + (LEAK.v[k][i + 1] - LEAK.v[k][i]) * t; }, L = at(j) + (at(j + 1) - at(j)) * (u - j);
     return hEq && h > HMIN ? L * film(h, S.p, U(), S.g).m / film(hEq, S.p, U(), S.g).m : 0;
@@ -374,9 +373,9 @@ var CHAPTERS = [
       [['T', '#0a86c8', 'T-groove'], ['A', '#d9730d', 'APGS']].forEach(function (z, i) {
         el('path', { d: poly(function (x) { return stiff(x, S.p, u, z[0]); }, .5, 5.5, 60, KX, KY), fill: 'none', stroke: z[1], 'stroke-width': S.g === z[0] ? 5 : 3, opacity: S.g === z[0] ? 1 : .55 }, q);
         line(g, 1300, 664 + i * 25, 1330, 664 + i * 25, z[1], 5); text(g, 1340, 669 + i * 25, z[2], 'sm');
-        if (Math.abs(S.p - 55.2) < 1 && Math.abs(S.n - 12000) < 200) DECK[z[0]].forEach(function (d) { el('circle', { cx: KX(d[0] * .0254), cy: KY(d[1] * .175127), r: 5, fill: '#fff', stroke: z[1], 'stroke-width': 2.5 }, q); });
+        if (Math.abs(S.p - 55.2) < 1 && Math.abs(S.n - 12000) < 200) CHART[z[0]].forEach(function (d) { el('circle', { cx: KX(d[0] * .0254), cy: KY(d[1] * .175127), r: 5, fill: '#fff', stroke: z[1], 'stroke-width': 2.5 }, q); });
       });
-      if (Math.abs(S.p - 55.2) < 1 && Math.abs(S.n - 12000) < 200) { el('circle', { cx: 1315, cy: 714, r: 5, fill: '#fff', stroke: '#5b6875', 'stroke-width': 2.5 }, g); text(g, 1340, 719, 'training chart', 'sm'); }
+      if (Math.abs(S.p - 55.2) < 1 && Math.abs(S.n - 12000) < 200) { el('circle', { cx: 1315, cy: 714, r: 5, fill: '#fff', stroke: '#5b6875', 'stroke-width': 2.5 }, g); text(g, 1340, 719, 'chart value', 'sm'); }
       C.k = el('circle', { r: 9, fill: '#fff', stroke: '#1c2630', 'stroke-width': 4 }, g);
     } else {
       text(g, 960, 628, 'Position of both faces over time', 'hd');

@@ -6,7 +6,6 @@
 <title>Balance and Film</title>
 <!--
   Balance and lubricating film of a mechanical seal, interactive - hand-built SVG + JavaScript.
-  Source: "Balance Ratio (B)" slides 1-12 (layout, example size, formulas), "Explanation hydraulic balance" slides 2-6, lesson 1 slide 31, lesson 2 slides 40-42 and lesson 4 slides 21-23 of the pump seal course.
 
   EDITING: wording and example values are in the CONTENT block of the <script>.
 -->
@@ -209,13 +208,13 @@
    CONTENT - edit wording and example values here
    ========================================================================= */
 var SEAL = {
-  od: 63.5,              // face outer diameter, mm (slides: 2.500 in)
+  od: 63.5,              // face outer diameter, mm (2.500 in)
   id: 45.7, idUn: 52.3,  // face inner diameter, mm: balanced (1.800 in) and unbalanced seal (2.060 in)
-  bd: 50.8,              // balance diameter, mm (slides: 2.000 in); with two steps this is the OD balance diameter
+  bd: 50.8,              // balance diameter, mm (2.000 in); with two steps this is the OD balance diameter
   bi: 59.1,              // ID balance diameter of the seal with two steps, mm
   p: 10, fs: 230, n: 3000, t: 60,   // barg, N, rpm, °C
-  film: 0.5,             // normal film, µm (course: about 0.5 µm)
-  hair: 76,              // human hair, µm (course)
+  film: 0.5,             // normal film, µm (about 0.5 µm)
+  hair: 76,              // human hair, µm
   hot: 130,              // face temperature alarm, °C
   note: "Example seal and simplified model, not design data."
 };
@@ -338,7 +337,7 @@ var CASES = [
   // ---- model ----
   var DEF = { bd: SEAL.bd, p: SEAL.p, fs: SEAL.fs, n: SEAL.n, t: SEAL.t, liq: 1, side: 0, un: 0, two: 0, bi: SEAL.bi, quiz: 0 };
   var S = Object.assign({}, DEF), X = {}, paused = false, speed = 1, spin = 0;
-  // un: unbalanced seal (no step); two: two steps; side 1: higher pressure inside. Formulas: "Balance Ratio" slides 9 and 12
+  // un: unbalanced seal (no step); two: two steps; side 1: higher pressure inside.
   function idNow() { return S.un ? SEAL.idUn : SEAL.id; }
   function area() { return Math.PI / 4 * (SEAL.od * SEAL.od - idNow() * idNow()); }                        // face area A2, mm2
   function bdNow() { return S.un ? SEAL.bd : S.two && S.side ? S.bi : S.bd; }
@@ -366,7 +365,7 @@ var CASES = [
   function reset() { Object.assign(X, { h: 0.5, T: S.t, k: 0.5, v: 0, puff: 0, t: 0, tt: 0, hist: [] }); if (!(S.t > 120)) settle(); }
   function model(dt) { X.t += dt; calc(dt); X.tt += dt; if (X.tt > 0.25) { X.tt = 0; X.hist.push([X.t, X.h, X.T]); if (X.hist.length > 245) X.hist.shift(); } }
 
-  // ---- section (shapes from the "Balance Ratio" slides): radius in mm -> y; the turning ring moves left by the (enlarged) film ----
+  // ---- section: radius in mm -> y; the turning ring moves left by the (enlarged) film ----
   function Y(r) { return 951 - 20 * r; }
   var XF = 640, RO = SEAL.od / 2, RT = 36.8, RL = 33.1;                                                    // face x, face OD, top of the ring, top of its back end
   function gapPx() { return clamp(2 + 9 * X.h, 3, 44); }

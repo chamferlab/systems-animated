@@ -6,7 +6,6 @@
 <title>How a Mechanical Seal Is Built</title>
 <!--
   How a mechanical seal is built, interactive - hand-built SVG + JavaScript.
-  Source: pump seal course, lesson 2 slides 4-39 (layout and colours from slides 4-13).
 
   EDITING: wording and example values are in the CONTENT block of the <script>.
 -->
@@ -202,7 +201,7 @@ var SEAL = {
   note: "Simplified seal and example values, not design data."
 };
 
-/* the parts: no = number of the basic part (course: five basic parts), why = what happens without it */
+/* the parts: no = number of the basic part (five basic parts), why = what happens without it */
 var PARTS = [
   { k: "ring", no: "1", c: "#33373a", name: "Primary ring", ok: "can move along the shaft", why: "no sealing face: the liquid runs out" },
   { k: "mate", no: "2", c: "#159a2c", name: "Mating ring", ok: "stands still, easy to replace", why: "the wall of the pump wears" },
@@ -345,7 +344,7 @@ var CASES = [
   function gapForStart() { X.w = S.quiz ? S.w : 0; return gapFor(S.p); }
   function model(dt) { X.t += dt; calc(dt); X.tt += dt; if (X.tt > 0.25) { X.tt = 0; X.hist.push([X.t, X.sum]); if (X.hist.length > 245) X.hist.shift(); } }
 
-  // ---- section (layout of the course slides: air on the left, liquid on the right) ----
+  // ---- section (air on the left, liquid on the right) ----
   // drawn for "in the liquid"; on the air side the whole seal is mirrored about the wall (x = 395)
   var lastKey = '';
   function R(x, y, w, h, f, more) { return '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + f + '" ' + (more || 'stroke="#2f363c" stroke-width="2"') + '/>'; }
@@ -449,7 +448,7 @@ var CASES = [
   label(c2, TX + TW, TY + TH + 24, 'now', 'end'); label(c2, TX, TY + TH + 24, '60 s ago', 'start');
   var tr = el('path', { fill: 'none', stroke: '#d0321d', 'stroke-width': 3 }, c2);
 
-  // ---- other designs (course slides 17, 20, 21, 24-34), simplified ----
+  // ---- other designs, simplified ----
   (function () {
     var g = $('pShapes'), h = '', O = function (x, y, r) { return oring(x, y, r); }, T = function (x, y, t, w) { return '<text x="' + x + '" y="' + y + '" font-size="' + (w ? 14 : 12.5) + '" font-weight="' + (w ? 600 : 400) + '" text-anchor="middle" fill="' + (w ? '#1c2630' : '#5b6875') + '">' + t + '</text>'; };
     var blk = 'fill="#3a3e42" stroke="#111315" stroke-width="2"', sh = function (x, w) { return '<rect x="' + x + '" y="940" width="' + w + '" height="26" fill="#b9bfc4" stroke="#4a525a"/>'; };

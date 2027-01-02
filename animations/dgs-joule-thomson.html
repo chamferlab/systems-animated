@@ -234,16 +234,15 @@
 <script>
 /* =========================================================================
    CONTENT - edit wording and example values here
-   Source: Compressor Seal & Systems Training, slides 193, 240, 258-262, 331, 344, 345
    ========================================================================= */
-// dew line of the example gas, traced from slide 261: [pressure barg, temperature C]
+// dew line of the example gas: [pressure barg, temperature C]
 var DEW = [[0, 25], [1, 26], [2, 27.1], [5, 29.6], [10, 32.8], [15, 35.1], [20, 37], [30, 39.8], [40, 41.7], [50, 43], [60, 43.7], [70, 43.9], [80, 43.6], [90, 42.8],
   [100, 41.6], [110, 40], [120, 38], [130, 35.6], [140, 33], [150, 29.9], [160, 26.5], [170, 22.7], [180, 18.6], [190, 14.3], [200, 9.7]];
-// Joule-Thomson coefficients from slide 261, K per bar. "Example gas" is the slope of the arrow on that slide.
+// Joule-Thomson coefficients, K per bar.
 var GASES = [["Propane", 0.91], ["CO₂", 0.68], ["Methane", 0.41], ["Example gas", 0.276], ["Air", 0.26], ["Hydrogen", -0.024]];
-var EXAMPLE = 3;    // the gas of the slide with the dew line
+var EXAMPLE = 3;    // the gas with the dew line
 var MODEL = {
-  sup: 20,        // superheat to keep, C (slide 193)
+  sup: 20,        // superheat to keep, C
   vent: 1,        // primary vent pressure, barg
   dpFilter: 1,    // filter loss, bar
   dpOrifice: 1    // orifice loss, bar
@@ -500,7 +499,7 @@ var TASKS = [
   (function () {
     var g = $('bars'); el('text', { x: 56, y: 590, 'font-size': 16, 'font-weight': 700, fill: INK }, g, 'Temperature change when the pressure drops by 10 bar');
     [-10, -8, -6, -4, -2, 0].forEach(function (v) { el('path', { d: 'M' + BX(v) + ' 620V980', stroke: v ? '#dfe5ea' : INK, 'stroke-width': v ? 1 : 1.5 }, g); el('text', { x: BX(v), y: 1000, 'text-anchor': 'middle', 'class': 'ax' }, g, v ? '−' + -v : '0'); });
-    el('text', { x: 575, y: 1032, 'text-anchor': 'middle', 'class': 'ax' }, g, '°C. Coefficients from the training slides, at low pressure.');
+    el('text', { x: 575, y: 1032, 'text-anchor': 'middle', 'class': 'ax' }, g, '°C. Coefficients at low pressure.');
     GASES.forEach(function (a, i) {
       var y = 626 + i * 59, v = -a[1] * 10, x = BX(v), b = el('g', {}, g); var bg = el('rect', { x: 48, y: y - 2, width: 1054, height: 54, rx: 8, fill: 'transparent' }, b);
       el('text', { x: 58, y: y + 31, 'font-size': 15, 'font-weight': 700, fill: INK }, b, a[0]); el('rect', { x: Math.min(x, 960), y: y + 13, width: Math.max(3, Math.abs(x - 960)), height: 24, rx: 3, fill: v > 0 ? '#e2412b' : '#2f7fd8' }, b);

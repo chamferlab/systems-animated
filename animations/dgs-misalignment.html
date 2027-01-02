@@ -171,16 +171,15 @@
 <script>
 /* =========================================================================
    CONTENT - edit wording and example values here
-   Source: Compressor Seal & Systems Training, slides 364-368
    ========================================================================= */
 var MODEL = {
-  force: 23,               // axial force at full pressure, t (slide 366)
+  force: 23,               // axial force at full pressure, t
   noLoad: .25,             // part of the error that already shows without pressure (example)
   flex: { o: 20, p: 10 },  // movement the element can take by flexing, µm: O-ring, PTFE lip seal (examples)
   ratio: 1.5,              // movement of the ring for each µm of clearance in the thread: ring diameter / thread diameter (example)
   life: 12000,             // rubbing distance until the element is worn out, m (example)
   days: 2,                 // days of running shown per second
-  alarm: 2.5               // leakage alarm, times normal (slide 221)
+  alarm: 2.5               // leakage alarm, times normal
 };
 var CAUSES = {
   ok: { name: "All square" },
@@ -225,7 +224,7 @@ var CHAPTERS = [
              "A nut can be deformed by force, a hard impact or many uses."] },
     { title: "Pressure brings it out", set: B({ cause: "thread", load: 0 }), hl: ["thr", "card"],
       text: ["Without pressure the nut uses only a part of its clearance. The tilt can be so small that nobody sees it.",
-             "Gas pressure pushes the rotating part along the shaft with a great force. In the example on the slides it is 23 tonnes. This force presses the seal against the nut until the flanks touch. Now the full tilt shows.",
+             "Gas pressure pushes the rotating part along the shaft with a great force. In this example it is 23 tonnes. This force presses the seal against the nut until the flanks touch. Now the full tilt shows.",
              "Raise the gas pressure and compare."] }
   ]},
   { name: "Swash", steps: [
@@ -463,7 +462,7 @@ var CHAPTERS = [
       h = '<h4>State of the seal</h4><div class="tiles">' + t.map(function (q) { return '<div class="tile ' + q[2] + '">' + q[0] + '<br>' + q[1] + '</div>'; }).join('') + '</div><div class="read"><b>' + w[0] + '</b>' + w[1] + '</div>';
     }
     if (setHTML('panel', h) && $('newc')) $('newc').onclick = function () { if (quiz.i === CASES.length - 1) quiz = { i: 0, pick: null, ok: 0, first: true }; else { quiz.i++; quiz.pick = null; quiz.first = true; } S.cause = 'ok'; start(); calc(); sync(); drawPanel(); };
-    setHTML('spec', '<h4>The numbers</h4>' + row('Axial force from the pressure', (M.force * S.load / 100).toFixed(0) + ' t') + row('Turns per second', X.hz.toFixed(0)) + row('Movement of the ring per turn', X.S.toFixed(0) + ' µm') + row('The element can flex', X.flex + ' µm') + row('Foot slides, there and back', (2 * X.slip).toFixed(0) + ' µm per turn') + row('Rubbing distance', X.perDay.toFixed(0) + ' m per day') + '<div class="note">Force: example from the slides. Other limits: own examples.</div>');
+    setHTML('spec', '<h4>The numbers</h4>' + row('Axial force from the pressure', (M.force * S.load / 100).toFixed(0) + ' t') + row('Turns per second', X.hz.toFixed(0)) + row('Movement of the ring per turn', X.S.toFixed(0) + ' µm') + row('The element can flex', X.flex + ' µm') + row('Foot slides, there and back', (2 * X.slip).toFixed(0) + ' µm per turn') + row('Rubbing distance', X.perDay.toFixed(0) + ' m per day') + '<div class="note">Force and limits are examples.</div>');
   }
 
   // ---- controls ----

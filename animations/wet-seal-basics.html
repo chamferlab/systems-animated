@@ -140,9 +140,9 @@
     <marker id="mA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#5b6875"/></marker>
   </defs>
 
-  <!-- ===== seal sections, traced from slides 418 (single), 416 (double) and 447 (bushing); coordinates of slide 418 ===== -->
+  <!-- ===== seal sections: single, double and bushing ===== -->
   <g id="vSec" transform="translate(-60 4)"><g clip-path="url(#cS)"><g id="aS"></g><g id="aD"></g><g id="aB"></g><g id="sdots"></g></g><rect x="100" y="126" width="1070" height="520" fill="none" stroke="#4f5a64" stroke-width="1.500"/><g id="secT"></g></g>
-  <!-- ===== oil system, simplified after slide 471 ===== -->
+  <!-- ===== oil system, simplified ===== -->
   <g id="vO"><g id="oArt"></g><g id="odots"></g><g id="oTop"></g></g>
 
   <g id="cL" transform="translate(40 676)"><rect width="600" height="380" rx="10" fill="#f7f9fb" stroke="#e3e8ec" stroke-width="1.500"/><g id="gG"></g><g id="gH"></g><g id="gB"></g></g>
@@ -182,19 +182,18 @@
 <script>
 /* =========================================================================
    CONTENT - edit wording and example values here
-   Source: Compressor Seal & Systems Training, slides 43-46, 81-84, 411-423, 427-433, 438, 447-455, 470-484
    Shaft 120 mm, oil ISO VG 32
    ========================================================================= */
 var MODEL = {
-  power: [[0, 0], [4000, 3], [8000, 7.2], [10000, 10], [12400, 15], [14000, 19]], // speed, kW: shaft 120 mm, read from the chart on slide 417
+  power: [[0, 0], [4000, 3], [8000, 7.2], [10000, 10], [12400, 15], [14000, 19]], // speed, kW: shaft 120 mm
   heat: 34.9,                 // temperature rise of the oil = heat * kW / (l/min)
-  qMin: 25,                   // l/min, slide 417
-  dFace: .141,                // m, diameter at the faces, fits the 90 m/s line on slide 417
-  leak: 2.4,                  // l per day: middle of 1.2 to 3.6 for 91-130 mm (slide 455)
-  dpMin: 3, dpMax: 5,         // bar, slides 432 and 438
-  tCold: 30,                  // C, do not start with colder oil (slide 480)
-  tCoke: 150,                 // C, limit at the seal (slide 433)
-  tDry: 320,                  // C, faces without oil: more than 300 (slide 482)
+  qMin: 25,                   // l/min
+  dFace: .141,                // m, diameter at the faces, fits the 90 m/s line
+  leak: 2.4,                  // l per day: middle of 1.2 to 3.6 for 91-130 mm
+  dpMin: 3, dpMax: 5,         // bar
+  tCold: 30,                  // C, do not start with colder oil
+  tCoke: 150,                 // C, limit at the seal
+  tDry: 320,                  // C, faces without oil: more than 300
   film: 2.8                   // C per kW, how much hotter the faces are than the oil (example)
 };
 
@@ -369,7 +368,7 @@ var CASES = [
   }
   function shaft(g, d) { P_(g, d, 'url(#gSh)'); }
 
-  // single seal, slide 418
+  // single seal
   (function () {
     var g = $('aS'); sides(g); P_(g, 'M590 120 H1021 V479 L1007 485 H712 V436 H592 V307 H590 Z', HS); bolt(g, 1021, 1062, 128, 252); P_(g, 'M905 142 H1021 V226 H905 Z', '#cfd4d8'); P_(g, 'M590 142 H613 V226 H590 Z', '#cfd4d8'); bolt(g, 490, 590, 146, 222);
     P_(g, 'M371 120 H543 V346 H371 Z', OIL); unit(g); el('rect', { x: 372, y: 340, width: 170, height: 8, fill: OIL }, g);
@@ -380,14 +379,14 @@ var CASES = [
     P_(g, 'M776 338 H803 L892 400 V485 H869 L850 453 A14 14 0 0 0 824 455 H720 V435 L787 397 A13 13 0 0 0 776 373 Z', '#7f96a8');
     P_(g, 'M517 536 H541 V577 H517 Z M541 545 H618 L623 556 L618 566 H541 Z', '#cfd4d8', 1); shaft(g, 'M90 509 H500 V516 H514 V580 H822 V607 H882 V603 H963 V610 H1044 V622 H1180 V700 H90 Z'); P_(g, 'M822 579 H882 V607 H822 Z', '#8d959c', 1); P_(g, 'M826 582 L880 529 L896 534 L900 548 L845 601 L834 596 Z', '#cfd4d8', 1.2);
   })();
-  // double seal, slide 416
+  // double seal
   (function () {
     var g = $('aD'); sides(g); P_(g, 'M590 120 H1180 V440 H1049 V307 H590 Z', CAS); el('rect', { x: 586, y: 126, width: 10, height: 180, fill: CAS }, g); P_(g, 'M592 307 H691 V436 H592 Z', HS); P_(g, 'M371 120 H543 V346 H371 Z M740 120 H912 V346 H740 Z', OIL); var m = mirror(g); unit(g); unit(m, 1);
     el('rect', { x: 372, y: 340, width: 170, height: 8, fill: OIL }, g); el('rect', { x: 741, y: 340, width: 170, height: 8, fill: OIL }, g); el('rect', { x: 586, y: 437, width: 111, height: 16, fill: OIL }, g); el('path', { d: 'M592 344 V436 H691 V344', fill: 'none', stroke: INK, 'stroke-width': 1.5 }, g);
     P_(g, 'M516 522 L523 515 H543 L550 508 H733 L740 515 H1066 V580 H516 Z', HS); ringR(g); oring(g, 628, 538, 30, 21); oring(g, 753, 559, 32, 20); oring(g, 300, 308, 25, 15); oring(g, 958, 308, 25, 15);
     P_(g, 'M517 536 H541 V577 H517 Z M541 545 H618 L623 556 L618 566 H541 Z', '#cfd4d8', 1); shaft(g, 'M90 509 H500 V516 H514 V580 H1066 V598 H1180 V700 H90 Z');
   })();
-  // oil bushing seal, slide 447
+  // oil bushing seal
   (function () {
     var g = $('aB'); sides(g); P_(g, 'M590 120 H1180 V440 H1049 V307 H590 Z', CAS); P_(g, 'M234 307 H1049 V430 L985 494 H815 V330 H468 V494 H298 L234 430 Z', HS); P_(g, 'M586 120 H697 V262 H740 V330 H815 V452 H468 V330 H543 V262 H586 Z', OIL); P_(g, 'M487 448 H796 V500 H487 Z', OIL, 0);
     [[486, 1], [660, 0]].forEach(function (r) { P_(g, 'M' + r[0] + ' 342 Q' + r[0] + ' 334 ' + (r[0] + 8) + ' 334 H' + (r[0] + 129) + ' Q' + (r[0] + 137) + ' 334 ' + (r[0] + 137) + ' 342 V500 H' + r[0] + ' Z', '#7f96a8'); }); P_(g, 'M468 452 H486 V494 H468 Z M797 452 H815 V494 H797 Z', HS); P_(g, 'M660 366 H692 V408 H660 Z', OIL, 1.2); el('path', { d: 'M660 367 V407', stroke: OIL, 'stroke-width': 3 }, g); spring(g, 624, 691, 371, 403, 5, 3.5);

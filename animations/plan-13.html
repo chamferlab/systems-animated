@@ -6,7 +6,6 @@
 <title>Plan 13</title>
 <!--
   Plan 13 on a vertical pump, interactive - hand-built SVG + JavaScript.
-  Source: pump seal course, lesson 3 slides 21-24; AE Training - Seals and Piping Plans in Vertical Pumps, slides 5, 13-35, 39-54 (pumps traced from slide 50, seal chamber from slide 44).
 
   EDITING: wording and example values are in the CONTENT block of the <script>.
 -->
@@ -130,7 +129,7 @@
 </head>
 <body>
 <div id="stage">
-<!-- drawing: pumps and seal chamber are drawn by the script in the units of the training slides -->
+<!-- drawing: pumps and seal chamber are drawn by the script in drawing units -->
 <svg id="art" viewBox="0 0 1980 1080" xmlns="http://www.w3.org/2000/svg" aria-label="Vertical pump with Piping Plan 13 and a section through its seal chamber">
   <defs>
     <pattern id="pSpin" width="60" height="26" patternUnits="userSpaceOnUse"><path d="M0 26 L60 0" stroke="#ffffff" stroke-opacity=".5" stroke-width="6"/></pattern>
@@ -197,7 +196,7 @@
    CONTENT - edit wording and example values here
    ========================================================================= */
 var PLAN = {
-  d: 4,                  // orifice, mm (course: normally 3 to 6 mm)
+  d: 4,                  // orifice, mm (normally 3 to 6 mm)
   t: 60,                 // product temperature, °C
   heat: 1500,            // heat of the seal, W (example)
   minBush: 3,            // flow the upper bushing needs, L/min (example)
@@ -363,7 +362,7 @@ var CASES = [
   function B(x0, x1, y0, y1, f, m) { return '<rect x="' + x0 + '" y="' + y0.toFixed(1) + '" width="' + (x1 - x0) + '" height="' + Math.max(0, y1 - y0).toFixed(1) + '" fill="' + f + '" ' + (m || '') + '/>'; }
   var NO = 'stroke="none"';
 
-  // ---- the pumps, units of the slide; x = 0 is the shaft ----
+  // ---- the pumps, drawing units; x = 0 is the shaft ----
   function motor(w, y0, y1) { return P('M' + -w + ' ' + y0 + ' Q 0 ' + (y0 - 62) + ' ' + w + ' ' + y0 + ' Z', C.met) + B(-w, w, y0 + 3, y1, C.met) + B(-w - 17, -w, y0 + 20, y0 + 54, C.met); }
   function bowls(y, f) { var h = '', i; for (i = 0; i < 3; i++) { h += B(-31, 31, y, y + 9, C.met) + P('M-19 ' + (y + 9) + ' H 19 Q 34 ' + (y + 32) + ' 34 ' + (y + 58) + ' H -34 Q -34 ' + (y + 32) + ' -19 ' + (y + 9) + ' Z', f); y += 58; } return h + P('M-20 ' + y + ' H 20 L 34 ' + (y + 30) + ' H -34 Z', f) + P('M-9 ' + (y + 30) + ' L 0 ' + (y + 44) + ' L 9 ' + (y + 30) + ' Z', C.met); }
   function orf(x, y, v) { return v ? '<path d="M' + (x - 13) + ' ' + (y - 4) + ' h 26 M' + (x - 13) + ' ' + (y + 4) + ' h 26" stroke="' + C.ln + '" stroke-width="5"/>' : '<path d="M' + (x - 4) + ' ' + (y - 13) + ' v 26 M' + (x + 4) + ' ' + (y - 13) + ' v 26" stroke="' + C.ln + '" stroke-width="5"/>'; }
@@ -397,7 +396,7 @@ var CASES = [
     $('pFlow').style.display = S.run && X.col > 0.95 ? '' : 'none'; each($('pFlow').children, function (e) { e.setAttribute('stroke-dashoffset', (-dash).toFixed(1)); });
   }
 
-  // ---- seal chamber, traced from slide 44; x = 645 is the centre of the shaft ----
+  // ---- seal chamber; x = 645 is the centre of the shaft ----
   function sx(x) { return 862 + (x - 645) * 0.62; } function sy(y) { return 158 + 0.62 * y; }
   function gasY() { return 287 + 370 * X.L; }
   function half(port) {

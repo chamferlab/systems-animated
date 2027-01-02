@@ -705,7 +705,7 @@
    ========================================================================= */
 var PROCESS = {
   set: 0.15,         // normal quench pressure, barg
-  pMax: 0.2,         // highest quench pressure, barg (course: 0.2 bar or less)
+  pMax: 0.2,         // highest quench pressure, barg (0.2 bar or less)
   lHigh: 50,         // high level alarm of the overflow chamber, %
   note: "Example values, simplified model. Deposits grow much faster than in a real plant."
 };
@@ -771,7 +771,7 @@ var CHAPTERS = [
       text: ["Steam is common for hot oil. Water dissolves salt. Dry nitrogen keeps wet air away from cold parts.",
              "Try a wrong one: choose the cold liquid and a water quench, and watch the deposits."] },
     { title: "Very low pressure", j: 1, hl: ["pi", "bush"], s: w(ONLY62, { set: 0.6 }),
-      text: ["The course gives 0.2 bar or less. Here it is 0.6 bar. Steam blows through the throttle bushing along the shaft.",
+      text: ["It should be 0.2 bar or less. Here it is 0.6 bar. Steam blows through the throttle bushing along the shaft.",
              "It can reach the bearings. Then water gets into the oil."] }
   ]},
   { name: "Quench Problems", steps: [

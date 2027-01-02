@@ -219,15 +219,13 @@
 <script>
 /* =========================================================================
    CONTENT - edit wording and example values here
-   Source: "T-Boost Presentation" slides 3-17 and the flyer on slide 18,
-           Compressor Seal & Systems Training, slides 293-299.
-   The booster is shown with one impeller, as asked by the training owner.
+   The booster is shown with one impeller.
    ========================================================================= */
 var MODEL = {
-  limit: 5, stop: 6,            // booster starts below 5 bar discharge - suction (slide 15); stop value is an example
+  limit: 5, stop: 6,            // booster starts below 5 bar discharge - suction; stop value is an example
   run: 11.5,                    // pressure rise of the running compressor, bar (example)
-  need: 6, sys: 3 / 36,         // seal gas the seals need: 6 m3/h at 3 bar (flyer example); sys = bar per (m3/h)^2
-  p0: 5.308, slope: .3846,      // booster curve at 3000 rpm: dp = p0 - slope * flow (flyer, natural gas at 100 barg)
+  need: 6, sys: 3 / 36,         // seal gas the seals need: 6 m3/h at 3 bar (example); sys = bar per (m3/h)^2
+  p0: 5.308, slope: .3846,      // booster curve at 3000 rpm: dp = p0 - slope * flow (natural gas at 100 barg)
   ramp: 2.2                     // seconds from standstill to full speed (example)
 };
 var PARTS = {
@@ -302,7 +300,7 @@ var CHAPTERS = [
   { name: "Speed and Flow", steps: [
     { title: "Where booster and system meet", set: B({ v: 'I', comp: 2 }), hl: ["perf"],
       text: ["The blue line shows what the booster can do at this speed. The orange line shows what the system needs.",
-             "They meet at 6 m³/h and 3 bar: the example of the T-Boost flyer, at 3000 rpm."] },
+             "They meet at 6 m³/h and 3 bar: an example at 3000 rpm."] },
     { title: "Change the speed", set: B({ v: 'I', comp: 2, rpm: 2200 }), pre: { rpm: 3000 }, hl: ["perf", "card"],
       text: ["At 2200 rpm the curve is lower, and the seals get too little gas.",
              "Move the speed slider. Which speed gives the full flow?"] }
@@ -391,7 +389,7 @@ var FAULTS = { sig: "No start signal or no power", cpl: "Magnetic coupling slips
   function way(p) { var L = [0]; p.forEach(function (w, i) { if (i) L.push(L[i - 1] + Math.hypot(w[0] - p[i - 1][0], w[1] - p[i - 1][1])); }); var T = L[L.length - 1]; return { len: T, at: function (l) { l = clamp(l, 0, T); var i = 1; while (i < L.length - 1 && L[i] < l) i++; var k = (l - L[i - 1]) / (L[i] - L[i - 1] || 1); return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * k, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * k]; } }; }
 
   // ---- the T-Boost in section. Same drawing in the system view and in the large view ----
-  // proportions from the cross-section on slide 11, with one impeller stage instead of two
+  // proportions of the cross-section, with one impeller stage instead of two
   function booster(g) {
     var o = '', r = function (x, y, w, h, f, c) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + f + '" class="b0"' + (c || '') + '/>'; }, p = function (d, f, c) { return '<path d="' + d + '" fill="' + f + '" class="b0"' + (c || '') + '/>'; };
     // tie rods and base

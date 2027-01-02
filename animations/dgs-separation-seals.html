@@ -206,10 +206,9 @@
 <script>
 /* =========================================================================
    CONTENT - edit wording and example values here
-   Source: Compressor Seal & Systems Training, slides 109-132, 213, 215, 217, 357, 387
    ========================================================================= */
 // Relative consumption against separation gas pressure (bar above the other side).
-// lab: read from the chart on slide 115. std: slide 124. lo: slide 128 (axis 1.0 to 1.6 read as bar absolute).
+// lab: labyrinth, std: standard carbon ring, lo: low consumption ring.
 var CURVES = {
   lab: { dyn: [[0, 0], [.1, 2.6], [.2, 4.6], [.3, 5.8], [.4, 6.5], [.5, 7.2], [.6, 7.9]], stat: [[0, 0], [.1, 5.4], [.2, 10], [.3, 12], [.4, 13.2], [.5, 14.4], [.6, 15.5]] },
   std: { dyn: [[0, 0], [.1, .3], [.2, .5], [.3, .6], [.4, .7], [.5, .8], [.6, .9]], stat: [[0, 0], [.1, 1.5], [.2, 3.1], [.3, 3.9], [.4, 4.6], [.5, 5.4], [.6, 6.2]] },
@@ -222,12 +221,12 @@ var TYPES = {   // p: example working pressure (barg), velocity there = MODEL.vR
   lo: { name: "CIRCPAC LO", p: .3, col: "#2fa35c" }
 };
 var MODEL = {
-  vMin: 5, vRef: 10,             // m/s: minimum (slides 110, 217), example value at the working pressure
-  hLab: .3, hRing: .02,          // radial gap, mm (slides 112, 114)
+  vMin: 5, vRef: 10,             // m/s: minimum, example value at the working pressure
+  hLab: .3, hRing: .02,          // radial gap, mm
   grow: .02,                     // radial growth of the shaft against the ring from 20 to 70 °C, mm (example)
   wearMax: .04,                  // depth at 100 % wear, mm (example)
-  cold: 20, hot: 70,             // °C (slide 119)
-  runout: .25                    // mm, half of 0.5 mm peak to peak (slide 131)
+  cold: 20, hot: 70,             // °C
+  runout: .25                    // mm, half of 0.5 mm peak to peak
 };
 
 var COMPONENTS = {

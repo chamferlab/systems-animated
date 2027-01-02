@@ -148,3 +148,30 @@ Overlap: "Dry Gas Seal" (`dgs-gas-film`) already shows lift-off, vibration and h
 - `plan-13`: the limit for cavitation in the orifice is an own simple rule. Two orifices in a row as a solution, the worn or blocked bushing and the washed out orifice are own additions; the slides name the clogged orifice, low chamber pressure and cavitation.
 - `plan-13`: slide 52 says Plan 11 "may not be used" on VS1, VS2, VS3, VS6 and VS7; the page explains it with the missing pressure difference.
 - `plan-13`: confirmed by the user on 2027-01-01: the VS4 drawing, the same seal on all pumps, two orifices in a row (for high pressure), and the OH3 pressure below the bushing.
+
+## Sources per page
+
+Kept here only. The pages and the gallery must not refer to training material.
+
+- `ampliflow-piston-booster`: Compressor Seal & Systems Training, slides 276-287, booster FS4035XX206HF
+- `ampliflow-tboost`: "T-Boost Presentation" slides 3-17 and the flyer on slide 18, Compressor Seal & Systems Training, slides 293-299.
+- `dgs-cleanpac`: Compressor Seal & Systems Training, slides 243-256; filter changeover: slide 390
+- `dgs-contamination`: Compressor Seal & Systems Training, slides 329-363; leakage limits: slide 221
+- `dgs-drypac`: Compressor Seal & Systems Training, slides 193, 239, 257-262, 387 Skid order and sulfur: "Contamination with Sulfur", slides 3-8, 14, 16, 18-21
+- `dgs-film-stiffness`: Compressor Seal & Systems Training, slides 56-73
+- `dgs-gaspac-d`: Compressor Seal & Systems Training, slides 95-96, 229-233, 312-317, 378
+- `dgs-gaspac-l`: Compressor Seal & Systems Training, slides 219-222, 241, 319-328, 404-407
+- `dgs-genpac`: Compressor Seal & Systems Training, slides 239, 263-268, 304
+- `dgs-joule-thomson`: Compressor Seal & Systems Training, slides 193, 240, 258-262, 331, 344, 345
+- `dgs-low-pressure`: Compressor Seal & Systems Training, slides 374-378; also 211 and 370
+- `dgs-misalignment`: Compressor Seal & Systems Training, slides 364-368
+- `dgs-panel-troubleshooting`: Compressor Seal & Systems Training, slides 187, 210-216, 386-407
+- `dgs-seal-gas-control`: Compressor Seal & Systems Training, module "Control Methods"
+- `dgs-separation-seals`: Compressor Seal & Systems Training, slides 109-132, 213, 215, 217, 357, 387
+- `dgs-standstill`: Compressor Seal & Systems Training, slides 36-38, 194, 270-272, 277, 280
+- `dgs-trends`: Compressor Seal & Systems Training, slides 386-407 (faults and alarms).
+- `plan-13`: pump seal course, lesson 3 slides 21-24; AE Training - Seals and Piping Plans in Vertical Pumps, slides 5, 13-35, 39-54 (pumps traced from slide 50, seal chamber from slide 44).
+- `seal-balance`: "Balance Ratio (B)" slides 1-12 (layout, example size, formulas), "Explanation hydraulic balance" slides 2-6, lesson 1 slide 31, lesson 2 slides 40-42 and lesson 4 slides 21-23 of the pump seal course.
+- `seal-build`: pump seal course, lesson 2 slides 4-39 (layout and colours from slides 4-13).
+- `seal-types`: pump seal course, lesson 4 slides 4-27 (sections traced from slides 9, 11, 13, 17, 22 and 26).
+- `wet-seal-basics`: Compressor Seal & Systems Training, slides 43-46, 81-84, 411-423, 427-433, 438, 447-455, 470-484

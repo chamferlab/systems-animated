@@ -143,7 +143,7 @@
     <marker id="mA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#5b6875"/></marker>
   </defs>
 
-  <!-- ===== view 1: panel, order after slide 266, look after the photo on slide 267 ===== -->
+  <!-- ===== view 1: panel ===== -->
   <g id="vP">
     <rect x="66" y="112" width="792" height="540" rx="8" fill="#f7f9fb" stroke="#8b949c" stroke-width="2" stroke-dasharray="10 6"/><text class="sm" x="80" y="134">Genpac panel</text>
     <g id="pBack"></g><g id="pPipe"></g><g id="pVes"></g>
@@ -194,19 +194,18 @@
 <script>
 /* =========================================================================
    CONTENT - edit wording and example values here
-   Source: Compressor Seal & Systems Training, slides 239, 263-268, 304
    ========================================================================= */
-var SIZES = [10, 22, 44];          // standard sizes, Nm3/h nitrogen with 95 % purity (slide 265)
+var SIZES = [10, 22, 44];          // standard sizes, Nm3/h nitrogen with 95 % purity
 var MODEL = {
   air: .209,                       // oxygen in air
   alpha: 6,                        // oxygen passes the fibre wall this many times easier than nitrogen (example)
   p: 8, t: 25,                     // air pressure in barg and temperature in C at which a size gives 95 % (examples)
-  dewMax: -1.1, tMin: 2.2, tMax: 40, // limits for the air (slide 268)
+  dewMax: -1.1, tMin: 2.2, tMax: 40, // limits for the air
   kT: .012, aT: .006,              // per C: warm fibres let more gas through, but separate less well (examples)
   wet: .6, wetT: 12, dryT: 15,     // how much water reduces the membrane, minutes to get wet and to dry (examples)
   oil: .75, oilT: 40,              // how much oil damages it, minutes (examples)
   dp0: .08, dp1: 3.2,              // pressure loss over the air filters, clean and blocked, bar (examples)
-  ok: 95, low: 90                  // purity limits for the colours, % (95: slide 265, 90: example)
+  ok: 95, low: 90                  // purity limits for the colours, % (90: example)
 };
 
 var COMPONENTS = {

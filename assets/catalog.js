@@ -84,7 +84,7 @@ window.CATALOG = /*CATALOG-START*/
     "description": [
       "On a vertical pump the seal sits at the highest point of the liquid. Gas rises and collects exactly there. Plan 13 takes liquid from the seal chamber through an orifice back to the pump suction and carries gas, heat and solids away.",
       "Compare four vertical pumps, move the port above or below the seal faces, change orifice and pressures, or block the orifice and the bushing. Then find the fault in six cases.",
-      "This animation is built in SVG and JavaScript. Pumps and seal chamber are redrawn from the training slides; flows, temperatures and times are simplified examples, not design data."
+      "This animation is built in SVG and JavaScript. Flows, temperatures and times are simplified examples, not design data."
     ],
     "keyPoints": [
       "In a vertical pump the seal is at the highest point, where gas collects.",
@@ -223,7 +223,7 @@ window.CATALOG = /*CATALOG-START*/
     "description": [
       "Plan 31 takes product from the pump discharge through a cyclone separator. Clean liquid goes to the seal, and the solids go back to the pump suction. Plan 41 has a cooler after the cyclone for hot products.",
       "Switch between the two plans, change the weight of the solids and the pressure difference, block a line, wear the cyclone or make the cooler dirty. The cyclone in section, the seal faces, the pipe temperatures and the trend respond together.",
-      "This animation is built in SVG and JavaScript. Piping and cyclone follow the training slides; flows, temperatures, separation and wear are simplified examples, not design data."
+      "This animation is built in SVG and JavaScript. Flows, temperatures, separation and wear are simplified examples, not design data."
     ],
     "keyPoints": [
       "The solids should be at least twice as heavy as the liquid.",
@@ -277,7 +277,7 @@ window.CATALOG = /*CATALOG-START*/
     "description": [
       "Plan 32 sends clean liquid into the seal chamber. It passes the throat bushing and ends up in the product. Plan 54 uses an external system with tank, pump and cooler that sends barrier liquid through a dual seal and back.",
       "Switch between the two plans, change supply pressure and valve position, damage the seals, block the strainer, wear the throat bushing, or stop the external system. Pressure, flow, temperature, tank level and the seal section respond together.",
-      "This animation is built in SVG and JavaScript. The piping follows the training slides; pressures, flows, temperatures and levels are simplified examples, not design data."
+      "This animation is built in SVG and JavaScript. Pressures, flows, temperatures and levels are simplified examples, not design data."
     ],
     "keyPoints": [
       "Plan 32: the flow meter is the most important instrument.",
@@ -332,7 +332,7 @@ window.CATALOG = /*CATALOG-START*/
     "description": [
       "Plan 52 supports a dual unpressurized (arrangement 2) seal. A pumping ring moves clean buffer liquid between the two seals and an external reservoir with a cooling coil. The reservoir is open to the flare or a vapour recovery system, so the buffer pressure stays lower than the pressure in the pump.",
       "The small leakage of the inner seal goes into the buffer liquid. Product that turns to vapour leaves through an orifice in the vent line; more leakage raises the pressure. Product that stays liquid raises the level. The outer seal is the back-up.",
-      "This animation is built in SVG and JavaScript. The dual seal and the reservoir follow the training slides; pressures, alarms, temperatures and times are simplified examples, not design data."
+      "This animation is built in SVG and JavaScript. Pressures, alarms, temperatures and times are simplified examples, not design data."
     ],
     "keyPoints": [
       "Buffer pressure is lower than pump pressure: product leaks into the buffer liquid, not the other way round.",
@@ -551,7 +551,7 @@ window.CATALOG = /*CATALOG-START*/
     "description": [
       "Plan 62 brings steam, water or nitrogen at very low pressure to the air side of a seal, so that the small leakage cannot harden, crystallize or freeze. Plan 65 leads the leakage through an overflow chamber with a level switch and an orifice, and gives an alarm when too much liquid comes.",
       "Switch each plan on or off, choose the product and the quench, damage the seal, change the quench pressure, or block a line. The section, the seal faces, the chamber and the trend respond together.",
-      "This animation is built in SVG and JavaScript. The piping follows the training slides; pressures, flows, levels and the growth of deposits are simplified examples, not design data."
+      "This animation is built in SVG and JavaScript. Pressures, flows, levels and the growth of deposits are simplified examples, not design data."
     ],
     "keyPoints": [
       "Choose the quench for the product: steam for hot oil, water for salt, dry nitrogen for cold products.",
@@ -607,7 +607,7 @@ window.CATALOG = /*CATALOG-START*/
     "description": [
       "A containment seal is the dry-running back-up behind the liquid seal of a pump (arrangement 2). Plan 76 takes vapour leakage through an orifice to the flare, Plan 75 collects liquid leakage in a vessel below the seal, and Plan 72 supplies clean nitrogen as buffer gas.",
       "Switch each plan on or off, choose a product that turns to vapour or stays liquid, damage either seal, and stop the nitrogen, the vent or the drain. The section, the readings and the trend respond together.",
-      "This animation is built in SVG and JavaScript. Components follow the training slides; pressures, flows, alarms and times are simplified examples, not design data."
+      "This animation is built in SVG and JavaScript. Pressures, flows, alarms and times are simplified examples, not design data."
     ],
     "keyPoints": [
       "The pressure between the seals stays far below the pump pressure: nitrogen is a buffer gas and does not stop the leakage.",
@@ -659,7 +659,7 @@ window.CATALOG = /*CATALOG-START*/
     "description": [
       "Plan 74 supplies clean nitrogen between the two seals of a pressurized dual gas seal (arrangement 3). The nitrogen pressure is above the product pressure, so nitrogen flows through both seals and no product reaches the air.",
       "Damage either seal, change the regulator setting or the product pressure, stop the nitrogen, block the filter or let dirty gas in. The pressure columns, the enlarged section, the panel and the trend respond together. A table compares Plan 74 with Plans 72 and 53A.",
-      "This animation is built in SVG and JavaScript. Seal and panel follow the training slides; pressures, flows, alarms and times are simplified examples, not design data."
+      "This animation is built in SVG and JavaScript. Pressures, flows, alarms and times are simplified examples, not design data."
     ],
     "keyPoints": [
       "Barrier gas: the nitrogen pressure must always be above the product pressure.",
@@ -711,7 +711,7 @@ window.CATALOG = /*CATALOG-START*/
     "description": [
       "A shaft goes through the wall of a pump, and the liquid wants to get out. This page starts with that gap and adds one part after the other until a working mechanical seal is complete.",
       "Click on a part to take it out. The section, the front view, the three leakage ways and the trend show what is missing. Change pressure, speed and wear, or put the seal on the air side.",
-      "This animation is built in SVG and JavaScript. The order of the parts and the layout follow the training slides; leakage, forces and wear are simplified examples, not design data."
+      "This animation is built in SVG and JavaScript. Leakage, forces and wear are simplified examples, not design data."
     ],
     "keyPoints": [
       "Two flat rings seal: one turns with the shaft, the other stands still.",
@@ -763,7 +763,7 @@ window.CATALOG = /*CATALOG-START*/
     "description": [
       "Mechanical seals look very different, but four questions are enough to sort them: cartridge or single parts, which type, one seal or two, and which way two seals look.",
       "Choose the seal and see it in section. Change the pressure in the seal chamber and between the seals, let a seal fail, and see which way it leaks. Then choose the right seal for six services.",
-      "This animation is built in SVG and JavaScript. The sections are redrawn from the training slides; limits and leakage are simplified examples, not design data."
+      "This animation is built in SVG and JavaScript. Limits and leakage are simplified examples, not design data."
     ],
     "keyPoints": [
       "A cartridge seal is put together and tested before it goes to the pump.",
@@ -820,7 +820,7 @@ window.CATALOG = /*CATALOG-START*/
     "description": [
       "Product pressure and springs close the faces of a mechanical seal. The thin liquid film between them pushes back. The balance of the seal sets how much load is left for the faces.",
       "Change the balance diameter, pressure, spring force, speed, temperature and liquid. The section, the forces, the two areas and the trends respond together. Compare an unbalanced and a balanced seal, and see what happens when the film boils. Then put the higher pressure on the inside, as in a pressurized dual seal, and see why such a seal needs two steps in the sleeve and an ID balance diameter.",
-      "This animation is built in SVG and JavaScript. The seal layout, the example size, the formulas, the pressure profiles and the film thickness come from the training slides; the model for load, heat and leakage are simplified examples, not design data."
+      "This animation is built in SVG and JavaScript. The values for load, heat and leakage are simplified examples, not design data."
     ],
     "keyPoints": [
       "The film is about 0.5 µm thick, a hair about 76 µm.",
@@ -1073,7 +1073,7 @@ window.CATALOG = /*CATALOG-START*/
     "description": [
       "A separation seal keeps bearing oil out of the dry gas seal and leakage gas out of the bearing housing. Separation gas enters in the middle and must flow to both sides at 5 m/s or more.",
       "Switch between four designs and see how the gap changes when the shaft warms up, cools down or runs off centre, and what that does to the gas consumption.",
-      "This animation is built in SVG and JavaScript. The consumption curves of the labyrinth, CIRCPAC and CIRCPAC LO follow the training charts in relative numbers; gaps, velocities and wear are simplified examples, not design data."
+      "This animation is built in SVG and JavaScript. Consumption is shown in relative numbers; gaps, velocities and wear are simplified examples, not design data."
     ],
     "keyPoints": [
       "Two streams of separation gas, at least 5 m/s each: one to the vent, one to the bearing.",
@@ -1175,7 +1175,7 @@ window.CATALOG = /*CATALOG-START*/
     "description": [
       "Cleanpac filters protect the dry gas seal from liquid and dirt in the seal gas. This page compares four types in one place: the D demister with coarse and fine mesh, the F with vane pack and coalescing filter, the F Cyclone, and the DL duplex filter.",
       "A close-up shows how each stage works. Big drops are too heavy to follow the gas and hit the surface, fine mist needs a coalescing filter. A chart shows what is left after each stage for four droplet sizes. On the duplex filter you can change over to the standby filter while the gas flows.",
-      "This animation is built in SVG and JavaScript. Efficiencies and limits in the data sheets come from the training slides; the other values are simplified examples, not design data."
+      "This animation is built in SVG and JavaScript. Apart from the data sheets, all values are simplified examples, not design data."
     ],
     "keyPoints": [
       "Remove bulk liquid first, then fine mist.",
@@ -1227,7 +1227,7 @@ window.CATALOG = /*CATALOG-START*/
     "description": [
       "A filter removes the liquid that is already in the seal gas. But the gas that leaves the filter is still at its dew point, and new liquid forms as soon as the pressure or the temperature falls. A Drypac heats the gas to at least 20 °C above its dew point.",
       "The heater is shown in section: electric heating rods with the gas tube wound around them, and the temperature control. A third view shows the seal faces: sulfur that is dissolved in the gas becomes solid on the dam, near the inner edge, when the gas gets too cold. The second view shows the complete skid up to the primary seal of a tandem GASPAC, with the gas temperature and the dew point on the whole way. Change flow, temperature and liquid, switch parts on and off, and find four typical faults.",
-      "This animation is built in SVG and JavaScript. The design, the 20 °C superheat, the skid order and the sulfur curves come from the training slides; power, flows, times and faults are simplified examples, not design data."
+      "This animation is built in SVG and JavaScript. Power, flows, times and faults are simplified examples, not design data."
     ],
     "keyPoints": [
       "A filter takes out liquid, a heater keeps new liquid from forming.",
@@ -1284,7 +1284,7 @@ window.CATALOG = /*CATALOG-START*/
     "description": [
       "Separation seals need an inert gas, normally nitrogen. Where no nitrogen is available, a Genpac makes it on site from compressed air.",
       "The panel is shown with its air filters, carbon filters and three membranes in series, up to the separation seal of a GASPAC. A second view opens a membrane: oxygen and water vapour leave through the walls of thin hollow fibres, nitrogen stays inside. Change flow, air pressure, temperature and dew point, let oil pass the carbon filter, and find five typical faults.",
-      "This animation is built in SVG and JavaScript. Order of the parts, standard sizes and air limits come from the training slides; membrane values, times and faults are simplified examples, not design data."
+      "This animation is built in SVG and JavaScript. Membrane values, times and faults are simplified examples, not design data."
     ],
     "keyPoints": [
       "The Genpac takes the oxygen out of the air. What is left is nitrogen.",
@@ -1333,7 +1333,7 @@ window.CATALOG = /*CATALOG-START*/
     "description": [
       "A dry gas seal must sit exactly square to the shaft. If the landing surface or the nut is not true, or the nut tilts in the clearance of its thread, the rotating part is tilted. With every turn it moves forwards and backwards. This is called swash.",
       "The section shows a tandem GASPAC seal with the tilt much enlarged. A second section shows the thread and the nut, and how the clearance between them lets the nut tilt. The close-up shows the dynamic sealing element: a small movement only makes it flex, a larger one makes it rub on the retainer with every turn. Charts show the movement, the wear and the leakage.",
-      "This animation is built in SVG and JavaScript. The cause and the effect come from the training slides; the limits, wear and leakage values are simplified examples, not design data."
+      "This animation is built in SVG and JavaScript. The limits, wear and leakage values are simplified examples, not design data."
     ],
     "keyPoints": [
       "A tilted seal moves forwards and backwards once per turn: swash.",
@@ -1382,7 +1382,7 @@ window.CATALOG = /*CATALOG-START*/
     "description": [
       "A dry gas seal needs a higher pressure in front of its faces than behind them, at least 0.2 to 0.5 bar. With a suction pressure close to atmospheric, the pressure in the primary vent can become higher than the seal gas pressure. Then the gas flows backwards through the primary seal.",
       "The section shows a tandem GASPAC seal with the vent line to the flare header, or a GASPAC D double seal. Change the suction pressure, the flare pressure and the seal gas flow and watch the pressures, the gas and the close-up of the seal faces. A table compares labyrinth, carbon ring and double seal at the same conditions.",
-      "This animation is built in SVG and JavaScript. The pressure order and the solutions come from the training slides; the pressures and flows are simplified examples, not design data."
+      "This animation is built in SVG and JavaScript. The pressures and flows are simplified examples, not design data."
     ],
     "keyPoints": [
       "Tandem seal: P1 > P2 < P3 > P4, with at least 0.2 to 0.5 bar across each seal.",
@@ -1533,7 +1533,7 @@ window.CATALOG = /*CATALOG-START*/
     "description": [
       "The faces of a dry gas seal run about 3 µm apart, and nothing adjusts that gap from outside. The gas film does it by itself: a smaller gap gives more opening force, a larger gap gives less.",
       "Step through the force balance and the five positions of the self-correcting gap, then try it yourself: move the rotating ring, change pressure and speed, add shaft vibration or friction of the dynamic sealing element, and compare the T-groove with the APGS groove.",
-      "This animation is built in SVG and JavaScript. It uses a simplified gas film model fitted to the training charts, not design data."
+      "This animation is built in SVG and JavaScript. It uses a simplified gas film model, not design data."
     ],
     "keyPoints": [
       "The gap is where opening and closing force are equal.",
@@ -1818,7 +1818,7 @@ window.CATALOG = /*CATALOG-START*/
     "description": [
       "Before the dry gas seal, compressors were sealed with oil, and many of these seals are still running. The oil pressure is always a little higher than the gas pressure, so a few drops of oil leak to the gas, but no gas comes out.",
       "The page shows a Turbopac with floating ring, a double seal and an old bushing seal in section, and the complete seal oil system with tank, pumps, cooler, filter, pressure control and sour oil trap. Change speed, pressures, oil flow and oil temperature, and find five typical faults.",
-      "This animation is built in SVG and JavaScript. Sections, limits, heat and leakage values come from the training slides; temperatures at the faces, damage and time are simplified examples, not design data."
+      "This animation is built in SVG and JavaScript. Temperatures at the faces, damage and time are simplified examples, not design data."
     ],
     "keyPoints": [
       "The oil pressure stays 3 to 5 bar above the gas pressure.",

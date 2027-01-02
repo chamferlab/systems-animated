@@ -233,18 +233,17 @@
 <script>
 /* =========================================================================
    CONTENT - edit wording and example values here
-   Source: Compressor Seal & Systems Training, slides 36-38, 194, 270-272, 277, 280
    ========================================================================= */
 var MODEL = {
   rpm: 6100,
-  coast: [[0, 1], [5, .784], [10, .17], [15, .087], [25, .046], [30, 0]],   // time after the trip (s), speed / full speed: slide 37
+  coast: [[0, 1], [5, .784], [10, .17], [15, .087], [25, .046], [30, 0]],   // time after the trip (s), speed / full speed
   tValves: 4, valveTime: 2, asvTime: 1.2,   // valves move this long after the trip and take this long (s)
   equal: .62,                               // how fast the pressures equalise through the open anti-surge valve, 1/s
   need: 3,                                  // bar needed for full seal gas flow
-  boostOn: 5, boostOff: 5.5, boostDp: 5,    // booster start/stop (slides 277, 280) and its pressure rise, bar
+  boostOn: 5, boostOff: 5.5, boostDp: 5,    // booster start/stop and its pressure rise, bar
   vFull: 7.5, vMin: 5, leak: .06            // labyrinth velocity at full flow, minimum (m/s); share of the seal gas that leaks through the faces
 };
-// Recorded stop, read from the chart on slide 37: seconds after the trip, value
+// Recorded stop: seconds after the trip, value
 var RECORD = {
   n: [[-15, 6100], [0, 6100], [5, 4780], [10, 1030], [15, 530], [25, 280], [30, 0], [65, 0]],
   ps: [[-15, 50.8], [4, 50.8], [14, 53.1], [65, 52.3]],
@@ -302,7 +301,7 @@ var CHAPTERS = [
   ]},
   { name: "Settle-Out Pressure", steps: [
     { title: "A recorded stop", set: B({ rec: 1 }), sim: ['stop', 0, 65, 4], hl: ["tP", "tN"],
-      text: ["The dashed lines are a real stop from the training. The model follows the same shape.",
+      text: ["The dashed lines are a real recorded stop. The model follows the same shape.",
              "Afterwards the recorded pressure falls slowly. Cooling of the gas and leakage can both cause this."] },
     { title: "What sets the pressure", set: B({ f: 45 }), sim: ['stop', 0, 40, 4], hl: ["card", "tP"],
       text: ["Settle-out is the average of both sides, weighted by their gas volume. The suction side is usually larger, so the pressure ends close to suction.",

@@ -6,7 +6,6 @@
 <title>Seal Types and Arrangements</title>
 <!--
   Seal types and arrangements, interactive - hand-built SVG + JavaScript.
-  Source: pump seal course, lesson 4 slides 4-27 (sections traced from slides 9, 11, 13, 17, 22 and 26).
 
   EDITING: wording and example values are in the CONTENT block of the <script>.
 -->
@@ -130,7 +129,7 @@
 </head>
 <body>
 <div id="stage">
-<!-- drawing: the seals are drawn by the script in the units of the course slides -->
+<!-- drawing: the seals are drawn by the script in drawing units -->
 <svg id="art" viewBox="0 0 1980 1080" xmlns="http://www.w3.org/2000/svg" aria-label="Section through different types and arrangements of mechanical seals">
   <defs>
     <pattern id="pSpin" width="26" height="60" patternUnits="userSpaceOnUse"><path d="M0 60 L26 0" stroke="#ffffff" stroke-opacity=".45" stroke-width="6"/></pattern>
@@ -194,10 +193,10 @@
 var SEAL = {
   p: 10, t: 60,          // barg, °C
   buffer: 0.5,           // pressure of the buffer in arrangement 2, barg (little or no pressure)
-  over: 1.5,             // barrier above the seal chamber in arrangement 3, bar (course: 1.03 to 1.72 bar)
+  over: 1.5,             // barrier above the seal chamber in arrangement 3, bar (1.03 to 1.72 bar)
   note: "Simplified seals and example leakage, not design data."
 };
-/* limits: bellows 21 bar from the course notes; temperatures after API 682 */
+/* limits: bellows 21 bar; temperatures after API 682 */
 var TYPES = [
   { k: "A", name: "Type A: springs", p: 42, tmin: -40, t: 176, s: "multiple springs, O-ring slides" },
   { k: "B", name: "Type B: bellows", p: 21, tmin: -40, t: 176, s: "metal bellows, O-rings do not slide" },
@@ -321,7 +320,7 @@ var CASES = [
   function reset() { if (S.b === null) S.b = normalB(); Object.assign(X, { t: 0, asm: S.asm ? 0 : 9 }); calc(); }
   function model(dt) { X.t += dt; X.asm += dt; calc(); }
 
-  // ---- section. Units of the slides: u = right of the pump flange, v = above the shaft; the group flips v ----
+  // ---- section. Drawing units: u = right of the pump flange, v = above the shaft; the group flips v ----
   var C = { rot: '#8deef2', sta: '#fdf6c0', slv: '#1a93f5', teal: '#16b3a8', g1: '#ffea3a', g2: '#fdf78f', cas: '#ffd800', pr: '#ffc4c0', bu: '#b56cff', gas: '#dcc6ff', air: '#eef6fb' };
   function P(d, f, m) { return '<path d="' + d + '" fill="' + f + '" ' + (m || '') + '/>'; }
   function B(x0, x1, v0, v1, f, m) { return '<rect x="' + Math.min(x0, x1).toFixed(1) + '" y="' + Math.min(v0, v1) + '" width="' + Math.abs(x1 - x0).toFixed(1) + '" height="' + Math.abs(v1 - v0) + '" fill="' + f + '" ' + (m || '') + '/>'; }
@@ -411,7 +410,7 @@ var CASES = [
   }
   function ready() { return X.asm > (S.comp ? 4.8 : 4); }
 
-  // ---- drops: ways through the seals in slide units, from the outer diameter of the face inwards ----
+  // ---- drops: ways through the seals in drawing units, from the outer diameter of the face inwards ----
   function ways() {
     if (!dual()) return [S.st ? [[-84, 90], [-84, 31], [285, 30]] : [[58, 92], [58, 39], [285, 37]]];
     return S.or === 'FB' ? [[[-58, 96], [-58, 41], [4, 42], [60, 98]], [[198, 84], [198, 28], [274, 27]]] :
@@ -447,7 +446,7 @@ var CASES = [
   // ---- leak list and type table ----
   var LN = [0, 1, 2].map(function (i) { return label($('pLeak'), 572, 905 + i * 34, '', 'start', '#33414d', 14.5); });
   var FIT = TYPES.map(function (t, i) { var y = 832 + i * 44, g = $('pFit'); var bg = el('rect', { x: 1037, y: y - 20, width: 481, height: 40, rx: 6, fill: '#fff', stroke: '#dfe5ea' }, g); label(g, 1049, y - 3, t.name, 'start', '#1c2630', 14.5, 600); label(g, 1049, y + 13, t.s, 'start', '#5b6875', 12); return { bg: bg, t: label(g, 1508, y + 5, '', 'end', '#22693d', 14, 600) }; });
-  label($('pFit'), 1037, 968, 'Piping plans on our pages for this arrangement:', 'start', '#33414d', 14); var PL = label($('pFit'), 1037, 992, '', 'start', '#0a86c8', 17, 600); label($('pFit'), 1037, 1030, 'Limits: example values after the course and API 682.', 'start');
+  label($('pFit'), 1037, 968, 'Piping plans on our pages for this arrangement:', 'start', '#33414d', 14); var PL = label($('pFit'), 1037, 992, '', 'start', '#0a86c8', 17, 600); label($('pFit'), 1037, 1030, 'Limits: example values, partly after API 682.', 'start');
 
   // ---- choices ----
   var CH = [
@@ -496,7 +495,7 @@ var CASES = [
   function reveal() { $('cover').style.display = 'none'; $('section').style.display = ''; clearDrops(); show(true); }
   // ---- (i) buttons and highlights ----
   var activeInfo = null;
-  function boxes() {                                        // [left, right, bottom, top] in slide units
+  function boxes() {                                        // [left, right, bottom, top] in drawing units
     if (!dual()) return S.st ? { flex: [-86, 2, 36, 92], mate: [-136, -80, 36, 84], spring: [-4, 118, 40, 98], sleeve: [286, 368, 20, 70] } : { flex: [-32, 62, 38, 94], mate: [54, 110, 38, 84], spring: [-120, -24, 46, 100], sleeve: [286, 370, 26, 76] };
     return S.or === 'FB' ? { flex: [-146, -54, 42, 96], mate: [-62, -6, 42, 86], spring: [-236, -142, 54, 104], sleeve: [280, 364, 20, 66], space: [12, 204, 36, 112] } :
       S.or === 'BB' ? { flex: [-148, -56, 36, 92], mate: [-195, -140, 36, 80], spring: [-60, 118, 48, 98], sleeve: [280, 364, 22, 70], space: [-142, 204, 86, 112] } : { flex: [-108, -16, 36, 92], mate: [-24, 34, 26, 88], spring: [-200, -104, 46, 98], sleeve: [280, 364, 22, 70], space: [-198, 204, 90, 112] };

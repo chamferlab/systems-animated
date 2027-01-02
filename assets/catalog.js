@@ -1774,40 +1774,44 @@ window.CATALOG = /*CATALOG-START*/
   {
     "id": "dgs-aux-system",
     "title": "Dry Gas Seal Auxiliary System",
-    "subtitle": "Tandem dry gas seal with separation seal",
+    "subtitle": "Know the connections, build the lines",
     "category": "dgs",
-    "summary": "Gas flows in and out of a tandem dry gas seal: primary and secondary gas supply, primary and secondary vent, and separation gas supply.",
+    "summary": "Close the valves of a tandem gas seal and see what happens inside. Then build the primary seal gas line and the primary vent yourself: drag the parts into place and open the gas.",
     "description": [
-      "A cross-section of a tandem dry gas seal cartridge with its connections to the gas control system. Each chapter highlights one gas path, so you can see where it enters the seal, which faces it passes, and where it leaves.",
-      "Primary seal gas keeps the process side clean; the primary vent carries most of the leakage to flare; the secondary gas and vent manage the outboard seal; separation gas protects the seal from bearing oil."
+      "A tandem dry gas seal has three gas supplies and two vents. Close one of the valves and the gas colours and arrows in the seal show which gas goes where it should not.",
+      "In the building chapters the line is empty. Drag the parts to their places and open the gas: a mistake shows its result in the seal and is explained. Some parts do not belong in the line. Practice mode gives hints, test mode gives one try.",
+      "This animation is built in SVG and JavaScript. Lines and readings are simplified examples, not a design."
     ],
     "keyPoints": [
-      "Primary seal gas is injected inboard of the primary seal so that unfiltered process gas cannot reach the seal faces.",
-      "The primary vent is the main leakage path and the key monitoring point for seal health.",
-      "Separation gas (usually nitrogen or air) is supplied to the separation seal to keep bearing oil away from the gas seal."
+      "Primary seal gas keeps unfiltered process gas away from the seal faces.",
+      "A closed primary vent puts the pressure on the secondary seal.",
+      "Nitrogen between the seals keeps the primary leakage out of the secondary vent.",
+      "Without separation gas, bearing oil can reach the gas seal."
     ],
     "chapters": [
-      "Overview",
-      "Basic Function",
-      "Primary Gas Supply",
-      "Primary Vent",
-      "Secondary Gas Supply",
-      "Secondary Vent",
-      "Separation Gas Supply"
+      "Connections",
+      "Primary Seal Gas",
+      "Primary Vent"
     ],
-    "howTo": "Click to start, then use the menu on the right to step through each gas path. Click the (i) icons for details.",
-    "width": 1920,
-    "height": 1082,
+    "howTo": "Click a valve to open or close it, and the (i) buttons for details. In the building chapters, drag a part to a numbered place, or click the part and then the place. Press Open the gas to test the line.",
+    "width": 1980,
+    "height": 1080,
     "tags": [
       "dry gas seal",
       "DGS",
+      "Gaspac L",
       "compressor",
       "tandem",
       "seal gas",
       "vent",
       "separation gas",
-      "nitrogen"
-    ]
+      "nitrogen",
+      "puzzle",
+      "exercise",
+      "drag and drop",
+      "seal gas panel"
+    ],
+    "added": "2027-01-02"
   },
   {
     "id": "dgs-standstill-seal",
